@@ -1,0 +1,93 @@
+// Bàn tay hướng dẫn: hạt tụ lại thành nét sáng, làm cử chỉ, rồi vỡ ra
+import { rng, dot, cl } from './shapes.js';
+const GOLD = '#ffd98a', S = 340, LW = 7;
+// gốc x, y, góc, dài, dày: cái, trỏ, giữa, áp út, út
+const FING = [[-0.36, 0.5, -0.82, 0.74, 0.24], [-0.32, 0, -0.13, 0.92, 0.215], [-0.1, -0.07, -0.02, 1.04, 0.225], [0.125, -0.03, 0.09, 0.95, 0.215], [0.335, 0.1, 0.24, 0.74, 0.185]];
+const UP = { open: [1, 1, 1, 1, 1], v: [0, 1, 1, 0, 0], point: [0, 1, 0, 0, 0] };
+const mk = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
+const off = mk(S), ox = off.getContext('2d', { willReadFrequently: true }), side = mk(S), sx = side.getContext('2d');
+
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+// vẽ hợp các khối rồi khoét lõi: chỉ còn viền ngoài
+function union(x, u, items) {
+  for (const pass of [0, 1]) {
+    x.globalCompositeOperation = pass ? 'destination-out' : 'source-over'; x.strokeStyle = x.fillStyle = GOLD; x.lineCap = x.lineJoin = 'round';
+    for (const it of items) {
+      if (it.box) { const [a, b, w, h, r] = it.box, g = pass ? -LW / 2 : LW / 2; rr(x, a * u - g, b * u - g, w * u + g * 2, h * u + g * 2, Math.max(2, r * u + g)); x.fill(); }
+      else { x.lineWidth = it.w * u + (pass ? -LW : LW); x.beginPath(); it.path(x, u); x.stroke(); }
+    }
+  }
+  x.globalCompositeOperation = 'source-over';
+}
+const seg = (a, b, c, d, w) => ({ w, path: (x, u) => { x.moveTo(a * u, b * u); x.lineTo(c * u + 0.01, d * u); } });
+
+function palm(x, u, up, f) {
+  const items = [{ box: [-0.45, -0.1, 0.9, 1.02, 0.3] }, { box: [-0.3, 0.7, 0.6, 0.62, 0.12] }], curl = [];
+  FING.forEach(([bx, by, an, len, w], i) => {
+    const k = up[i] ? 1 : 1 - f, spread = up === UP.v ? (i === 1 ? -0.1 * f : i === 2 ? 0.16 * f : 0) : 0, a = an + spread;
+    if (i === 0 && !up[0]) { // ngón cái gập vào lòng bàn tay
+      items.push(seg(bx, by, bx + Math.sin(a) * len * k, by - Math.cos(a) * len * k, w)); if (f > 0.5) curl.push(seg(-0.34, 0.56, 0.12, 0.4, w * 0.95)); return;
+    }
+    const L = len * (0.12 + 0.88 * k); items.push(seg(bx, by, bx + Math.sin(a) * L, by - Math.cos(a) * L, w));
+    if (!up[i] && f > 0.5) curl.unshift(seg(bx, by + 0.02, bx * 0.92, by + 0.34, w * 0.98));
+  });
+  union(x, u, items); x.globalAlpha = cl((f - 0.5) * 2); curl.forEach(c => union(x, u, [c])); x.globalAlpha = 1;
+}
+function thumb(x, u, f) {
+  union(x, u, [{ box: [-0.46, -0.14, 0.84, 0.92, 0.24] }, { box: [-0.98, 0.04, 0.7, 0.6, 0.1] }, seg(-0.24, 0.02, -0.2 + 0.05 * f, -0.1 - 0.72 * f, 0.27)]);
+  for (let i = 0; i < 4; i++) union(x, u, [seg(-0.02, i * 0.213, 0.36 - (i === 3 ? 0.06 : 0), i * 0.213, 0.2)]);
+}
+function half(x, u) { // một nửa của hai tay ghép tim
+  const cur = (a, w) => ({ w, path: (c, s) => { c.moveTo(a[0] * s, a[1] * s); c.bezierCurveTo(a[2] * s, a[3] * s, a[4] * s, a[5] * s, a[6] * s, a[7] * s); } });
+  union(x, u, [{ box: [-1.42, 0, 0.62, 0.92, 0.22] }, { box: [-1.36, 0.6, 0.5, 0.75, 0.1] }]);
+  union(x, u, [cur([-1.22, 0.1, -1.3, -0.9, -0.6, -1.12, -0.12, -0.82], 0.19)]);
+  union(x, u, [cur([-1.14, 0.1, -1.14, -0.68, -0.56, -0.9, -0.1, -0.62], 0.195)]);
+  union(x, u, [cur([-0.98, 0.2, -1, -0.5, -0.44, -0.74, -0.1, -0.34], 0.21)]);
+  union(x, u, [cur([-1.02, 0.42, -0.7, 0.42, -0.36, 0.56, -0.1, 0.86], 0.24)]);
+}
+const KINDS = {
+  v: { f: (x, u, k) => palm(x, u, UP.v, k), u: 0.3 }, point: { f: (x, u, k) => palm(x, u, UP.point, k), u: 0.3 },
+  palms: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.215, pair: 1.1, flip: 1 }, thumbs: { f: (x, u, k) => thumb(x, u, k), u: 0.24, pair: 0.86 },
+  heart: { f: (x, u) => half(x, u), u: 0.25, pair: 0 }
+};
+function paint(kind, fold) {
+  const K = KINDS[kind], u = K.u * S;
+  ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, S, S);
+  if (K.pair == null) { ox.translate(S / 2, S * 0.53); K.f(ox, u, fold); }
+  else for (const m of [1, -1]) {
+    sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, S, S); sx.translate(S / 2, S * 0.53); sx.scale(m, 1); sx.translate(-K.pair * u, 0); if (K.flip) sx.scale(-1, 1);
+    K.f(sx, u, fold); ox.drawImage(side, 0, 0);
+  }
+  ox.setTransform(1, 0, 0, 1, 0, 0);
+  return off;
+}
+// Bàn tay kèm quầng sáng, lưu sẵn theo từng nấc gập ngón
+const G = S + 60, glowCache = {};
+function glowing(kind, fold) {
+  const q = kind === 'palms' || kind === 'heart' ? 0 : Math.round(fold * 16), key = kind + q; if (glowCache[key]) return glowCache[key];
+  const c = mk(G), x = c.getContext('2d'); x.shadowColor = 'rgba(255,186,72,.85)'; x.shadowBlur = 20; x.drawImage(paint(kind, q / 16), 30, 30); return (glowCache[key] = c);
+}
+const dustCache = {};
+function dustOf(kind) {
+  if (dustCache[kind]) return dustCache[kind];
+  paint(kind, 1); const d = ox.getImageData(0, 0, S, S).data, pool = [], R = rng(31);
+  for (let i = 3, n = 0; i < d.length; i += 4, n++) if (d[i] > 160) pool.push(n);
+  return (dustCache[kind] = Array.from({ length: 320 }, () => { const n = pool[Math.floor(R() * pool.length)], a = R() * 6.28, r = 0.35 + R() * 0.5; return [(n % S) / S - 0.5, Math.floor(n / S) / S - 0.5, Math.cos(a) * r, Math.sin(a) * r, R(), R() * 6.28]; }));
+}
+
+// gather 0..1: hạt tụ lại. fold 0..1: gập ngón. burst 0..1: vỡ ra khi làm đúng
+export function drawGuide(ctx, kind, cx, cy, size, { gather, fold, burst, alpha = 1 }, t) {
+  const line = cl((gather - 0.75) * 4) * (1 - cl(burst * 2.4)) * alpha, b = 1 - Math.pow(1 - burst, 3);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const [x, y, dx, dy, d, ph] of dustOf(kind)) {
+    const g = 1 - gather, keep = line > 0.5 && !burst ? (d < 0.26 ? 0.9 : 0) : 1;
+    dot(ctx, cx + (x + dx * g + dx * b * 0.8) * size, cy + (y + dy * g + (dy - 0.25) * b * 0.8) * size, (1.7 + d * 1.3) * (1 + burst * 0.5), [255, 214, 130], keep * alpha * (0.35 + gather * 0.6) * (1 - burst) * (0.7 + 0.3 * Math.sin(t * 4 + ph)));
+  }
+  if (line > 0) {
+    const z = size * G / S * (1 + 0.04 * fold), im = glowing(kind, fold), put = a => { ctx.globalAlpha = a; ctx.drawImage(im, cx - z / 2, cy - z / 2, z, z); };
+    ctx.globalCompositeOperation = 'source-over'; put(line); if (burst) { ctx.globalCompositeOperation = 'lighter'; put(line); }
+  }
+  ctx.restore();
+}
+// Vẽ sẵn để lần hiện đầu không khựng
+export const warmGuide = kind => { dustOf(kind); for (let i = 0; i <= 16; i++) glowing(kind, i / 16); };

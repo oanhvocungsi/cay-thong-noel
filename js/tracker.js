@@ -1,0 +1,23 @@
+// Gửi từng khung camera đi nhận diện, mỗi lúc chỉ một khung. Ưu tiên luồng phụ để hạt không khựng.
+export class Tracker {
+  constructor() { this.ready = {}; this.kind = {}; this.failed = ''; this.busy = false; this.times = { face: [], hand: [] }; this.where = 'luồng phụ'; this.onFace = this.onHands = () => {}; }
+  start() {
+    if (this.on) return; this.on = true;
+    const usable = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'; if (!usable) return this.local();
+    try { this.w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch { return this.local(); }
+    this.w.onmessage = ({ data }) => data.ready ? this.mark(data.ready, data.kind) : data.failed ? this.local(data.failed) : this.done(data); this.w.onerror = e => this.local(e.message);
+  }
+  async local() { // luồng phụ không chạy được trên máy này
+    if (this.where === 'luồng chính') return; this.where = 'luồng chính'; this.w?.terminate(); this.w = null; this.ready = {}; this.busy = false;
+    try { const { createDetector } = await import('./detector.js'); const d = await createDetector(false, (a, b) => this.mark(a, b)); this.run = d.run; await d.all; } catch (e) { this.failed = String(e?.message || e); }
+  }
+  mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; }
+  done(r) { this.busy = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(r.ms); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.face) : this.onHands(r.hands); }
+  ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
+  async send(what, video) {
+    if (this.busy || !this.ready[what] || video.readyState < 2 || !video.videoWidth) return false; this.busy = true;
+    if (!this.w) { if (!this.run) { this.busy = false; return false; } try { this.done({ what, ...this.run(what, video) }); } catch (e) { this.done({ what, error: String(e) }); } return true; }
+    try { const image = await createImageBitmap(video); if (this.w) this.w.postMessage({ what, image }, [image]); else { image.close(); this.busy = false; } } catch { this.busy = false; }
+    return true;
+  }
+}
