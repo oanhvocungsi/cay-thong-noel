@@ -1,7 +1,8 @@
 // Hiệu ứng quanh màn hình, vẽ bằng canvas 2D: dây treo, đàn người tuyết, tuần lộc, tim rơi, vệt sáng đầu ngón tay
 import { make, cloudStill, dot, rng, cl, eio, TAU } from './shapes.js';
-import { stamp, pixelHeart, PIXEL } from './stamps.js';
-const back = u => { u = cl(u); const c = 1.4; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
+import { stamp, pixelHeart } from './stamps.js';
+import { drawFolk, readyFolk } from './snowfolk.js';
+const back = u => { u = cl(u); const c = 1.4; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; }, back1 = back;
 
 export class Effects {
   constructor() { this.age = {}; this.k = {}; this.on = {}; this.love = []; this.tail = []; this.snow = []; this.lite = false; this.calm = false; }
@@ -16,22 +17,22 @@ export class Effects {
       for (let q = 1; q * h * 0.1 < len - h * 0.05; q++) items.push({ at: 1 - q * h * 0.1 / len, kind: ['starS', 'ball', 'star'][(i + q) % 3], r: u * 0.027, ph: R() * TAU });
       return { x, len, near, items, wait: 0.05 + Math.abs(i - (n - 1) / 2) / n * 0.5 + R() * 0.12, amp: 0.05 + R() * 0.05, w: 1.5 + R() * 0.7, ph: R() * TAU };
     }).sort((a, b) => a.near - b.near);
-    this.size = u * (wide ? 0.08 : 0.084); const m = this.lite ? 14 : 21; // cùng 4 chú ngó xuống từ trên là 25
-    this.men = Array.from({ length: m }, (_, i) => { const back = i % 3 === 2, dir = i % 2 ? -1 : 1, s = this.size * (back ? 0.72 : i % 4 ? 1 : 0.86); return { dir, back, s, x: dir > 0 ? -s * (1.4 + i * 0.55) : w + s * (1.4 + i * 0.55), v: u * (0.12 + R() * 0.34), act: 'run', left: 1 + R() * 2, age: 0, hop: R(), ph: R() * TAU, rz: 0, ry: 0, y: 0, sq: 0, fall: 0 }; });
-    this.balls = [];
-    this.peek = [[0.1, 0.3], [0.87, 1.2], [0.3, 2.3], [0.62, 3.4]].map(([x, t]) => ({ x: wide ? 0.12 + x * 0.76 : x, t }));
+    // 25 chú: 9 chạy dưới đất, 12 nhảy vào từ hai bên, 4 ngó xuống từ mép trên. Máy yếu còn 14
+    const tall = (this.tall = Math.min(h * 0.125, u * 0.19, 128)), run = this.lite ? 6 : wide ? 11 : 9, rows = this.lite ? 3 : wide ? 5 : 6, peek = this.lite ? 2 : 4;
+    this.men = Array.from({ length: run }, (_, i) => { const dir = i % 2 ? -1 : 1, s = tall * (i % 3 === 2 ? 0.84 : 1) / 2.2; return { id: i * 5 + 1, dir, back: i % 3 === 2, s, x: dir > 0 ? -s * (1.4 + i * 0.8) : w + s * (1.4 + i * 0.8), v: Math.max(u, w * 0.45) * (0.16 + R() * 0.3), act: 'run', left: 1.2 + R() * 2, age: 0, hop: R(), ph: R() * TAU, rz: 0, ry: 0, y: 0, sq: 0, fall: 0, arms: [0, 0] }; });
+    this.side = Array.from({ length: rows * 2 }, (_, i) => { const row = Math.floor(i / 2), sd = i % 2 ? 1 : -1, s = Math.min(tall * 0.92, h * 0.6 / rows * 0.86) * (row % 2 ? 1 : 0.9); return { id: i * 7 + 2, sd, s, y: h * (0.19 + 0.56 * (row + 0.75) / rows), inset: s * (row % 2 ? 0.72 : 0.44), wait: 0.25 + row * 0.16 + (sd > 0 ? 0.1 : 0), beat: 2.7 + R() * 1.7, ph: R() * 3, trick: (i * 2 + row) % 4 }; });
+    this.balls = []; this.peek = [[0.1, 0.35], [0.6, 1], [0.28, 1.7], [0.45, 2.4]].slice(0, peek).map(([x, t], i) => ({ id: i * 4 + 3, x: wide ? 0.14 + x * 0.72 : x, t }));
     const count = k => Math.round(k * (this.lite ? 0.55 : 1) * (wide ? 1.7 : 1)), big = () => R() ** 3;
     this.sky = Array.from({ length: count(95) }, () => { const b = big(); return { x: R(), y: R(), s: u * (0.016 + b * 0.048), rate: 0.55 + R() * 1.1, ph: R() * TAU, rz: (R() - 0.5) * 0.7, full: b > 0.7 }; }); // sao viền lấp lánh kín màn hình
     this.flow = Array.from({ length: count(70) }, () => { const b = big(); return { x: R(), y: R(), s: u * (0.02 + b * 0.075), v: 0.035 + R() * 0.06 + b * 0.05, kind: ['pink', 'rose', 'white'][Math.floor(R() * 3)], soft: b > 0.5 ? 0.45 : 1, rate: 0.6 + R() * 1.2, ph: R() * TAU }; }); // tim hồng trắng trôi xuống
     this.coins = Array.from({ length: wide ? 12 : 7 }, (_, i) => ({ x: (i + 0.5) / (wide ? 12 : 7) + (R() - 0.5) * 0.06, y: -0.1 - (i * 0.37 % 1) * 0.5, s: u * (0.085 + R() * 0.05), v: 0.26 + R() * 0.12, spin: 1.8 + R() * 1.6, ph: R() * TAU })); // tim pixel mang chữ cái đầu của tên
-    this.lane = this.size * 2.6; // chiều cao dải dưới cùng dành cho người tuyết
+    this.lane = tall * 1.18; // chiều cao dải dưới cùng dành cho người tuyết
   }
   warm() { // vẽ sẵn các góc xoay hay dùng, để lúc chạy không khựng
-    const c = document.createElement('canvas').getContext('2d'), J = []; for (const s of [this.size, this.size * 0.86, this.size * 0.72, this.size * 1.12]) for (let q = -12; q <= 12; q++) J.push(() => this.man(c, 0, 0, s, q / 4, 0, 0)); for (const [k, r, n] of [['star', 0.07, 800], ['star', 0.056, 800], ['starS', 0.07, 800], ['starS', 0.056, 800], ['star', 0.04, 800], ['starS', 0.04, 800], ['star', 0.027, 260], ['starS', 0.027, 260], ['moon', 0.09, 800], ['ball', 0.045, 800]]) for (let q = k === 'moon' ? -1 : -5; q <= (k === 'moon' ? 1 : 5); q++) J.push(() => cloudStill(c, make(k, n, 4), { x: 0, y: 0, scale: this.u * r, ry: q / 7, rx: 0, t: 0, steps: 7 }, this.u * r * 0.072, 1));
+    const c = document.createElement('canvas').getContext('2d'), J = []; J.push(() => readyFolk()); for (const [k, r, n] of [['star', 0.07, 800], ['star', 0.056, 800], ['starS', 0.07, 800], ['starS', 0.056, 800], ['star', 0.04, 800], ['starS', 0.04, 800], ['star', 0.027, 260], ['starS', 0.027, 260], ['moon', 0.09, 800], ['ball', 0.045, 800]]) for (let q = k === 'moon' ? -1 : -5; q <= (k === 'moon' ? 1 : 5); q++) J.push(() => cloudStill(c, make(k, n, 4), { x: 0, y: 0, scale: this.u * r, ry: q / 7, rx: 0, t: 0, steps: 7 }, this.u * r * 0.072, 1));
     for (let z = Math.round(this.u * 0.028 * 1.08 / 4); z <= Math.round(this.u * 0.062 * 1.08 / 4); z++) for (let q = -4; q <= 4; q++) J.push(() => cloudStill(c, make('heart', 320, 6), { x: 0, y: 0, scale: z * 4 / 1.08, ry: q / 6, rx: 0, t: 0, steps: 6, plain: true }, z * 4 / 1.08 * 0.115, 1));
     for (const k of ['deer1', 'deer2', 'sled']) J.push(() => cloudStill(c, make(k, 900, 3), { x: 0, y: 0, scale: this.u * 0.07, t: 0 }, 2.4, 1)); return J;
   }
-  man(x, X, Y, s, ry, rz, t, alpha = 1) { cloudStill(x, make('snowman', this.lite ? 800 : 1300, 5), { x: X, y: Y, scale: s, ry: ((ry + Math.PI) % TAU + TAU) % TAU - Math.PI, rx: 0, rz, t, steps: 4, plain: s < 30 }, Math.max(1.9, s * 0.082), alpha); }
   draw(x, t, dt) {
     for (const n of Object.keys(this.age)) { this.age[n] += dt; if (!this.on[n]) this.k[n] = Math.max(0, this.k[n] - dt / 0.5); }
     if (this.k.sky > 0) this.drawSky(x, t, this.age.sky, this.k.sky); if (this.k.flow > 0) this.drawFlow(x, t, dt, this.age.flow, this.k.flow); if (this.k.hang > 0) this.drawHang(x, t, this.age.hang, this.k.hang); if (this.k.men > 0) this.drawMen(x, t, dt, this.age.men, this.k.men); if (this.k.sled > 0) this.drawSled(x, t, this.age.sled, this.k.sled);
@@ -74,7 +75,8 @@ export class Effects {
     else if (m.act === 'throw') { go = 0; ry = m.dir * 0.8; rz = -m.dir * 0.35 * Math.sin(Math.PI * cl(k / 0.4)); }
     const near = this.men.find(o => o !== m && o.back === m.back && Math.abs(o.x - m.x) < s * 0.7 && Math.sign(o.x - m.x) === m.dir); if (near && m.act === 'run' && m.x > 0 && m.x < this.w) { m.act = 'hop'; m.left = 0.8; } // sắp va vào bạn thì nhảy qua
     m.x += m.dir * m.v * dt * go * (calm ? 0.3 : 1); if (m.dir > 0 ? m.x > this.w + s * 1.6 : m.x < -s * 1.6) m.dir *= -1;
-    Object.assign(m, { y, rz, ry, sq });
+    const walk = go > 0 && m.act !== 'roll' && m.act !== 'flip', up = cl(y / s); m.arms = m.act === 'wave' ? [0.3, 1.5 + Math.sin(k * 15) * 0.5] : m.act === 'dance' ? [0.7 + Math.sin(k * 10) * 0.7, 0.7 - Math.sin(k * 10) * 0.7] : m.act === 'throw' ? [0.2, 2 * Math.sin(Math.PI * cl(k / 0.4))] : walk ? [Math.sin(m.hop * TAU) * 0.6, -Math.sin(m.hop * TAU) * 0.6] : [up * 1.5, up * 1.5]; m.stride = walk && !calm ? Math.sin(m.hop * TAU) : 0;
+    Object.assign(m, { y, rz, sq, flip: m.act === 'spin' && m.fall <= 0 ? Math.cos(k * 9) : 1 });
   }
   throw(m) { // ném một nắm tuyết về phía bạn gần nhất cùng hàng
     const to = this.men.filter(o => o !== m && o.back === m.back && Math.sign(o.x - m.x) === m.dir && Math.abs(o.x - m.x) < this.w * 0.5).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]; if (!to) { m.left = 0; return; }
@@ -82,17 +84,32 @@ export class Effects {
   }
   drawMen(x, t, dt, age, k) {
     const { w, h } = this, gone = (1 - eio(k)) * this.lane * 1.4;
+    for (const p of this.side) this.leap(x, p, t, age, k);
     for (const back of [true, false]) for (const m of this.men) { // hàng sau nhỏ và cao hơn một chút, vẽ trước
-      if (m.back !== back) continue; this.act(m, dt, t); const base = h - (back ? this.lane * 0.42 : 0) + gone, X = m.x, Y = base - m.s * 1.02 - m.y;
-      x.globalAlpha = 0.25 * k * (1 - Math.min(0.8, m.y / m.s / 2)); x.fillStyle = '#1c1030'; x.beginPath(); x.ellipse(X, base - m.s * 0.06, m.s * 0.5, m.s * 0.07, 0, 0, TAU); x.fill();
-      x.save(); x.translate(X, Y + m.s); x.scale(1 + m.sq, 1 - m.sq); this.man(x, 0, -m.s, m.s, m.ry, m.rz, t, back ? 0.88 : 1); x.restore();
+      if (m.back !== back) continue; this.act(m, dt, t); for (const o of this.men) if (o !== m && o.back === back && Math.abs(o.x - m.x) < m.s * 1.5) m.x += (o.x < m.x || o.x === m.x && o.id < m.id ? 1 : -1) * dt * m.s * 1.7; /* nhường chỗ nhau */ const base = h - (back ? this.lane * 0.3 : 0) - 3 + gone, up = Math.max(0, m.y);
+      x.globalAlpha = 0.3 * k * (1 - Math.min(0.8, up / m.s / 2)); x.fillStyle = '#1c1030'; x.beginPath(); x.ellipse(m.x, base, m.s * 0.62, m.s * 0.09, 0, 0, TAU); x.fill();
+      if (Math.abs(m.stride) > 0.7 && m.v > this.u * 0.28) for (let i = 0; i < 3; i++) dot(x, m.x - m.dir * m.s * (0.5 + i * 0.28), base - (i + 1) * 3, 4.5 - i, [244, 248, 255], k * 0.6); // bụi tuyết dưới chân
+      drawFolk(x, m.id, m.x, base - m.y, m.s * 2.2, { turn: m.rz, flip: m.flip, squash: m.sq, arms: m.arms, stride: m.stride, alpha: k });
     }
-    for (const b of this.balls) { b.age += dt; const u = b.age / b.T, base = h + gone - (b.to.back ? this.lane * 0.42 : 0), X = b.x + (b.to.x - b.x) * u, Y = base - b.y0 * 1.3 - Math.sin(Math.PI * u) * this.size * 2.2; dot(x, X, Y, this.size * 0.18, [255, 255, 255], k); if (u >= 1) { b.to.fall = 1.2; for (let i = 0; i < 8; i++) dot(x, X + Math.cos(i) * 9, Y + Math.sin(i) * 9, 3, [255, 255, 255], k * 0.8); } }
+    for (const b of this.balls) { b.age += dt; const u = b.age / b.T, base = h + gone - (b.to.back ? this.lane * 0.3 : 0), X = b.x + (b.to.x - b.x) * u, Y = base - b.y0 * 1.3 - Math.sin(Math.PI * u) * this.tall; dot(x, X, Y, this.tall * 0.09, [255, 255, 255], k); if (u >= 1) { b.to.fall = 1.2; for (let i = 0; i < 8; i++) dot(x, X + Math.cos(i) * 9, Y + Math.sin(i) * 9, 3, [255, 255, 255], k * 0.8); } }
     this.balls = this.balls.filter(b => b.age < b.T);
-    for (const p of this.peek) { // ngó đầu xuống từ mép trên
-      const c = ((age - p.t) % 5.2) / 5.2; if (age < p.t) continue; const out = eio(cl(c * 6)) * (1 - eio(cl((c - 0.62) * 6))) * k; if (out <= 0) continue;
-      const s = this.size * 1.12; this.man(x, p.x * w, -s * 1.35 + out * s * 1.5, s, Math.sin(t * 1.7 + p.t) * 0.45, Math.PI + Math.sin(t * 2.1 + p.t) * 0.14, t);
+    for (const p of this.peek) { // ngó đầu xuống từ mép trên, vẫy tay rồi thụt lên
+      const c = ((age - p.t) % 5) / 5; if (age < p.t) continue; const out = back1(cl(c * 5.5)) * (1 - eio(cl((c - 0.7) * 6))) * k; if (out <= 0) continue;
+      drawFolk(x, p.id, p.x * w, this.tall * 0.46 - (1 - out) * this.tall * 0.8, this.tall, { turn: Math.PI + Math.sin(t * 2.3 + p.t) * 0.16, arms: [1 + Math.sin(t * 9 + p.t) * 0.4, 1 - Math.sin(t * 9 + p.t) * 0.4] });
     }
+  }
+  // Các chú ở hai cạnh: phóng vào từ ngoài màn hình, đáp xuống gờ tuyết, rồi vài giây lại bày một trò
+  leap(x, p, t, age, k) {
+    const { w } = this, home = p.sd < 0 ? p.inset : w - p.inset, u = cl((age - p.wait) / 0.62); if (u <= 0) return; const inn = -p.sd, calm = this.calm, e = 1 - (1 - u) ** 2, away = 1 - eio(k); let X = home + p.sd * (p.inset + p.s) * (1 - e), up = Math.sin(Math.PI * u) * p.s * 0.75, turn = u < 1 ? inn * TAU * (p.trick % 2 ? eio(u) : 0) - inn * 0.25 * Math.sin(Math.PI * u) : 0, sq = 0, flip = 1, arms = [u < 1 ? 1.5 : 0.2, u < 1 ? 1.5 : 0.2];
+    if (u >= 1 && !calm) {
+      const a = age - p.wait - 0.62, c = (a + p.ph) % p.beat, j = cl((c - 0.5) / 0.95), hop = Math.sin(Math.PI * j); sq = a < 0.2 ? 0.16 * Math.sin(Math.PI * a / 0.2) : c > 1.45 && c < 1.65 ? 0.14 * Math.sin(Math.PI * (c - 1.45) / 0.2) : 0; turn = Math.sin(t * 2.6 + p.ph) * 0.07; arms = [0.35 + Math.sin(t * 3 + p.ph) * 0.2, 0.35 - Math.sin(t * 3 + p.ph) * 0.2];
+      if (p.trick === 0) { up = hop * p.s * 0.62; X += inn * hop * p.s * 0.42; turn += inn * TAU * eio(j); arms = [1.4 * hop + 0.3, 1.4 * hop + 0.3]; } // nhảy lộn vòng
+      else if (p.trick === 1) { turn += Math.sin(c * 13) * 0.16 * hop; up = Math.abs(Math.sin(c * 6.5)) * p.s * 0.12 * hop; arms = p.sd < 0 ? [0.3, 1.3 + Math.sin(c * 15) * 0.5] : [1.3 + Math.sin(c * 15) * 0.5, 0.3]; } // vẫy chào
+      else if (p.trick === 2) { flip = j > 0 && j < 1 ? Math.cos(j * TAU * 2) : 1; up = hop * p.s * 0.3; arms = [1.2, 1.2]; } // xoay vòng
+      else { up = Math.abs(Math.sin(j * TAU * 1.5)) * p.s * 0.34; sq += up < p.s * 0.03 && j > 0 && j < 1 ? 0.14 : 0; arms = [0.9 + Math.sin(c * 12) * 0.6, 0.9 - Math.sin(c * 12) * 0.6]; } // nhún nhảy
+    }
+    const edge = p.sd < 0 ? 0 : w, wideL = (p.inset + p.s * 0.6) * cl((age - p.wait + 0.2) * 4) * (1 - away); x.globalAlpha = 0.95 * k; const g = x.createLinearGradient(0, p.y - 4, 0, p.y + p.s * 0.2); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b9c8ee'); x.fillStyle = g; x.beginPath(); x.moveTo(edge, p.y - p.s * 0.06); x.bezierCurveTo(edge + inn * wideL * 0.6, p.y - p.s * 0.1, edge + inn * wideL * 1.02, p.y - p.s * 0.03, edge + inn * wideL, p.y + p.s * 0.05); x.bezierCurveTo(edge + inn * wideL * 0.8, p.y + p.s * 0.2, edge + inn * wideL * 0.3, p.y + p.s * 0.12, edge, p.y + p.s * 0.24); x.fill(); // gờ tuyết ở mép
+    drawFolk(x, p.id, X + p.sd * away * p.s * 2, p.y - up, p.s, { turn, flip, squash: sq, arms, alpha: k });
   }
   drawSled(x, t, age, k) { // xe quà chạy ở mép trên sang phải và mép dưới sang trái, không qua giữa
     const s = this.u * 0.07, long = s * 10.2, T = 3.6 + this.w / this.u * 0.5;

@@ -62,12 +62,13 @@
   </div>
   <button id="pass" type="button" class="quiet" hidden>Bỏ qua</button>
   <form id="form" novalidate hidden>
+    <svg class="north" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 0l5 27 12-12-8 16 31 9-31 9 8 16-12-12-5 27-5-27-12 12 8-16-31-9 31-9-8-16 12 12z" fill="#ffe7a8"/><circle cx="40" cy="40" r="7" fill="#fff"/></svg>
     <p>Đùa thôi, quà thật ở đây nè.</p>
     <label for="name">Bạn tên gì?</label>
-    <input id="name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Minh Hiếu" aria-describedby="note">
-    <p id="note" aria-live="polite"></p>
-    <button id="go" type="submit">Bắt đầu</button>
+    <input id="name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Nhập tên của bạn" aria-describedby="note">
+    <button id="go" type="submit"><span>Bắt đầu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button>
     <button id="nocam" type="button" class="text">Chơi không cần camera</button>
+    <p id="note" aria-live="polite"></p>
     <div id="inapp" hidden>
       <p>Mở bằng Safari hoặc Chrome để đội mũ. Trong ứng dụng này camera có thể không chạy.</p>
       <button id="copy" type="button" class="quiet">Sao chép link</button>

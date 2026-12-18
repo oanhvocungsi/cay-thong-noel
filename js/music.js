@@ -80,6 +80,7 @@ export class Music {
     clearTimeout(this.pulse); if (!on || !this.ctx) return; let i = 0;
     const beat = () => { const gap = Math.max(0.6, 0.92 - i++ * 0.03); if (this.ctx.state === 'running') { const t = this.ctx.currentTime + 0.03; this.thump(t, 0.5, 62); this.thump(t + Math.min(0.27, gap * 0.31), 0.33, 52); } this.pulse = setTimeout(beat, gap * 1000); }; beat();
   }
+  lamp(i, n) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96]; if (i < n - 1) this.bell(up[i % 10] + 12, t, 0.7, 0.09, this.master); else for (const k of [72, 76, 79, 84, 91]) this.bell(k + 12, t, 1.6, 0.06, this.master); }
   boing(k) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.osc('triangle', 240 + k * 70, t, 0.34, this.env(t, 0.34, 0.28, this.master)); o.frequency.exponentialRampToValueAtTime(820 + k * 160, t + 0.14); o.frequency.exponentialRampToValueAtTime(360, t + 0.34); }
   angry() { if (!this.ctx) return; const t = this.ctx.currentTime; [0, 0.2, 0.4].forEach((d, i) => { this.kick(t + d, this.master); this.noise(t + d, 0.16, 500, 0.5, this.master); for (const n of [43, 44, 50]) this.tone(n - i * 2, t + d, i === 2 ? 1 : 0.18, 0.12, 'sawtooth', 1500, this.master); }); }
   tick() { if (this.ctx) this.bell(91, this.ctx.currentTime, 0.4, 0.09, this.master); }

@@ -7,25 +7,31 @@ const layer = (w, h, d) => { const c = document.createElement('canvas'); c.width
 
 export class Village {
   constructor(w, h, d) {
-    Object.assign(this, { w, h, lamps: [], smoke: [] }); const R = rng(24), wide = w > h * 0.9, u = (this.u = wide ? h * 0.92 : Math.min(w * 1.28, h * 0.62)), hz = h * (wide ? 0.6 : 0.65); // u: cỡ chuẩn của nhà cửa
-    const [c, x] = layer(w, h, d), [g, y] = layer(w, h, d); this.base = c; this.light = g; this.x = x; this.y = y; this.R = R; y.globalCompositeOperation = 'lighter';
+    Object.assign(this, { w, h, d, lamps: [], smoke: [], lights: [], gi: 0 }); const R = rng(24), wide = w > h * 0.9, u = (this.u = wide ? h * 0.92 : Math.min(w * 1.28, h * 0.62)), hz = h * (wide ? 0.56 : 0.6), vp = w * 0.5; // u: cỡ chuẩn của nhà cửa, vp: điểm tụ cuối phố
+    const [c, x] = layer(w, h, d); this.base = c; this.x = x; this.R = R;
     this.sky(hz); this.hills(hz); const snow = (y0, y1, a) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, css(pick(SNOW, [255, 214, 200], 0.35))); q.addColorStop(0.5, css(pick(SNOW, SHADE, 0.4))); q.addColorStop(1, css(pick(SHADE, DEEP, a))); return q; };
-    // thung lũng xa với vài mái nhà nhỏ
-    x.fillStyle = snow(hz - u * 0.02, h, 0.3); x.beginPath(); x.moveTo(0, hz + u * 0.03); x.bezierCurveTo(w * 0.25, hz - u * 0.03, w * 0.7, hz + u * 0.05, w, hz); x.lineTo(w, h); x.lineTo(0, h); x.fill();
-    for (let i = 0; i < 26; i++) { const px = w * R(), far = R(); this.pine(px, hz + u * (0.02 + 0.06 * far), u * (0.06 + 0.05 * far), 0.55 - far * 0.25); }
-    for (const [px, s] of wide ? [[0.38, 0.1], [0.45, 0.085], [0.56, 0.09], [0.63, 0.105]] : [[0.6, 0.085], [0.71, 0.07]]) this.house(w * px, hz + u * 0.065, u * s, 1, true);
-    // đường mòn uốn về phía người xem
-    const road = (a, b) => { x.beginPath(); x.moveTo(w * 0.52 - u * 0.012 * a, hz + u * 0.06); x.bezierCurveTo(w * 0.6 - u * 0.04 * a, hz + u * 0.16, w * 0.4 - u * 0.08 * a, hz + u * 0.22, w * 0.5 - u * 0.2 * a, h); x.lineTo(w * 0.5 + u * 0.2 * b, h); x.bezierCurveTo(w * 0.4 + u * 0.08 * b, hz + u * 0.22, w * 0.6 + u * 0.04 * b, hz + u * 0.16, w * 0.52 + u * 0.012 * b, hz + u * 0.06); x.fill(); };
-    x.fillStyle = css(pick(SHADE, SNOW, 0.28), 0.8); road(1, 1); x.fillStyle = css(pick(SHADE, SNOW, 0.62), 0.7); road(0.55, 0.55);
-    // hai gò tuyết ở tiền cảnh, nhà lớn bên trái, cây thông đèn bên phải
-    const hl = wide ? w / 2 - u * 0.56 : w * 0.29, tr = wide ? w / 2 + u * 0.6 : w * 0.82, gy = hz + u * 0.2;
-    const mound = (cx, cy, rx, ry) => { const q = x.createRadialGradient(cx, cy - ry * 0.5, 0, cx, cy, rx); q.addColorStop(0, css(pick(SNOW, [255, 224, 206], 0.5))); q.addColorStop(0.6, css(pick(SNOW, SHADE, 0.45))); q.addColorStop(1, css(SHADE)); x.fillStyle = q; x.beginPath(); x.ellipse(cx, cy + ry, rx, ry, 0, 0, TAU); x.fill(); };
-    mound(hl - u * 0.04, gy - u * 0.02, u * 0.46, u * 0.4); this.house(hl, gy + u * 0.035, u * (wide ? 0.36 : 0.34), 1, false); mound(tr + u * 0.05, gy + u * 0.01, u * 0.36, u * 0.34); this.pine(tr, gy + u * 0.07, u * 0.5, 0, true);
-    this.fence(hl + u * 0.22, gy + u * 0.1, hl + u * 0.44, gy + u * 0.2); this.snowman(wide ? tr - u * 0.3 : w * 0.66, gy + u * 0.2, u * 0.055);
-    x.fillStyle = snow(h - u * 0.2, h + u * 0.1, 0.8); x.beginPath(); x.moveTo(0, h - u * 0.12); x.bezierCurveTo(w * 0.2, h - u * 0.2, w * 0.35, h - u * 0.02, w * 0.5, h - u * 0.03); x.bezierCurveTo(w * 0.7, h - u * 0.02, w * 0.8, h - u * 0.19, w, h - u * 0.13); x.lineTo(w, h); x.lineTo(0, h); x.fill();
-    for (const [px, s, b] of wide ? [[-0.02, 0.95, 0.04], [1.03, 1.02, 0.05]] : [[0.02, 0.5, 0.05], [1, 0.42, 0.06]]) this.pine(w * px, h + u * b, u * s, 0.12); // hai cây lớn ôm hai mép
+    x.fillStyle = snow(hz - u * 0.02, h, 0.3); x.beginPath(); x.moveTo(0, hz + u * 0.02); x.bezierCurveTo(w * 0.25, hz - u * 0.03, w * 0.7, hz + u * 0.03, w, hz); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+    for (let i = 0; i < 30; i++) { const px = w * R(), far = R(); if (Math.abs(px - vp) > u * 0.1) this.pine(px, hz + u * (0.015 + 0.03 * far), u * (0.06 + 0.05 * far), 0.55 - far * 0.2); }
+    // con phố thẳng về phía sau, hai bên là hai dãy nhà nhỏ dần
+    const road = (k, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(vp - u * 0.014 * k, hz + u * 0.03); x.lineTo(vp + u * 0.014 * k, hz + u * 0.03); x.lineTo(vp + u * 0.36 * k, h); x.lineTo(vp - u * 0.36 * k, h); x.fill(); };
+    road(1, css(pick(SHADE, SNOW, 0.3), 0.85)); road(0.62, css(pick(SHADE, SNOW, 0.58), 0.7)); for (const s of [-1, 1]) { x.strokeStyle = css(pick(SHADE, DEEP, 0.3), 0.16); x.lineWidth = u * 0.005; x.beginPath(); x.moveTo(vp + s * u * 0.005, hz + u * 0.04); x.lineTo(vp + s * u * 0.12, h); x.stroke(); }
+    const Z = [1, 1.28, 1.65, 2.1, 2.7, 3.5, 4.5, 5.8, 7.5, 9.6], reach = wide ? 0.66 : 0.43, drop = wide ? 0.38 : 0.36, home = Z.map((z, i) => ({ i, z, side: i % 2 ? 1 : -1, x: vp + (i % 2 ? 1 : -1) * u * reach / z, y: hz + u * (0.025 + drop / z), s: u * 0.36 / z }));
+    this.group(Z.length, vp, hz + u * 0.035, u * 0.3); this.pine(vp, hz + u * 0.05, u * 0.3, 0.06, true); this.tree = Z.length; // cây thông lớn cuối phố, sáng sau cùng
+    const WALL = [[112, 66, 78], [128, 74, 64], [94, 62, 98], [122, 88, 74], [100, 72, 92]];
+    for (const k of [...home].reverse()) {
+      const { i, x: hx, y, s, side } = k;
+      for (const g of this.lights.slice(i + 1)) if (g) { const { y: q } = g; q.save(); q.globalCompositeOperation = 'destination-out'; q.fillStyle = '#000'; q.beginPath(); for (const [a, b] of [[-0.56, 0], [-0.67, 0.36], [-0.3, 0.78], [0.28, 0.78], [0.63, 0.36], [0.5, 0]]) q.lineTo(hx - side * a * s, y - b * s); q.fill(); q.restore(); } // nhà trước che ánh đèn nhà sau
+      this.group(i, hx, y, s); this.shade(hx, y, s); this.house(hx, y, s, -side, s < u * 0.075, WALL[i % 5]);
+      const other = home[i + 1]; if (other && i < 7) this.garland(hx - side * s * 0.12, y - s * 0.78, other.x + side * other.s * 0.12, other.y - other.s * 0.78, s, i + 1); // dây đèn căng ngang phố
+    }
+    this.snowman(vp + u * (wide ? 0.3 : 0.2), h - u * 0.07, u * 0.055);
+    if (wide) for (const [px, s, b] of [[-0.01, 0.62, 0.05], [1.01, 0.66, 0.05]]) this.pine(w * px, h + u * b, u * s, 0.12); // hai cây ôm hai mép
     const v = x.createLinearGradient(0, h * 0.75, 0, h); v.addColorStop(0, 'rgba(42,26,64,0)'); v.addColorStop(1, 'rgba(42,26,64,.6)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
   }
+  // Đèn của mỗi nhà nằm trên một tấm riêng để bật lần lượt
+  group(i, cx, by, s) { const X = cx - s * 1.7, Y = by - s * 1.5, [c, y] = layer(s * 3.4, s * 2.2, this.d); y.translate(-X, -Y); y.globalCompositeOperation = 'lighter'; this.y = y; this.gi = i; this.lights[i] = { c, y, X, Y, w: s * 3.4, h: s * 2.2 }; }
+  shade(cx, by, s) { const { x } = this; x.fillStyle = css(DEEP, 0.28); x.beginPath(); x.ellipse(cx, by, s * 0.72, s * 0.07, 0, 0, TAU); x.fill(); }
+  garland(x1, y1, x2, y2, s, g) { const { x } = this, sag = s * 0.22, at = v => [x1 + (x2 - x1) * v, y1 + (y2 - y1) * v + sag * 4 * v * (1 - v)], n = 11; x.strokeStyle = 'rgba(60, 34, 66, .7)'; x.lineWidth = Math.max(0.6, s * 0.008); x.beginPath(); for (let v = 0; v <= 1.001; v += 0.1) x.lineTo(...at(v)); x.stroke(); for (let i = 1; i < n; i++) this.lamps.push([...at(i / n), s * 0.011, [[255, 206, 112], [255, 120, 130], [150, 226, 180], [255, 176, 214]][i % 4], i * 1.7, i / n, g]); }
   sky(hz) {
     const { x, w, h, R } = this, g = x.createLinearGradient(0, 0, 0, hz); SKY.forEach((s, i) => g.addColorStop([0, 0.36, 0.64, 0.87, 1][i], s)); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 130; i++) { const yy = Math.pow(R(), 1.5) * hz * 0.75; dot(x, R() * w, yy, 0.7 + R() * 1.5, [255, 240, 246], (0.3 + R() * 0.7) * (1 - yy / hz)); }
@@ -50,12 +56,12 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
     const st = Array.from({ length: n }, () => [Math.sqrt(R()) * 0.95, R() * 2 - 1, R(), R()]).sort((a, b) => b[0] - a[0]);
     for (const [k, q, a, b] of st) { const ph = (k * 6.5) % 1, px = cx + q * half(k), py = top + k * s, l = s * (0.022 + b * 0.022), an = Math.PI / 2 - q * 1.15, snowy = ph < 0.42 && a > 0.3; x.strokeStyle = mixc(snowy ? pick([226, 180, 206], [255, 240, 240], b) : pick([30, 52, 66], [72, 112, 104], b * (0.4 + ph))); x.lineWidth = Math.max(0.7, s * (snowy ? 0.011 : 0.006)); x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * l, py + Math.sin(an) * l); x.stroke(); }
     if (!lit) return;
-    for (let i = 0; i < 90; i++) { const k = 0.06 + 0.88 * Math.sqrt((i + R()) / 90), q = (R() * 2 - 1) * 0.92; this.lamps.push([cx + q * half(k), top + k * s, s * 0.0055 * (0.8 + R() * 0.8), [[255, 206, 112], [255, 120, 120], [255, 236, 196]][i % 5 > 2 ? 2 : i % 5 === 1 ? 1 : 0], R() * TAU, k]); }
-    this.lamps.push([cx, top - s * 0.012, s * 0.02, [255, 226, 140], 0, 0]); this.star = [cx, top - s * 0.02, s * 0.05]; this.glow(cx, by - s * 0.4, s * 0.55, [255, 176, 120], 0.35);
+    for (let i = 0; i < 90; i++) { const k = 0.06 + 0.88 * Math.sqrt((i + R()) / 90), q = (R() * 2 - 1) * 0.92; this.lamps.push([cx + q * half(k), top + k * s, s * 0.0055 * (0.8 + R() * 0.8), [[255, 206, 112], [255, 120, 120], [255, 236, 196]][i % 5 > 2 ? 2 : i % 5 === 1 ? 1 : 0], R() * TAU, k, this.gi]); }
+    this.lamps.push([cx, top - s * 0.012, s * 0.02, [255, 226, 140], 0, 0, this.gi]); this.star = [cx, top - s * 0.02, s * 0.05]; this.glow(cx, by - s * 0.4, s * 0.55, [255, 176, 120], 0.35);
   }
   glow(cx, cy, r, c, a) { const { y } = this, q = y.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, css(c, a)); q.addColorStop(1, css(c, 0)); y.fillStyle = q; y.fillRect(cx - r, cy - r, r * 2, r * 2); }
-  house(cx, by, s, dir, tiny) {
-    const { x, y, R } = this, wall = [112, 66, 78], wood = [150, 92, 84], P = (a, b) => [cx + a * s * dir, by - b * s], poly = (pts, f, c = x) => { c.fillStyle = f; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...P(...p))); c.closePath(); c.fill(); };
+  house(cx, by, s, dir, tiny, wall = [112, 66, 78]) {
+    const { x, y, R } = this, wood = [150, 92, 84], P = (a, b) => [cx + a * s * dir, by - b * s], poly = (pts, f, c = x) => { c.fillStyle = f; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...P(...p))); c.closePath(); c.fill(); };
     const snowRoof = (a, peak, b, t) => { // mái tuyết dày, mép dưới lượn tròn
       const A = P(...a), M = P(...peak), B = P(...b), q = x.createLinearGradient(0, M[1], 0, A[1]); q.addColorStop(0, css([255, 240, 238])); q.addColorStop(1, css(pick(SNOW, SHADE, 0.45))); x.fillStyle = q; x.strokeStyle = q; x.lineJoin = x.lineCap = 'round'; x.lineWidth = t * s; x.beginPath(); x.moveTo(...A); x.lineTo(...M); x.lineTo(...B); x.stroke();
     };
@@ -73,7 +79,7 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
     const [dx, dy] = P(-0.15, 0.2); x.fillStyle = css([84, 44, 56]); x.beginPath(); x.arc(dx, dy, s * 0.075, Math.PI, 0); x.lineTo(dx + s * 0.075, by); x.lineTo(dx - s * 0.075, by); x.fill(); x.strokeStyle = css([196, 130, 104]); x.lineWidth = s * 0.012; x.stroke(); // cửa và vòng lá
     for (let i = 0; i < 60; i++) { const a = R() * TAU, r = s * (0.034 + R() * 0.012); dot(x, dx + Math.cos(a) * r, dy - s * 0.005 + Math.sin(a) * r, s * 0.008, i % 9 ? pick([34, 92, 74], [110, 180, 130], R()) : [240, 70, 80], 1); }
     window_(0.17, 0.12, 0.12, 0.17); window_(0.33, 0.12, 0.12, 0.17); window_(-0.52, 0.12, 0.11, 0.17); window_(-0.2, 0.4, 0.1, 0.1); this.glow(dx, dy + s * 0.05, s * 0.28, [255, 170, 96], 0.3);
-    const strand = (a, b, n, sag) => { for (let i = 0; i <= n; i++) { const v = i / n, [X, Y] = P(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v - sag * Math.sin(Math.PI * v)); this.lamps.push([X, Y, s * 0.009, [[255, 206, 112], [255, 110, 120], [140, 226, 170], [255, 170, 214]][i % 4], i * 1.7, v]); } };
+    const strand = (a, b, n, sag) => { for (let i = 0; i <= n; i++) { const v = i / n, [X, Y] = P(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v - sag * Math.sin(Math.PI * v)); this.lamps.push([X, Y, s * 0.009, [[255, 206, 112], [255, 110, 120], [140, 226, 170], [255, 170, 214]][i % 4], i * 1.7, v, this.gi]); } };
     strand([-0.43, 0.33], [-0.15, 0.6], 9, 0); strand([-0.15, 0.6], [0.13, 0.33], 9, 0); strand([0.14, 0.34], [0.6, 0.34], 10, 0.03); // đèn viền mái
     const [gx, gy] = P(-0.15, -0.02); y.save(); y.translate(gx, gy); y.scale(1, 0.28); y.translate(-gx, -gy); this.glow(gx, gy, s * 0.6, [255, 176, 110], 0.45); y.restore();
   }
@@ -87,13 +93,14 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
     x.fillStyle = css(DEEP, 0.35); x.beginPath(); x.ellipse(cx, by, s * 1.1, s * 0.22, 0, 0, TAU); x.fill(); b(by - s * 0.7, s * 0.78); b(by - s * 1.75, s * 0.52); x.strokeStyle = '#e2343f'; x.lineCap = 'round'; x.lineWidth = s * 0.2; x.beginPath(); x.moveTo(cx - s * 0.42, by - s * 1.34); x.quadraticCurveTo(cx, by - s * 1.16, cx + s * 0.42, by - s * 1.34); x.moveTo(cx + s * 0.26, by - s * 1.26); x.lineTo(cx + s * 0.36, by - s * 0.8); x.stroke();
     x.fillStyle = '#b0243a'; x.beginPath(); x.arc(cx, by - s * 2.06, s * 0.42, Math.PI, 0); x.fill(); b(by - s * 2.52, s * 0.13); x.fillStyle = css([255, 240, 240]); x.fillRect(cx - s * 0.48, by - s * 2.14, s * 0.96, s * 0.16); x.fillStyle = '#3a2440'; for (const d of [-1, 1]) { x.beginPath(); x.arc(cx + d * s * 0.17, by - s * 1.82, s * 0.055, 0, TAU); x.fill(); } x.fillStyle = '#ff8c3c'; x.beginPath(); x.moveTo(cx, by - s * 1.76); x.lineTo(cx + s * 0.34, by - s * 1.64); x.lineTo(cx, by - s * 1.6); x.fill();
   }
-  // on 0..1: độ sáng của đèn
+  // on: độ sáng 0..1 cho tất cả, hoặc hàm (số thứ tự nhà) => độ sáng. Nhà 0 gần nhất, số cuối là cây thông
   draw(ctx, t, on, alpha = 1) {
-    const { w, h } = this; ctx.globalAlpha = alpha; ctx.drawImage(this.base, 0, 0, w, h);
-    for (const [[X, Y], s] of this.smoke) for (let i = 0; i < 9; i++) { const v = (t * 0.09 + i / 9) % 1; dot(ctx, X + Math.sin(v * 5 + i) * s * 0.03 + v * v * s * 0.16, Y - v * s * 0.42, s * (0.04 + v * 0.1), [255, 226, 226], alpha * 0.2 * Math.sin(Math.PI * v)); }
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha * on * (0.94 + 0.06 * Math.sin(t * 2.3)); ctx.drawImage(this.light, 0, 0, w, h);
-    for (const [X, Y, s, c, ph, k] of this.lamps) { const a = alpha * cl(on * 2 - k) * (0.6 + 0.4 * Math.sin(t * 2.2 + ph * 3)); dot(ctx, X, Y, s * 4.5, c, a * 0.4); dot(ctx, X, Y, s * 1.6, c, a); }
-    if (this.star) { const [X, Y, s] = this.star; dot(ctx, X, Y, s * 2.6, [255, 214, 140], alpha * on * 0.5); ctx.globalAlpha = alpha * Math.max(0.25, on); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; ctx.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } ctx.fill(); }
+    const { w, h } = this, lv = typeof on === 'function' ? on : () => on; ctx.globalAlpha = alpha; ctx.drawImage(this.base, 0, 0, w, h);
+    for (const [[X, Y], s] of this.smoke) if (s > this.u * 0.12) for (let i = 0; i < 9; i++) { const v = (t * 0.09 + i / 9) % 1; dot(ctx, X + Math.sin(v * 5 + i) * s * 0.03 + v * v * s * 0.16, Y - v * s * 0.42, s * (0.04 + v * 0.1), [255, 226, 226], alpha * 0.2 * Math.sin(Math.PI * v)); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    this.lights.forEach((g, i) => { const a = lv(i); if (a <= 0.01) return; ctx.globalAlpha = Math.min(1, alpha * a * (0.94 + 0.06 * Math.sin(t * 2.3 + i))); ctx.drawImage(g.c, g.X, g.Y, g.w, g.h); });
+    for (const [X, Y, s, c, ph, k, g] of this.lamps) { const a = alpha * cl(lv(g) * 2 - k) * (0.6 + 0.4 * Math.sin(t * 2.2 + ph * 3)); if (a < 0.02) continue; dot(ctx, X, Y, s * 4.5, c, a * 0.4); dot(ctx, X, Y, s * 1.6, c, a); }
+    if (this.star) { const [X, Y, s] = this.star; dot(ctx, X, Y, s * 2.6, [255, 214, 140], alpha * lv(this.tree) * 0.5); ctx.globalAlpha = alpha * Math.max(0.25, lv(this.tree)); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; ctx.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
 }

@@ -66,8 +66,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #pass { z-index: 2; position: absolute; left: 14px; top: var(--top); font-size: 16px; }
 #form { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 48px)); max-height: 100%; overflow: auto; padding: 4px; transform: translate(-50%, -50%); display: grid; gap: 10px; text-align: center; transition: opacity .4s var(--ease); }
 @starting-style { #form { opacity: 0; } }
+.north { width: 64px; height: 64px; margin: 0 auto 2px; filter: drop-shadow(0 0 14px rgba(255, 206, 120, .9)); animation: breathe 3.2s ease-in-out infinite; }
+#go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 28px; font-size: 20px; } #go svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #form label { font: 400 38px/1.15 "Cherry Bomb One", system-ui, sans-serif; margin-bottom: 4px; }
-#form input { width: 100%; min-height: 54px; padding: 8px 18px; border: 0; border-radius: 18px; background: var(--ink); color: var(--plum); font: 700 22px/1.2 "Baloo 2", system-ui, sans-serif; text-align: center; }
+#form input { width: 100%; min-height: 54px; padding: 8px 18px; border: 0; border-radius: 28px; background: var(--ink); color: var(--plum); font: 700 22px/1.2 "Baloo 2", system-ui, sans-serif; text-align: center; }
 #form input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 #form input::placeholder { color: #857a94; font-weight: 500; }
 #note { font-size: 16px; line-height: 1.4; color: #e4d9ee; }
@@ -112,5 +114,5 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @media (min-aspect-ratio: 4/5) { #movie { object-fit: contain; } }
 @media (min-aspect-ratio: 11/10) { #ask, #hats { right: 54%; } }
-@media (max-height: 480px) { #form { gap: 6px; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #frame { height: 84px; } #frame, #quiz-text, #disc { top: 34%; } #answers { top: calc(34% + 60px); gap: 10px; } #answers button { min-height: 48px; } #hats { gap: 6px; } .say { font-size: 21px; } }
+@media (max-height: 480px) { #form { gap: 6px; } .north { display: none; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #frame { height: 84px; } #frame, #quiz-text, #disc { top: 34%; } #answers { top: calc(34% + 60px); gap: 10px; } #answers button { min-height: 48px; } #hats { gap: 6px; } .say { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
