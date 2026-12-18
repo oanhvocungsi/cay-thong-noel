@@ -5,6 +5,7 @@ export class Tracker {
     if (this.on) return; this.on = true;
     const usable = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'; if (!usable) return this.local();
     try { this.w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch { return this.local(); }
+    clearTimeout(this.dog); this.dog = setTimeout(() => { if (!this.ready.hand && !this.failed && (this.tries = (this.tries || 0) + 1) < 3) { this.w?.terminate(); this.on = false; this.ready = {}; this.busy = false; this.start(); } }, 40000); // nạp quá lâu thì nạp lại, tối đa hai lần
     this.w.onmessage = ({ data }) => data.ready ? this.mark(data.ready, data.kind) : data.failed ? this.local(data.failed) : this.done(data); this.w.onerror = e => this.local(e.message);
   }
   async local() { // luồng phụ không chạy được trên máy này
