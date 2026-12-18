@@ -69,8 +69,14 @@ export class Music {
   chime(k = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [72, 76, 79, 84, 88, 91, 96]; [0, 1, 2].forEach(i => this.bell(up[(k + i) % 7] + (k + i > 6 ? 12 : 0), t + i * 0.07, 0.9, 0.09, this.master)); }
   // Tiếng cho màn mở đầu, đều tự tạo
   slam(d) { if (!this.ctx) return; const t = this.ctx.currentTime, m = this.master; this.noise(t, d, 900, 0.25, m); this.noise(t + d * 0.4, d * 0.6, 2400, 0.3, m); this.kick(t + d, m); this.kick(t + d + 0.03, m); this.tone(28, t + d, 0.9, 0.5, 'triangle', 0, m); this.noise(t + d, 0.38, 420, 0.9, m); for (const n of [64, 71, 78]) this.bell(n, t + d, 1.1, 0.07, m); }
-  spin() { if (!this.ctx) return; const t = this.ctx.currentTime; for (let i = 0; i < 9; i++) this.bell(72 + i * 2, t + i * 0.045, 0.3, 0.06, this.master); }
   sting(k) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const n of [40, 52, 59, 63]) this.tone(n + k, t, 0.75, 0.085, 'sawtooth', 1300, this.master); this.kick(t, this.master); }
+  thud() { if (!this.ctx) return; const t = this.ctx.currentTime; this.kick(t, this.master); this.tone(31, t, 0.5, 0.34, 'triangle', 0, this.master); this.noise(t, 0.14, 300, 0.4, this.master); }
+  whirl(d) { if (!this.ctx) return; const t = this.ctx.currentTime, n = 30; for (let i = 0; i < n; i++) { const u = i / n, k = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, at = t + d * (0.5 + (u - k) * 0.6 + (u - 0.5) * 0.9); this.noise(at, 0.05, 1500 + 900 * Math.sin(Math.PI * u), 0.2, this.master); } this.noise(t, d, 480, 0.3, this.master); } // tiếng bánh xe lạch cạch
+  growl(k) { // tiếng gầm: răng cưa trầm rung nhanh, có phần trung cho loa điện thoại
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, d = k ? 1.1 : 1.6, g = c.createGain(), f = c.createBiquadFilter(), am = c.createGain(), l = c.createOscillator(), depth = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + (k ? 0.12 : 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    f.frequency.setValueAtTime(350, t); f.frequency.linearRampToValueAtTime(1100, t + d * 0.4); f.frequency.linearRampToValueAtTime(260, t + d); am.gain.value = 0.6; l.frequency.value = 27; depth.gain.value = 0.4; l.connect(depth); depth.connect(am.gain); l.start(t); l.stop(t + d); f.connect(am); am.connect(g); g.connect(this.master);
+    for (const h of [58, 87, 119]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(h * 1.35, t); o.frequency.exponentialRampToValueAtTime(h * 0.72, t + d); o.connect(f); o.start(t); o.stop(t + d); } this.noise(t, d * 0.8, 600, 0.3, this.master);
+  }
   // Nhịp tim "thịch... thụp", nhanh dần. Có thêm phần trung 90 tới 170 Hz vì loa điện thoại gần như không phát được tiếng quá trầm
   thump(t, vol, f) {
     const c = this.ctx, low = c.createBiquadFilter(); low.frequency.value = 260; low.connect(this.master);
