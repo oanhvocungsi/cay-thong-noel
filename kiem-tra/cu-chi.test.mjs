@@ -37,6 +37,11 @@ test('hai ngón cái', () => {
   const one = match('thumbs', [hand(THUMB)], 1); assert.ok(one > 0 && one < 0.5);
   assert.equal(match('thumbs', [hand(OPEN, L), hand(OPEN, RR)], 1), 0);
 });
+test('một tay xòe là đủ để giữ quả cầu', () => { assert.equal(match('palm', [hand(OPEN)], 1), 1); assert.equal(match('palm', [hand(POINT)], 1), 0); });
+test('dấu OK', () => {
+  const ok = hand([1, 0, 1, 1, 1]), at = (x, y) => ({ x: 0.5 + x * 0.1, y: 0.7 + y * 0.1, z: 0 }); ok.lm[6] = at(-0.55, -1.35); ok.lm[7] = at(-0.75, -1.25); ok.lm[8] = at(-0.82, -1.02); ok.lm[3] = at(-0.78, -0.75); ok.lm[4] = at(-0.85, -0.95);
+  assert.equal(match('ok', [ok], 1), 1); for (const up of [V, POINT, OPEN, FIST, THUMB]) assert.equal(match('ok', [hand(up)], 1), 0, String(up));
+});
 // ghép tim: hai đầu ngón trỏ chạm nhau ở trên, hai đầu ngón cái chạm nhau ở dưới
 function heartHand(side) {
   const h = hand(OPEN, { cx: 0.5 + side * 0.16, cy: 0.75, flip: -side });

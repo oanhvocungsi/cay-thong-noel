@@ -1,0 +1,71 @@
+// Nhạc nền. Hai bài có sẵn do trang tự chơi bằng Web Audio, giai điệu đã hết bản quyền
+// (Jingle Bells, 1857 và Silent Night, 1818). Bài thêm vào là file âm thanh thường.
+const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = s => 12 * (+s.at(-1) + 1) + N[s[0]] + (s[1] === '#' ? 1 : 0);
+const line = s => s.trim().split(/\s+/).map(q => { const [n, l] = q.split(':'); return [n === '-' ? 0 : midi(n), +l]; }); // "E5:1" là nốt và số phách
+export const SONGS = {
+  jingle: {
+    bpm: 196, bar: 4, dance: true,
+    tune: line(`G4:1 E5:1 D5:1 C5:1 G4:3 G4:1 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4
+      G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:3 A4:1 A4:1 F5:1 E5:1 D5:1 G5:1 G5:1 G5:1 G5:1 A5:1 G5:1 F5:1 D5:1 C5:2 G5:2
+      E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:1 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2
+      E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:1 G5:1 G5:1 F5:1 D5:1 C5:4`),
+    chords: 'C C C F F G G C C C C F F G G C C C C C F C D G C C C C F C G C'.split(' ')
+  },
+  silent: {
+    bpm: 96, bar: 3, dance: false,
+    tune: line(`G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+      A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:3 C4:3`),
+    chords: 'C C C C G G C C F F C C F F C C G G C C C G C C'.split(' ')
+  }
+};
+export const beats = song => song.tune.reduce((s, [, l]) => s + l, 0);
+const CHORD = { C: [48, 60, 64, 67], F: [41, 60, 65, 69], G: [43, 59, 62, 67], D: [50, 60, 62, 66] };
+
+export class Music {
+  constructor(list) { this.list = list; this.i = 0; this.muted = false; this.playing = false; this.audio = {}; }
+  get name() { return this.list[this.i]?.ten || ''; }
+  unlock() { // phải gọi trong lúc người xem chạm
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = (this.ctx = new AC()); this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 1;
+      const squash = c.createDynamicsCompressor(); this.master.connect(squash); squash.connect(c.destination); this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(this.master);
+      const n = c.createBuffer(1, c.sampleRate * 0.4, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noiseBuf = n;
+    }
+    this.ctx.resume().catch(() => {});
+  }
+  start() { if (this.playing || !this.list.length) return; this.unlock(); this.playing = true; this.load(); }
+  load() {
+    clearInterval(this.timer); for (const a of Object.values(this.audio)) a.pause(); const src = this.list[this.i].tep;
+    if (!src.startsWith('tu-choi:')) { const a = (this.audio[src] ||= Object.assign(new Audio(src), { loop: true, volume: 0.6 })); a.muted = this.muted; a.currentTime = 0; a.play().catch(() => {}); this.fade(0); return; }
+    const song = SONGS[src.slice(8)]; if (!song || !this.ctx) return; this.song = song; this.at = this.ctx.currentTime + 0.12; this.beat = 0; this.fade(0.8); this.timer = setInterval(() => this.plan(), 90); this.plan();
+    let b = 0; this.notes = song.tune.map(([n, l]) => { const e = [b, n, l]; b += l; return e; }); this.len = b;
+  }
+  fade(v) { if (!this.ctx) return; const g = this.bus.gain, n = this.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(v, n, 0.25); }
+  next() { if (this.list.length < 2) return; this.i = (this.i + 1) % this.list.length; if (this.playing) this.load(); }
+  toggle() { this.muted = !this.muted; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.04); for (const a of Object.values(this.audio)) a.muted = this.muted; return this.muted; }
+  hush(hidden) { // trang bị ẩn thì ngừng, mở lại thì chơi tiếp
+    const a = this.audio[this.list[this.i]?.tep]; if (hidden) { this.ctx?.suspend(); a?.pause(); } else if (this.ctx) { this.ctx.resume().catch(() => {}); if (this.playing) a?.play().catch(() => {}); }
+  }
+  // Xếp lịch trước nửa phách một, để nhạc không vấp khi máy bận vẽ
+  plan() {
+    if (!this.notes || this.ctx.state !== 'running') return; const { song, ctx } = this, sec = 60 / song.bpm; if (this.at < ctx.currentTime - 0.3) this.at = ctx.currentTime + 0.05;
+    while (this.at < ctx.currentTime + 0.35) {
+      const b = this.beat % this.len, t = this.at, ch = CHORD[song.chords[Math.floor(b / song.bar) % song.chords.length]], inBar = b % song.bar, whole = b % 1 === 0;
+      for (const [s, n, l] of this.notes) if (s >= b && s < b + 0.5 && n) this.bell(n + (song.dance ? 0 : 12), t + (s - b) * sec, Math.max(0.5, l * sec * 1.5), song.dance ? 0.16 : 0.13);
+      if (song.dance) {
+        if (whole && inBar % 2 === 0) { this.kick(t); this.tone(ch[0], t, sec * 1.5, 0.2, 'triangle'); }
+        if (whole && inBar % 2 === 1) { this.noise(t, 0.12, 1900, 0.11); for (const n of ch.slice(1)) this.tone(n, t, sec * 0.5, 0.045, 'sawtooth', 1500); }
+        this.noise(t, 0.045, 7600, whole ? 0.06 : 0.032); // chuông xe trượt tuyết
+      } else if (whole) { if (inBar === 0) this.tone(ch[0], t, sec * 3.2, 0.1, 'triangle'); this.tone(ch[1 + inBar % 3] + 12, t, sec * 1.6, 0.05, 'sine'); }
+      this.beat = (this.beat + 0.5) % this.len; this.at += sec / 2;
+    }
+  }
+  env(t, dur, vol, out = this.bus) { const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(out); return g; }
+  osc(type, f, t, dur, to) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(t + dur + 0.02); return o; }
+  tone(n, t, dur, vol, type, cut, out) { let to = this.env(t, dur, vol, out); if (cut) { const f = this.ctx.createBiquadFilter(); f.frequency.value = cut; f.connect(to); to = f; } this.osc(type, 440 * 2 ** ((n - 69) / 12), t, dur, to); }
+  bell(n, t, dur, vol, out) { const f = 440 * 2 ** ((n - 69) / 12); for (const [m, v, l] of [[1, 1, 1], [2, 0.42, 0.7], [3.01, 0.2, 0.45], [5.4, 0.09, 0.22]]) this.osc('sine', f * m, t, dur * l, this.env(t, dur * l, vol * v, out)); }
+  kick(t) { const o = this.osc('sine', 140, t, 0.2, this.env(t, 0.2, 0.42)); o.frequency.exponentialRampToValueAtTime(44, t + 0.12); }
+  noise(t, dur, freq, vol) { const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(); s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9; s.connect(f); f.connect(this.env(t, dur, vol)); s.start(t); s.stop(t + dur); }
+  // Tiếng chuông khi qua pha, khi đổi mũ
+  chime(k = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [72, 76, 79, 84, 88, 91, 96]; [0, 1, 2].forEach(i => this.bell(up[(k + i) % 7] + (k + i > 6 ? 12 : 0), t + i * 0.07, 0.9, 0.09, this.master)); }
+  tick() { if (this.ctx) this.bell(91, this.ctx.currentTime, 0.4, 0.09, this.master); }
+}

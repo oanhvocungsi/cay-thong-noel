@@ -1,4 +1,4 @@
-@font-face { font-family: "Cherry Bomb One"; src: url(fonts/CherryBombOne.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cherry Bomb One"; src: url(fonts/CherryBombOne.woff2?v=2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Baloo 2"; src: url(fonts/Baloo2.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 :root { --ink: #fff6f2; --gold: #ffd27a; --plum: #2a1a40; --ease: cubic-bezier(.23, 1, .32, 1); --top: max(14px, env(safe-area-inset-top)); --bottom: max(16px, env(safe-area-inset-bottom)); }
 * { box-sizing: border-box; margin: 0; }
@@ -19,12 +19,20 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .quiet { background: rgba(42, 26, 64, .72); color: var(--ink); }
 .text { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
+/* Nút tròn */
+.round { width: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; background: rgba(42, 26, 64, .72); color: var(--ink); flex: none; }
+.round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.say { font: 400 25px/1.2 "Cherry Bomb One", system-ui, sans-serif; text-align: center; text-wrap: balance; padding: 0 20px; text-shadow: 0 2px 10px rgba(32, 16, 52, .85), 0 0 2px rgba(32, 16, 52, .8); }
+
 /* Mở đầu */
 #intro { background: #000; transition: opacity .9s var(--ease); z-index: 2; }
 #intro.off { opacity: 0; pointer-events: none; }
-#movie { opacity: 0; }
-#light { position: absolute; left: 50%; top: 56%; translate: -50% 0; min-height: 54px; box-shadow: 0 0 34px rgba(255, 182, 61, .4); }
-#pass { position: absolute; right: 14px; top: var(--top); font-size: 16px; }
+#movie { opacity: 0; background: #000; transition: opacity .5s var(--ease); }
+#hello { position: absolute; inset: 0; transition: opacity .45s var(--ease); }
+#hello.off { opacity: 0; pointer-events: none; }
+#hello h1 { position: absolute; left: 0; right: 0; top: clamp(64px, 16%, 170px); text-align: center; font: 400 min(19.5vw, 12.5vh, 132px)/.96 "Cherry Bomb One", system-ui, sans-serif; color: #fffaf6; text-shadow: 0 .035em 0 #e7a9be, 0 .07em 0 #b4668f, 0 .13em .22em rgba(42, 18, 58, .65); }
+#light { position: absolute; left: 50%; top: 44%; translate: -50% 0; min-height: 58px; padding: 10px 30px; border-radius: 29px; font-size: 20px; box-shadow: 0 0 40px rgba(255, 190, 90, .55), 0 3px 0 #c98a36; }
+#pass { position: absolute; left: 14px; top: var(--top); font-size: 16px; }
 #form { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 48px)); max-height: 100%; overflow: auto; padding: 4px; transform: translate(-50%, -50%); display: grid; gap: 10px; text-align: center; transition: opacity .4s var(--ease); }
 @starting-style { #form { opacity: 0; } }
 #form label { font: 400 38px/1.15 "Cherry Bomb One", system-ui, sans-serif; margin-bottom: 4px; }
@@ -36,8 +44,16 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #inapp { display: grid; gap: 10px; justify-items: center; margin-top: 4px; font-size: 16px; line-height: 1.4; }
 
 /* Hướng dẫn cử chỉ */
-#ask { position: fixed; left: 0; right: 0; bottom: var(--bottom); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
-#say { font: 400 26px/1.2 "Cherry Bomb One", system-ui, sans-serif; text-shadow: 0 2px 10px rgba(32, 16, 52, .8); }
+#steps { position: fixed; left: 50%; top: calc(var(--top) + 18px); transform: translateX(-50%); display: flex; gap: 7px; margin: 0; padding: 0; list-style: none; }
+#steps li { width: 8px; height: 8px; border-radius: 4px; background: rgba(255, 246, 242, .38); transition: width .25s var(--ease), background-color .25s var(--ease); }
+#steps .done { background: var(--ink); } #steps .now { width: 24px; background: var(--gold); }
+#ask, #hats { position: fixed; left: 0; right: 0; bottom: var(--bottom); display: grid; justify-items: center; gap: 10px; pointer-events: none; }
+#ask { bottom: calc(var(--bottom) + var(--lane, 0px)); }
+#hats button { pointer-events: auto; }
+#hats .row { display: flex; align-items: center; gap: 10px; }
+#hat-name { min-width: 178px; text-align: center; font-weight: 700; text-shadow: 0 1px 8px rgba(32, 16, 52, .9); }
+#hat-tip { --p: 0; padding: 9px 20px; border-radius: 20px; font-weight: 700; font-size: 17px; background: linear-gradient(90deg, rgba(255, 210, 122, .75) calc(var(--p) * 100%), rgba(42, 26, 64, .72) 0); }
+#hat-ok { min-height: 54px; padding-inline: 34px; border-radius: 27px; font-size: 20px; }
 #skip { pointer-events: auto; opacity: 0; transform: translateY(6px); visibility: hidden; }
 #skip.on { opacity: 1; transform: none; visibility: visible; }
 #skip.on:active { transform: scale(.97); }
@@ -46,8 +62,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #end { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px var(--bottom); display: flex; justify-content: center; gap: 10px; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease); }
 #end.on { opacity: 1; visibility: visible; }
 #end button { padding-inline: 18px; }
-#mute { position: fixed; right: 14px; top: var(--top); min-height: 44px; font-size: 16px; padding: 4px 16px; z-index: 1; }
-#toast { position: fixed; z-index: 3; top: calc(var(--top) + 54px); left: 50%; width: max-content; max-width: calc(100% - 40px); transform: translateX(-50%); padding: 8px 18px; border-radius: 18px; background: rgba(42, 26, 64, .92); text-align: center; opacity: 0; transition: opacity .25s var(--ease); pointer-events: none; }
+#sound { position: fixed; right: 12px; top: var(--top); display: flex; gap: 8px; z-index: 3; }
+#mute .off { opacity: 0; } #mute[aria-pressed="true"] .off { opacity: 1; }
+#toast { position: fixed; z-index: 4; top: calc(var(--top) + 58px); left: 50%; width: max-content; max-width: calc(100% - 40px); transform: translateX(-50%); padding: 8px 18px; border-radius: 18px; background: rgba(42, 26, 64, .92); text-align: center; opacity: 0; transition: opacity .25s var(--ease); pointer-events: none; }
 #toast.on { opacity: 1; }
 #photo { margin: auto; max-width: calc(100% - 32px); border: 0; border-radius: 24px; padding: 16px; background: var(--plum); color: var(--ink); text-align: center; }
 #photo img { display: block; max-width: 100%; max-height: calc(100dvh - 190px); margin: 0 auto 10px; border-radius: 14px; }
@@ -57,6 +74,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (min-aspect-ratio: 4/5) { #movie { object-fit: contain; } }
-@media (min-aspect-ratio: 11/10) { #ask { right: 54%; } }
-@media (max-height: 480px) { #form { gap: 6px; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #light { top: 60%; } }
+@media (min-aspect-ratio: 11/10) { #ask, #hats { right: 54%; } #hello h1 { top: 9%; } }
+@media (max-height: 480px) { #form { gap: 6px; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #light { top: 62%; } #hats { gap: 6px; } .say { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }

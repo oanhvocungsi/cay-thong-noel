@@ -16,6 +16,11 @@ export function crownPose(face, map) {
   const at = i => top[i] - ez[i] * back - ey[i] * lift;
   return { x: at(0), y: at(1), scale, ex, ey, ez, chin: chin[1] };
 }
+// Chỗ đặt râu và má hồng: gốc ở giữa miệng, đơn vị là nửa bề ngang mặt, sy là độ dài cằm so với mặt chuẩn
+export function facePose(face, map) {
+  const P = k => map(face[k].x, face[k].y, face[k].z), across = sub(P('a'), P('b')), chin = P('chin'), lip = P('lip'), low = P('low'), { ex, ey, ez } = basis(across, sub(chin, P('top'))), scale = Math.hypot(...across) / 2;
+  return { x: (lip[0] + low[0]) / 2, y: (lip[1] + low[1]) / 2, scale, ex, ey, ez, sy: Math.max(0.75, Math.min(1.35, Math.hypot(...sub(chin, low)) / (scale * 0.46))) };
+}
 
 // Lọc rung: đứng yên thì lọc mạnh, di chuyển nhanh thì bám sát
 export class PoseFilter {

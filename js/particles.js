@@ -23,13 +23,13 @@ const MORPH = /* glsl */ `
   uniform mat3 rotA, rotB;
   uniform vec3 atA, atB; // x, y, cỡ, tính bằng điểm ảnh
   uniform vec2 res;
-  uniform float t, m, open, spread, size, dpr, alpha, white;
+  uniform float t, m, open, spread, size, dpr, alpha, white, ft, stir;
   varying vec4 vColor;
   vec4 place(vec3 p, vec3 n, vec4 q, mat3 rot, vec3 at, float lidOpen) {
     if (q.z > 0.5) { // tuyết bay trong quả cầu
-      p.y = mod(p.y + 1.1 + t * 0.16 + seed.y, 1.5) - 0.98;
+      p.y = mod(p.y + 1.1 + ft + seed.y, 1.5) - 0.98;
       float lim = sqrt(max(0.0, 0.72 - (p.y + 0.14) * (p.y + 0.14)));
-      p.x = clamp(p.x + sin(t + seed.x) * 0.05, -lim, lim);
+      p.x = clamp(p.x + sin(t * (1.0 + stir * 5.0) + seed.x) * (0.05 + stir * 0.25), -lim, lim);
     }
     if (q.x > 0.5 && lidOpen > 0.0) { // nắp xoay quanh cạnh sau
       float c = cos(lidOpen * 1.95), s = sin(lidOpen * 1.95), dy = p.y + 0.3, dz = p.z + 0.8;
@@ -40,6 +40,7 @@ const MORPH = /* glsl */ `
     float k = 1.0 / (1.0 - p.z * 0.16);
     float a = q.y > 0.5 ? 0.1 + 0.95 * pow(1.0 - min(1.0, abs(n.z)), 1.7) : mix(0.1, 1.0, smoothstep(-0.14, 0.1, n.z));
     if (q.x > 0.5) a = max(a, 0.8 * lidOpen);
+    if (q.z > 0.5) a = 0.4 + 0.6 * stir;
     return vec4(at.xy + p.xy * at.z * k, a, k * q.w);
   }
   void main() {
@@ -67,7 +68,7 @@ export class Cloud {
     for (let i = 0; i < n; i++) sd.set([R() * 6.283, R(), R() * 2 - 1, R() * 2 - 1], i * 4);
     for (const [k, w] of [['position', 3], ['nA', 3], ['cA', 3], ['mA', 4], ['posB', 3], ['nB', 3], ['cB', 3], ['mB', 4]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * w), w));
     g.setAttribute('seed', new THREE.BufferAttribute(sd, 4));
-    this.u = Object.fromEntries(Object.entries({ rotA: new THREE.Matrix3(), rotB: new THREE.Matrix3(), atA: new THREE.Vector3(), atB: new THREE.Vector3(), t: 0, m: 0, open: 0, spread: 0, size: 6, alpha: 1, white: 0 }).map(([k, value]) => [k, { value }]));
+    this.u = Object.fromEntries(Object.entries({ rotA: new THREE.Matrix3(), rotB: new THREE.Matrix3(), atA: new THREE.Vector3(), atB: new THREE.Vector3(), t: 0, m: 0, open: 0, spread: 0, size: 6, alpha: 1, white: 0, ft: 0, stir: 0 }).map(([k, value]) => [k, { value }]));
     Object.assign(this.u, res); this.mesh = new THREE.Points(g, material(this.u, MORPH)); this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
   shape(side, name) {
@@ -84,7 +85,7 @@ const SNOW = /* glsl */ `
   void main() { // position.xy: chỗ ban đầu, z: cỡ
     vec2 p = vec2(mod(position.x + sin(t * 0.6 + seed.x) * 0.03, 1.0), mod(position.y + t * 0.06 * position.z, 1.0)) * res;
     p = mix(p, hub.xy, pull); gl_Position = vec4(p.x / res.x * 2.0 - 1.0, 1.0 - p.y / res.y * 2.0, 0.0, 1.0);
-    gl_PointSize = size * position.z * dpr; vColor = vec4(0.94, 0.96, 1.0, amount * 0.9 * (1.0 - pull * pull));
+    gl_PointSize = size * position.z * dpr; vColor = vec4(0.94, 0.96, 1.0, 0.9 * smoothstep(0.0, 0.12, amount - seed.y * 0.88) * (1.0 - pull * pull)); // càng lắc càng nhiều bông
   }`;
 const GOLD = /* glsl */ `
   attribute vec4 seed; uniform vec2 res; uniform vec3 hub; uniform float dpr, since, size, fade; varying vec4 vColor;
@@ -100,8 +101,8 @@ export class Stage {
     this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); this.res = { res: { value: new THREE.Vector2(1, 1) }, dpr: { value: 1 } };
     const small = Math.min(screen.width, screen.height) < 600;
-    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 4200 : 5600, 9, this.res, this.scene); this.crown = new Cloud(2400, 3, this.res, this.scene);
-    this.snow = this.field(SNOW, 170, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
+    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 3000 : 3800, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
+    this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
     this.gold.visible = this.snow.visible = false; this.resize();
   }
   field(shader, n, u) {

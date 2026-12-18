@@ -13,6 +13,7 @@ function union(x, u, items) {
   for (const pass of [0, 1]) {
     x.globalCompositeOperation = pass ? 'destination-out' : 'source-over'; x.strokeStyle = x.fillStyle = GOLD; x.lineCap = x.lineJoin = 'round';
     for (const it of items) {
+      if (pass && it.w * u <= LW) continue; // nét mảnh như mắt, miệng thì không khoét lõi
       if (it.box) { const [a, b, w, h, r] = it.box, g = pass ? -LW / 2 : LW / 2; rr(x, a * u - g, b * u - g, w * u + g * 2, h * u + g * 2, Math.max(2, r * u + g)); x.fill(); }
       else { x.lineWidth = it.w * u + (pass ? -LW : LW); x.beginPath(); it.path(x, u); x.stroke(); }
     }
@@ -45,7 +46,18 @@ function half(x, u) { // một nửa của hai tay ghép tim
   union(x, u, [cur([-0.98, 0.2, -1, -0.5, -0.44, -0.74, -0.1, -0.34], 0.21)]);
   union(x, u, [cur([-1.02, 0.42, -0.7, 0.42, -0.36, 0.56, -0.1, 0.86], 0.24)]);
 }
+function chin(x, u, f) { // khuôn mặt cười, bàn tay vuốt cằm
+  const arc = (a, b, r, s, e, w) => ({ w, path: (c, k) => { c.moveTo((a + Math.cos(s) * r) * k, (b + Math.sin(s) * r) * k); c.arc(a * k, b * k, r * k, s, e); } });
+  union(x, u, [{ box: [-0.62, -1.42, 1.24, 1.5, 0.6] }]); for (const d of [-1, 1]) union(x, u, [seg(d * 0.23, -0.86, d * 0.23, -0.8, 0.07)]); union(x, u, [arc(0, -0.62, 0.22, 0.35, Math.PI - 0.35, 0.02)]);
+  x.save(); x.translate(0.2 * u, (0.3 + f * 0.3) * u); x.rotate(-0.22); palm(x, u * 0.6, UP.open, 0); x.restore();
+}
+function okay(x, u) { // ngón cái và ngón trỏ chụm thành vòng tròn
+  const items = [{ box: [-0.4, -0.1, 0.85, 1.02, 0.3] }, { box: [-0.28, 0.7, 0.58, 0.62, 0.12] }]; for (const [bx, by, an, len, w] of FING.slice(2)) items.push(seg(bx, by, bx + Math.sin(an + 0.1) * len, by - Math.cos(an + 0.1) * len, w)); union(x, u, items);
+  union(x, u, [{ w: 0.18, path: (c, k) => { c.moveTo(-0.16 * k, -0.02 * k); c.arc(-0.53 * k, -0.02 * k, 0.37 * k, 0, Math.PI * 2); } }]);
+}
 const KINDS = {
+  ok: { f: okay, u: 0.27 }, palm: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.27 },
+  chin: { f: chin, u: 0.27 },
   v: { f: (x, u, k) => palm(x, u, UP.v, k), u: 0.3 }, point: { f: (x, u, k) => palm(x, u, UP.point, k), u: 0.3 },
   palms: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.215, pair: 1.1, flip: 1 }, thumbs: { f: (x, u, k) => thumb(x, u, k), u: 0.24, pair: 0.86 },
   heart: { f: (x, u) => half(x, u), u: 0.25, pair: 0 }
@@ -64,7 +76,7 @@ function paint(kind, fold) {
 // Bàn tay kèm quầng sáng, lưu sẵn theo từng nấc gập ngón
 const G = S + 60, glowCache = {};
 function glowing(kind, fold) {
-  const q = kind === 'palms' || kind === 'heart' ? 0 : Math.round(fold * 16), key = kind + q; if (glowCache[key]) return glowCache[key];
+  const q = ['palms', 'palm', 'ok', 'heart'].includes(kind) ? 0 : Math.round(fold * 16), key = kind + q; if (glowCache[key]) return glowCache[key];
   const c = mk(G), x = c.getContext('2d'); x.shadowColor = 'rgba(255,186,72,.85)'; x.shadowBlur = 20; x.drawImage(paint(kind, q / 16), 30, 30); return (glowCache[key] = c);
 }
 const dustCache = {};

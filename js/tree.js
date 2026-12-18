@@ -1,5 +1,5 @@
 // Cảnh 7: cây thông mang tên, vẽ trên canvas 2D
-import { rng, make, cloudStill, dot, pick, cl, eio, TAU } from './shapes.js';
+import { rng, make, cloudStill, dot, pick, cl, eio, TAU, HATS } from './shapes.js';
 import { buildRows } from './names.js';
 const FONT = '"Cherry Bomb One"';
 const SKY = { stops: ['#2a1a40', '#56305f', '#9a4f78', '#e08a92', '#ffd0b4'], cloud: ['#64376b', '#c8718a'], ridge: '#331f48', snow: ['#e9c3d4', '#7c5688'], glow: [255, 196, 130] }; // Hồng tuyết
@@ -37,7 +37,7 @@ function paintSky(w, h, d, sky, horizon) {
   return c;
 }
 
-function Tree(opts) { Object.assign(this, { name: 'Noel', wish: '', w: 390, h: 780, d: 2, scale: 1, foot: 0 }, opts); this.build(); }
+function Tree(opts) { Object.assign(this, { hat: HATS[0], name: 'Noel', wish: '', w: 390, h: 780, d: 2, scale: 1, foot: 0 }, opts); this.build(); }
 
 Tree.prototype.build = function () {
   const { w, h, d } = this, H = h - this.foot, rows = buildRows(this.name), R = rng(77);
@@ -63,7 +63,7 @@ Tree.prototype.build = function () {
   this.paintExtras();
 
   const k = Math.min(1, this.scale + 0.2);
-  this.crownPts = make('crown', Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
+  this.crownPts = make(this.hat.id, Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
   const kinds = ['heart', 'gift', 'star', 'heart', 'star', 'gift', 'star', 'heart', 'gift'];
   this.icons = kinds.map((n, i) => ({ pts: make(n, Math.round(340 * (0.5 + this.scale / 2)), 20 + i), ring: i % 2, a: (Math.floor(i / 2) / (i % 2 ? 4 : 5)) * TAU + (i % 2 ? 0.6 : 0), per: i % 2 ? 14.5 : 13 }));
   this.man = make('snowman', Math.round(1100 * k), 5);
@@ -157,7 +157,7 @@ Tree.prototype.drawIcons = function (ctx, t, front) {
 Tree.prototype.dotK = function () { return 0.55 + 0.45 * this.scale; };
 
 // Đường bay của vương miện: từ đầu người xem, dạt lên góc trời chờ tên hiện xong, rồi vòng lên ngọn cây
-Tree.prototype.crownTop = function () { return { x: this.cx, y: this.topY - this.crownR * 0.42, scale: this.crownR }; };
+Tree.prototype.crownTop = function () { return { x: this.cx, y: this.topY - this.crownR * this.hat.sit, scale: this.crownR }; };
 Tree.prototype.crownAt = function (t, from) {
   const { w, cx, T } = this, lerp = (a, b, k) => a + (b - a) * k, v = eio(cl((t - 0.9) / 1.3)), u = eio(cl((t - T.crown) / (T.land - T.crown))), E = this.crownTop(), side = Math.min(w * 0.31, this.maxHW + this.crownR);
   const S = { x: lerp(from.x, cx + side, v), y: lerp(from.y, this.floor * 0.155, v), scale: lerp(from.scale, Math.min(w * 0.1, this.floor * 0.07), v) }, q = k => (1 - u) * (1 - u) * S[k] + 2 * u * (1 - u) * (k === 'x' ? cx + side * 0.6 : this.floor * 0.02) + u * u * E[k];

@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05050d">
+<meta name="theme-color" content="#2a1a40">
 <title>Cây thông mang tên bạn</title>
-<meta name="description" content="Nhập tên, đội vương miện và mở món quà Noel của riêng bạn.">
+<meta name="description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
 <meta property="og:title" content="Cây thông mang tên bạn">
-<meta property="og:description" content="Nhập tên, đội vương miện và mở món quà Noel của riêng bạn.">
+<meta property="og:description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+<link rel="preload" href="fonts/CherryBombOne.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Baloo2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd27a' d='M12 1l3.2 7 7.8.8-5.8 5.2 1.7 7.6L12 17.6l-6.9 4 1.7-7.6L1 8.8 8.8 8z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -22,9 +23,21 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="hand" aria-hidden="true"></canvas>
 
+<ol id="steps" aria-hidden="true" hidden><li><li><li><li><li><li><li></ol>
+
+<section id="hats" aria-label="Chọn mũ" hidden>
+  <p class="say">Vuốt một ngón tay để đổi mũ</p>
+  <div class="row">
+    <button id="hat-prev" type="button" class="round" aria-label="Mũ trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p id="hat-name" aria-live="polite">Vương miện</p>
+    <button id="hat-next" type="button" class="round" aria-label="Mũ sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p id="hat-tip" hidden>Giơ tay OK để chọn mũ này</p>
+  <button id="hat-ok" type="button">Chọn mũ này</button>
+</section>
+
 <div id="ask" hidden>
-  <p id="say">Làm theo nhé</p>
-  <p id="how" class="sr" aria-live="polite"></p>
+  <p id="say" class="say" aria-live="polite"></p>
   <button id="skip" type="button">Chạm để tiếp tục</button>
 </div>
 
@@ -36,26 +49,32 @@
 </section>
 
 <main id="intro">
+  <canvas id="village" aria-hidden="true"></canvas>
   <video id="movie" src="media/mo-dau.mp4" playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
   <canvas id="night" aria-hidden="true"></canvas>
-  <h1 class="sr">Cây thông mang tên bạn</h1>
-  <button id="light" type="button">Chạm để bật đèn Noel</button>
+  <div id="hello">
+    <h1 lang="en">Merry<br>Christmas</h1>
+    <button id="light" type="button">Chạm để bật đèn Noel</button>
+  </div>
   <button id="pass" type="button" class="quiet" hidden>Bỏ qua</button>
   <form id="form" novalidate hidden>
     <p>Đùa thôi, quà thật ở đây nè.</p>
     <label for="name">Bạn tên gì?</label>
     <input id="name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Minh Hiếu" aria-describedby="note">
-    <p id="note" aria-live="polite">Mình sẽ xin bật camera để đội vương miện cho bạn. Hình chỉ được xử lý trên máy này.</p>
+    <p id="note" aria-live="polite"></p>
     <button id="go" type="submit">Bắt đầu</button>
     <button id="nocam" type="button" class="text">Chơi không cần camera</button>
     <div id="inapp" hidden>
-      <p>Mở bằng Safari hoặc Chrome để đội vương miện. Trong ứng dụng này camera có thể không chạy.</p>
+      <p>Mở bằng Safari hoặc Chrome để đội mũ. Trong ứng dụng này camera có thể không chạy.</p>
       <button id="copy" type="button" class="quiet">Sao chép link</button>
     </div>
   </form>
 </main>
 
-<button id="mute" type="button" class="quiet" aria-pressed="false" hidden>Tắt nhạc</button>
+<div id="sound" hidden>
+  <button id="tune" type="button" class="round" aria-label="Đổi bài nhạc"><svg viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM17 6v12"/></svg></button>
+  <button id="mute" type="button" class="round" aria-label="Tắt nhạc" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M4 4l16 16"/></svg></button>
+</div>
 <p id="toast" role="status"></p>
 <pre id="stats" hidden></pre>
 <dialog id="photo" aria-labelledby="hint">
