@@ -1,5 +1,5 @@
 // Màn lừa nhẹ trước video: "Ai Là Triệu Quà", hỏi đã sẵn sàng chưa. Khung, vòng tròn và tiếng đều tự làm
-const WAITS = { logo: 480, gift: 1000, big: 1650, ready: 2400, pick: 2900 }; // mili giây tính từ lúc chạm: khoảng 3 giây là tới hai nút
+const WAITS = { logo: 480, gift: 1150, big: 2750, ready: 4550, pick: 5700 }; // mili giây tính từ lúc chạm. Mỗi câu ở lại khoảng 1,6 tới 1,8 giây cho kịp đọc
 const NO = ['Chưa (nghi ngờ)', 'Vẫn chưa...', 'Chưa thật mà'];
 const FACE = `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#ff3b30"/><path d="M12 19l14 7M48 19l-14 7" stroke="#4a0508" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="31" r="4" fill="#4a0508"/><circle cx="39" cy="31" r="4" fill="#4a0508"/><path d="M19 47q11-11 22 0" stroke="#4a0508" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 
@@ -29,10 +29,10 @@ export class Opening {
   }
   punish() {
     this.step = 'why'; this.sound.tense(false); this.sound.sting(-6); this.q('#scold').textContent = 'Ai cho từ chối không sẵn sàng?';
-    this.at(1300, () => {
+    this.at(1900, () => {
       this.step = 'angry'; this.q('#scold').textContent = 'CHỊU PHẠT ĐI!'; this.sound.angry(); this.shake(16, 700); const n = innerWidth > innerHeight ? 22 : 16;
       this.q('#faces').innerHTML = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = i % 2 ? 0.43 : 0.33; if (Math.abs(Math.sin(a) * r) < 0.17) return ''; return `<i style="left:${50 + Math.cos(a) * r * 100}%;top:${50 + Math.sin(a) * r * 100}%;--s:${46 + (i * 17) % 34}px;animation-delay:${i * 35}ms">${FACE}</i>`; }).join('');
-    }); this.at(2900, () => this.end());
+    }); this.at(3700, () => this.end());
   }
   stop() { this.timers.forEach(clearTimeout); this.timers = []; this.sound.tense(false); this.step = 'gone'; } // cũng dùng khi bấm Bỏ qua
   end() { if (this.step === 'gone') return; this.stop(); this.onDone(); }

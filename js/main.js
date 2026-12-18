@@ -192,7 +192,7 @@ const link = location.origin + location.pathname;
 async function copyLink() { try { await navigator.clipboard.writeText(link); toast('Đã sao chép link'); } catch { toast(`Bạn sao chép link này nhé: ${link}`, 10); } }
 $('#share').onclick = async () => {
   if (!navigator.share) return copyLink();
-  try { await navigator.share({ title: document.title, text: 'Bạn đã được tham gia một hành trình đặc biệt, bí ẩn. Mở thử nhé!', url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
+  try { await navigator.share({ title: document.title, text: 'Bạn đang tham gia một hành trình đặc biệt. Mở thử nhé!', url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
 };
 $('#again').onclick = () => { // giữ tên cũ trong ô, không phát lại video
   $('#scene').classList.remove('on'); ended = false; mode = 'intro'; denied = 0; $('#end').inert = true; $('#end').classList.remove('on'); $('#go').textContent = 'Bắt đầu'; note(ASK);

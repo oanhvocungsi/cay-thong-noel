@@ -71,7 +71,15 @@ export class Music {
   slam(d) { if (!this.ctx) return; const t = this.ctx.currentTime, m = this.master; this.noise(t, d, 900, 0.25, m); this.noise(t + d * 0.4, d * 0.6, 2400, 0.3, m); this.kick(t + d, m); this.kick(t + d + 0.03, m); this.tone(28, t + d, 0.9, 0.5, 'triangle', 0, m); this.noise(t + d, 0.38, 420, 0.9, m); for (const n of [64, 71, 78]) this.bell(n, t + d, 1.1, 0.07, m); }
   spin() { if (!this.ctx) return; const t = this.ctx.currentTime; for (let i = 0; i < 9; i++) this.bell(72 + i * 2, t + i * 0.045, 0.3, 0.06, this.master); }
   sting(k) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const n of [40, 52, 59, 63]) this.tone(n + k, t, 0.75, 0.085, 'sawtooth', 1300, this.master); this.kick(t, this.master); }
-  tense(on) { clearInterval(this.pulse); if (!on || !this.ctx) return; let i = 0; const beat = () => { if (this.ctx.state !== 'running') return; const t = this.ctx.currentTime + 0.02, lift = Math.min(5, Math.floor(i++ / 4)); this.kick(t, this.master); this.kick(t + 0.17, this.master); this.tone(33 + lift, t, 0.5, 0.13, 'sawtooth', 420, this.master); this.tone(45 + lift, t + 0.25, 0.2, 0.05, 'triangle', 0, this.master); }; beat(); this.pulse = setInterval(beat, 560); }
+  // Nhịp tim "thịch... thụp", nhanh dần. Có thêm phần trung 90 tới 170 Hz vì loa điện thoại gần như không phát được tiếng quá trầm
+  thump(t, vol, f) {
+    const c = this.ctx, low = c.createBiquadFilter(); low.frequency.value = 260; low.connect(this.master);
+    for (const [m, v, len] of [[1, 1, 0.2], [2, 0.6, 0.13], [3, 0.22, 0.08]]) { const g = c.createGain(), o = c.createOscillator(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * v, t + 0.018); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(low); o.frequency.setValueAtTime(f * m, t); o.frequency.exponentialRampToValueAtTime(f * m * 0.62, t + len); o.connect(g); o.start(t); o.stop(t + len + 0.02); }
+  }
+  tense(on) {
+    clearTimeout(this.pulse); if (!on || !this.ctx) return; let i = 0;
+    const beat = () => { const gap = Math.max(0.6, 0.92 - i++ * 0.03); if (this.ctx.state === 'running') { const t = this.ctx.currentTime + 0.03; this.thump(t, 0.5, 62); this.thump(t + Math.min(0.27, gap * 0.31), 0.33, 52); } this.pulse = setTimeout(beat, gap * 1000); }; beat();
+  }
   boing(k) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.osc('triangle', 240 + k * 70, t, 0.34, this.env(t, 0.34, 0.28, this.master)); o.frequency.exponentialRampToValueAtTime(820 + k * 160, t + 0.14); o.frequency.exponentialRampToValueAtTime(360, t + 0.34); }
   angry() { if (!this.ctx) return; const t = this.ctx.currentTime; [0, 0.2, 0.4].forEach((d, i) => { this.kick(t + d, this.master); this.noise(t + d, 0.16, 500, 0.5, this.master); for (const n of [43, 44, 50]) this.tone(n - i * 2, t + d, i === 2 ? 1 : 0.18, 0.12, 'sawtooth', 1500, this.master); }); }
   tick() { if (this.ctx) this.bell(91, this.ctx.currentTime, 0.4, 0.09, this.master); }

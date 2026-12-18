@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thử trò chơi</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#2a1a40,#9a4f78);color:#fff6f2;font:16px system-ui}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}p{position:fixed;left:12px;top:8px;margin:0;pointer-events:none;white-space:pre}</style></head>
+<body><canvas></canvas><p></p>
+<script type="module">
+// Mở: tro-choi/thu.html?tro=mau . Thêm &nhe để giả máy yếu. Chuột hoặc ngón tay đóng vai đầu người chơi.
+import { Khung } from './khung.js';
+const q = new URLSearchParams(location.search), ten = (q.get('tro') || 'mau').replace(/[^a-z0-9-]/g, ''), tro = (await import(`./${ten}.js`)).default, c = document.querySelector('canvas'), p = document.querySelector('p');
+const tay = { x: innerWidth / 2, y: innerHeight * 0.6 }, im = () => {}; let het = '', lan = [], truoc = performance.now();
+const k = window.khung = new Khung(c, tro, { nhe: q.has('nhe'), ten: 'Nguyên', dau: () => ({ x: tay.x, y: tay.y, co: Math.min(innerWidth, innerHeight * 0.56) * 0.16, thay: true }), tay: () => [{ x: tay.x, y: tay.y, tro: [tay.x, tay.y] }], tieng: { trung: im, hut: im, xong: im } }, r => (het = `Hết giờ: ${r.diem} điểm`));
+addEventListener('pointermove', e => { tay.x = e.clientX; tay.y = e.clientY; if (e.buttons) k.keo(e.clientX, e.clientY); }); addEventListener('pointerdown', e => { tay.x = e.clientX; tay.y = e.clientY; k.cham(e.clientX, e.clientY); });
+requestAnimationFrame(function ve(n) { const t = performance.now(); k.buoc((n - truoc) / 1000 || 0.016); truoc = n; lan.push(performance.now() - t); if (lan.length > 60) lan.shift(); if (k.chay) { const x = k.x; x.strokeStyle = '#ffd27a'; x.beginPath(); x.arc(tay.x, tay.y, k.g.dau().co, 0, 7); x.stroke(); } p.textContent = het || `${tro.ten}: ${tro.huongDan}\n${Math.ceil(k.conLai)} giây, ${k.tong} điểm, ${(lan.reduce((a, b) => a + b, 0) / lan.length).toFixed(1)} ms mỗi khung`; requestAnimationFrame(ve); });
+</script></body></html>
