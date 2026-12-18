@@ -1,5 +1,5 @@
 // Hệ hạt vẽ bằng Three.js. Mọi phép xoay, biến hình, mở nắp đều chạy trong card đồ họa.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js';
+import * as THREE from '../vendor/three/three.module.min.js';
 import { make, rng } from './shapes.js';
 
 const FRAG = /* glsl */ `
@@ -101,7 +101,7 @@ export class Stage {
     this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); this.res = { res: { value: new THREE.Vector2(1, 1) }, dpr: { value: 1 } };
     const small = Math.min(screen.width, screen.height) < 600;
-    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 3000 : 3800, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
+    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 4600 : 5600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
     this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
     this.gold.visible = this.snow.visible = false; this.resize();
   }

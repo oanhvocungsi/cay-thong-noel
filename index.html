@@ -8,8 +8,6 @@
 <meta name="description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
 <meta property="og:title" content="Cây thông mang tên bạn">
 <meta property="og:description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
 <link rel="preload" href="fonts/CherryBombOne.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Baloo2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd27a' d='M12 1l3.2 7 7.8.8-5.8 5.2 1.7 7.6L12 17.6l-6.9 4 1.7-7.6L1 8.8 8.8 8z'/%3E%3C/svg%3E">
@@ -17,6 +15,7 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
+<canvas id="scene" aria-hidden="true" hidden></canvas>
 <video id="cam" playsinline muted aria-hidden="true"></video>
 <div id="shade"></div>
 <canvas id="tree" role="img" aria-label="" hidden></canvas>
@@ -26,18 +25,16 @@
 <ol id="steps" aria-hidden="true" hidden><li><li><li><li><li><li><li></ol>
 
 <section id="hats" aria-label="Chọn mũ" hidden>
-  <p class="say">Vuốt một ngón tay để đổi mũ</p>
-  <div class="row">
-    <button id="hat-prev" type="button" class="round" aria-label="Mũ trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <p id="hat-name" aria-live="polite">Vương miện</p>
-    <button id="hat-next" type="button" class="round" aria-label="Mũ sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
+  <p class="say" id="hat-say">Vuốt một ngón tay để đổi mũ</p>
+  <div class="row" id="hat-row" role="group" aria-label="Các loại mũ"></div>
+  <p id="hat-name" aria-live="polite">Vương miện</p>
   <p id="hat-tip" hidden>Giơ tay OK để chọn mũ này</p>
   <button id="hat-ok" type="button">Chọn mũ này</button>
 </section>
 
 <div id="ask" hidden>
   <p id="say" class="say" aria-live="polite"></p>
+  <div id="bar" aria-hidden="true"><i></i></div>
   <button id="skip" type="button">Chạm để tiếp tục</button>
 </div>
 

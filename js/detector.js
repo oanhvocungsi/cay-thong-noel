@@ -1,9 +1,9 @@
 // Nạp và chạy bộ nhận diện của MediaPipe. Dùng được cả trong luồng phụ lẫn luồng chính.
 // Khóa bản 0.10.35: từ bản 1.0 thư viện gửi số liệu sử dụng về Google.
-const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35', MODEL = 'https://storage.googleapis.com/mediapipe-models';
+const HERE = new URL('../vendor/mediapipe/', import.meta.url).href, LIB = HERE.slice(0, -1); // đặt sẵn trong trang, xem vendor/mediapipe/NGUON.txt
 
 export async function createDetector(inWorker, onReady) {
-  const { FilesetResolver, GestureRecognizer, FaceLandmarker } = await import(LIB + '/vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(LIB + '/wasm', inWorker);
+  const { FilesetResolver, GestureRecognizer, FaceLandmarker } = await import(HERE + 'vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(LIB, inWorker);
   const load = async (Task, modelAssetPath, opts) => {
     for (const delegate of ['GPU', 'CPU']) try {
       if (inWorker) self.ModuleFactory = (await import(files.wasmLoaderPath)).default; // thư viện xóa biến này sau mỗi lần nạp, không đặt lại thì bộ thứ hai báo lỗi
@@ -20,8 +20,8 @@ export async function createDetector(inWorker, onReady) {
   const blank = inWorker ? new OffscreenCanvas(64, 64) : Object.assign(document.createElement('canvas'), { width: 64, height: 64 }); blank.getContext('2d').fillRect(0, 0, 64, 64);
   const prep = async (what, ...a) => { tools[what] = await load(...a); run(what, blank); onReady(what, tools[what].kind); }; // chạy nháp một lần vì lần đầu luôn chậm
   const all = (async () => {
-  await prep('face', FaceLandmarker, MODEL + '/face_landmarker/face_landmarker/float16/1/face_landmarker.task', { numFaces: 1 });
-  await prep('hand', GestureRecognizer, MODEL + '/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
+  await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1 });
+  await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
   })();
   return { run, all };
 }
