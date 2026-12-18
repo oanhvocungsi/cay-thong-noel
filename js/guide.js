@@ -59,7 +59,7 @@ const KINDS = {
   ok: { f: okay, u: 0.27 }, palm: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.27 },
   chin: { f: chin, u: 0.27 },
   v: { f: (x, u, k) => palm(x, u, UP.v, k), u: 0.3 }, point: { f: (x, u, k) => palm(x, u, UP.point, k), u: 0.3 },
-  palms: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.215, pair: 1.1, flip: 1 }, thumbs: { f: (x, u, k) => thumb(x, u, k), u: 0.24, pair: 0.86 },
+  palms: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.215, pair: 1.1, flip: 1 }, thumbs: { f: (x, u, k) => thumb(x, u, k), u: 0.24, pair: 0.86 }, thumb: { f: (x, u, k) => thumb(x, u, k), u: 0.3 },
   heart: { f: (x, u) => half(x, u), u: 0.25, pair: 0 }
 };
 function paint(kind, fold) {

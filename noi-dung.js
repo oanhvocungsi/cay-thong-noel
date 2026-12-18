@@ -10,26 +10,20 @@ export const NHAC = [
   { ten: 'Đêm thánh vô cùng', tep: 'tu-choi:silent' }
 ];
 
-// Lời chúc hiện ra sau mỗi trò, thắng hay thua đều nhận
+// Lời chúc sau mỗi trò: dung là khi thắng, sai là khi thua
 export const CHUC_TRO = {
-  'ly-bach': 'Chúc bạn năm mới đầu óc tỉnh táo, ai lừa cũng không dính!',
-  'dem-mu': 'Chúc bạn luôn nhìn thấy điều tốt đẹp đang ở ngay trước mắt.',
-  'dung-bam': 'Chúc bạn đủ kiên nhẫn chờ đúng thứ mình xứng đáng.',
-  'doc-nghi': 'Chúc bạn gặp được người hiểu mình mà chẳng cần nói ra.',
-  'tui-mu': 'Chúc túi tiền của bạn năm mới chỉ có đầy lên thôi.',
-  'cam-cuoi': 'Chúc bạn cười nhiều đến mức mỏi cả hàm.',
-  'chu-mau': 'Chúc bạn năm mới rực rỡ đủ mọi sắc màu.'
+  'ly-bach': { dung: 'Bạn thông minh quá, hãy luôn giỏi như thế nha. Tình yêu cũng phải tỉnh như này nha!', sai: 'Vội vàng quá đấy, kiểu này dễ bị lừa tình cảm lắm nè!' },
+  'dem-mu': { dung: 'Chúc bạn luôn nhìn thấy những điều yêu thương, may mắn, tuyệt vời nha!', sai: 'Uii tiếc thế, mắt này nhìn người khó chuẩn lắm nè. Cẩn thận hơn nhaa!' },
+  'dung-bam': { dung: 'Chúc bạn đủ kiên nhẫn chờ đúng thứ mình xứng đáng.', sai: 'Tò mò cũng dễ thương mà. Chúc bạn bấm đâu trúng đó!' },
+  'doc-nghi': { dung: 'Chúc bạn gặp được người hiểu mình mà chẳng cần nói ra.', sai: 'Không sao, có người hiểu bạn mà đâu cần tính toán.' },
+  'tui-mu': { dung: 'Chúc bạn túi tiền luôn đầy ụ và có thể khao chủ web đi ăn chè nhaa!', sai: 'Ui tiếc thế, chẳng còn gì à! Lêu lêu, không có kẹo!' },
+  'chup-chung': { dung: 'Chúc bạn lúc nào cũng có người bên cạnh để cười cùng.', sai: 'Chúc bạn Noel năm sau khỏi phải chạy đi tìm người chụp chung nha!' },
+  'chu-mau': { dung: 'Chúc bạn năm mới rực rỡ đủ mọi sắc màu.', sai: 'Hoa mắt chút thôi, chúc bạn năm mới vẫn rực rỡ đủ sắc màu!' }
 };
 
-// Câu chọc cười trong trò Cấm cười
-export const CAU_DUA = [
-  'Nhìn mặt bạn nghiêm túc buồn cười quá!',
-  'Người tuyết sợ nhất cái gì? Máy sấy tóc.',
-  'Đừng nghĩ tới lúc bạn cười phun nước nhé.',
-  'Tuần lộc mũi đỏ vì đâu? Vì nó vừa khóc xem phim.',
-  'Khóe miệng bạn vừa nhúc nhích kìa!',
-  'Ông già Noel giảm cân được một ngày. Hôm qua.',
-  'Cười đi, có ai thấy đâu. À, có camera.'
+// Trò "Bạn có thông minh hơn AI?": mỗi người gặp một cặp ngẫu nhiên. [họ thật, tên, họ giả đọc kèm]
+export const TEN_HO = [
+  ['Lý', 'Bạch', 'Nguyễn'], ['Tào', 'Tháo', 'Đào'], ['Đỗ', 'Phủ', 'Vũ'], ['Trương', 'Phi', 'Vi'], ['Lưu', 'Bị', 'Lý'], ['Triệu', 'Vân', 'Trần'], ['Mã', 'Siêu', 'Kiều'], ['Lê', 'Lai', 'Mai'], ['Lữ', 'Bố', 'Đỗ']
 ];
 
 // Mười hai người tuyết trong túi mù kèm lời chúc 2027, đúng thứ tự hình. Con cuối là hàng hiếm

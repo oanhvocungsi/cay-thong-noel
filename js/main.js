@@ -28,7 +28,7 @@ const STEPS = [
   { id: 'globe', hand: 'palm', how: 'Xòe một bàn tay', look: 5 },
   { id: 'heart', hand: 'heart', how: 'Ghép tim hoặc bắn tim', look: 2.6, snap: 'Thả tim' },
   { id: 'beard', hand: 'chin', how: 'Đưa tay vuốt cằm', look: 1.3, snap: 'Ông già Noel đời mới' },
-  { id: 'gift', hand: 'thumbs', how: 'Giơ hai ngón cái', look: GIFT.look }
+  { id: 'gift', hand: 'thumb', how: 'Giơ một ngón cái', look: GIFT.look }
 ];
 const SIZE = { globe: 0.25, heart: 0.2, gift: 0.27 }, RX = { gift: -0.42, globe: -0.16 }, WAIT = 8, MORPH = 0.7;
 const ASK = 'Mình sẽ xin bật camera để bạn đội mũ Noel. Sẽ có vài tấm ảnh chụp bất ngờ, ảnh chỉ nằm trên máy bạn.';
@@ -93,12 +93,13 @@ function chooseHat() { if (phase !== 'hat' || mode !== 'play') return; $('#hats'
 // Chụp ảnh: khung hình 3:4 quanh mặt, đếm 3 2 1 rồi ghép camera, hạt và hiệu ứng thành một tấm
 function snap(label, then) {
   const P = W < H ? { w: Math.min(W * 0.94, H * 0.62), h: 0 } : { w: H * 0.94 * 0.75, h: 0 }; P.h = P.w * 4 / 3; const cx = stream && face ? face.x : W / 2, cy = stream && face ? face.y + (face.chin - face.y) * 0.75 : H * 0.42; P.x = Math.max(0, Math.min(W - P.w, cx - P.w / 2)); P.y = Math.max(0, Math.min(H - P.h, cy - P.h * 0.46));
+  if (label === STEPS[2].snap) Object.assign(P, { x: 0, y: 0, w: W, h: H }); // ảnh người tuyết lấy trọn màn hình để đủ mặt cả đàn
   phase = 'snap'; clock = 0; snapAt = P; snapped = false; snapThen = then; snapName = label; photos.begin(P);
 }
 function shoot(r) {
-  const c = document.createElement('canvas'); c.width = PW; c.height = PH; const x = c.getContext('2d'), k = PW / r.w; x.fillStyle = '#3a2150'; x.fillRect(0, 0, PW, PH); x.setTransform(k, 0, 0, k, -r.x * k, -r.y * k);
+  const c = document.createElement('canvas'); const k = Math.min(PW / Math.min(r.w, r.h * 0.75), 1180 / Math.max(r.w, r.h)); c.width = Math.round(r.w * k); c.height = Math.round(r.h * k); const x = c.getContext('2d'); x.fillStyle = '#3a2150'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, -r.x * k, -r.y * k);
   if (stream && !touch && cam.videoWidth) { const s = Math.max(W / cam.videoWidth, H / cam.videoHeight), w = cam.videoWidth * s, h = cam.videoHeight * s; x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(cam, (W - w) / 2, (H - h) / 2, w, h); x.restore(); }
-  else { if ($('#scene').width) x.drawImage($('#scene'), 0, 0, W, H); if (step < 5) { const T = unit() * 0.86; drawFolk(x, 6, W / 2, H * 0.2 + T * 0.84, T, { arms: [0.9, 1.5] }); } } // chơi không camera thì người tuyết làm mẫu
+  else { if ($('#scene').width) x.drawImage($('#scene'), 0, 0, W, H); if (step < 5) { const deer = HATS[hat].id === 'deer', T = unit() * (deer ? 1.05 : 0.86); drawFolk(x, 6, W / 2, deer ? H * 0.2 + T * 0.567 + unit() * 0.318 : H * 0.2 + T * 0.84, T, { arms: [0.9, 1.5] }); } } // chơi không camera thì người tuyết làm mẫu
   stage.render(); x.drawImage($('#gl'), 0, 0, W, H); x.drawImage(hc, 0, 0, W, H); return c;
 }
 function updateSnap() { photos.tick(clock); if (!snapped && clock > SHOT) { snapped = true; try { photos.add(shoot(snapAt), snapName); } catch (e) { console.warn('Không chụp được:', e); } buzz(25); } if (clock > DONE) { photos.end(); const f = snapThen; snapThen = null; phase = ''; f?.(); } }
@@ -109,7 +110,7 @@ function changeHat(d) {
 // Bốn nút có hình mũ thật, vẽ bằng hạt
 const hatButtons = HATS.map((h, i) => {
   const b = document.createElement('button'), c = document.createElement('canvas'), d = 2; b.type = 'button'; b.className = 'hat'; b.setAttribute('aria-label', h.name); c.width = c.height = 64 * d; b.append(c); b.onclick = () => changeHat(i - hat); $('#hat-row').append(b);
-  const x = c.getContext('2d'); x.scale(d, d); cloud(x, make(h.id, 1500, 3), { x: 32, y: h.id === 'bow' ? 38 : h.id === 'santa' ? 40 : 37, scale: h.id === 'santa' ? 19 : 22, ry: 0.25, rx: -0.25, t: 1 }, 1.7, 1); return b;
+  const x = c.getContext('2d'); x.scale(d, d); cloud(x, make(h.id, 1500, 3), { x: 32, y: h.id === 'bow' ? 38 : h.id === 'santa' ? 40 : h.id === 'deer' ? 29.500 : 37, scale: h.id === 'santa' ? 19 : h.id === 'deer' ? 14 : 22, ry: 0.25, rx: -0.25, t: 1 }, 1.7, 1); return b;
 });
 function markHat() { hatButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === hat)); } $('#hat-ok').onclick = chooseHat;
 addEventListener('keydown', e => { if (phase === 'hat' && mode === 'play') { if (e.key === 'ArrowLeft') changeHat(-1); if (e.key === 'ArrowRight') changeHat(1); } });
@@ -156,7 +157,7 @@ async function openCamera() {
 }
 function stopCamera() { stream?.getTracks().forEach(k => k.stop()); stream = null; cam.srcObject = null; document.body.classList.remove('live'); face = beardAt = rawFace = want = null; hands = []; fx.tip = null; }
 const camMap = () => coverMap(cam.videoWidth, cam.videoHeight, W, H);
-tracker.onFace = f => { if (mode === 'world') return world.onFace(f, cam.videoWidth / cam.videoHeight); if (f && !touch && stream) { const map = camMap(); rawFace = f; face = crownPose(f, map); beardAt = facePose(f, map); faceAt = t; } };
+tracker.onFace = (f, count) => { if (mode === 'world') return world.onFace(count || 0); if (f && !touch && stream) { const map = camMap(); rawFace = f; face = crownPose(f, map); beardAt = facePose(f, map); faceAt = t; } };
 tracker.onHands = h => {
   hands = h; const dt = Math.min(0.25, t - handAt); handAt = t; if (mode !== 'play' || touch || !stream) return; const aspect = cam.videoWidth / cam.videoHeight, id = STEPS[step].id; if (phase === 'ask' && id === 'globe' ) mine = null; mine = id === 'globe' ? myHand(h, aspect) : null; want = handSpot(id === 'globe' && mine && h.length ? [mine] : h) || want;
   if (phase === 'hat') { const p = pointer(h, aspect)?.lm[8]; if (p) { const [x, y] = camMap()(p.x, p.y); tipAt = [x, y]; const d = swipe.add((1 - p.x) * aspect, p.y, t); if (d) changeHat(d); } else { swipe.lost(); tipAt = null; }
@@ -195,7 +196,7 @@ function buildTree() {
   tc.width = W * d; tc.height = H * d; tx.setTransform(d, 0, 0, d, 0, 0); tree = new Tree({ name, hat: HATS[hat], wish: LOI_CHUC, w: W, h: H, d, foot, scale: cap > 1.5 ? 1 : 0.65 });
 }
 function startTree() {
-  if (!tree) buildTree(); mode = 'tree'; phase = ''; flash = null; hx.clearRect(0, 0, W, H); treeT = 0; from = null; ended = false; giftAt = { x: W / 2, y: H * 0.56, scale: unit() * SIZE.gift }; $('#ask').hidden = $('#hats').hidden = $('#steps').hidden = true; music.chime(6); tc.hidden = false; tc.style.opacity = 0; $('#bar').classList.remove('on'); $('#wish').textContent = `${LOI_CHUC} Cây thông xếp từ tên ${name}.`;
+  if (!tree) buildTree(); mode = 'tree'; phase = ''; flash = null; hx.clearRect(0, 0, W, H); treeT = 0; from = null; ended = false; giftAt = { x: W / 2, y: H * 0.56, scale: unit() * SIZE.gift }; if (stage && HATS[hat].top) { stage.crown.shape('A', HATS[hat].id); stage.crown.shape('B', HATS[hat].top); } $('#ask').hidden = $('#hats').hidden = $('#steps').hidden = true; music.chime(6); tc.hidden = false; tc.style.opacity = 0; $('#bar').classList.remove('on'); $('#wish').textContent = `${LOI_CHUC} Cây thông xếp từ tên ${name}.`;
 }
 const pileU = () => unit() * (wide() ? 0.7 : 0.86); // màn ngang thấp, quà nhỏ lại cho khỏi che lời chúc
 function placeOpen() { if (!tree) return; hot = pile.hot(tree, pileU()); const b = $('#open').style; b.left = `${hot.x}px`; b.top = `${hot.y}px`; b.width = `${Math.max(88, hot.s * 1.5)}px`; b.height = `${Math.max(88, hot.s * 1.5)}px`; }
@@ -203,7 +204,7 @@ function dive() { if (mode !== 'tree' || !ended) return; mode = 'dive'; diveT = 
 function updateDive(dt) { diveT += dt; hx.clearRect(0, 0, W, H); pile.draw(hx, t, 99, tree, pileU(), true, true); drawDive(hx, calm ? Math.min(diveT, 1.4) : diveT, hot, W, H, unit(), t, calm); if (diveT > (calm ? 0.8 : DIVE)) enter(); }
 function enter(solo) { mode = 'world'; hx.clearRect(0, 0, W, H); tc.hidden = true; world.open({ name, hat: HATS[hat]?.id, refused: opening.times, solo }); }
 const world = new World({ root: $('#world'), sound: music, calm, photos, toast, link: () => link, card: () => getCard(), inApp, save: async (blob, name) => { const r = await saveCard(blob, name); if (r === 'saved') toast('Đã tải ảnh xuống'); if (r === 'show') showPhoto(blob); }, big: blob => showPhoto(blob), again: () => $('#again').click(),
-  cam: { get on() { return !!stream && !touch; }, video: cam, stop: () => stopCamera(), look: () => stream && !tracker.busy && tracker.send('face', cam) } });
+  cam: { get on() { return !!stream && !touch; }, video: cam, stop: () => stopCamera(), look: () => stream && !tracker.busy && tracker.send('face', cam), faces: n => tracker.faces(n) } });
 $('#open').onclick = $('#hint').onclick = dive;
 function finish() { placeOpen(); $('#open').hidden = false; ended = true; tc.setAttribute('aria-label', `Cây thông xếp từ tên ${name}`); const end = $('#end'); end.inert = false; end.classList.add('on'); $('#wish').focus({ preventScroll: true }); setTimeout(() => { if (ended) getCard().catch(() => {}); }, 1500); }
 const getCard = () => card ||= makeCard(name, LOI_CHUC, HATS[hat]).catch(e => { card = null; throw e; });
@@ -238,8 +239,8 @@ function headPose(dt) { // bám theo mặt, mất mặt quá 1 giây thì về g
 const wobble = () => sway(0.1);
 function placeHat(pose) { const cv = { ...pose, frame: pose, rx: -0.2, ry: wobble() }; stage.crown.put('A', cv); stage.crown.put('B', cv); }
 function placeBeard(dt, pose, seen, alpha) { // không có camera thì râu nằm dưới mũ
-  const q = seen && beardAt ? beardAt : { x: pose.x, y: pose.y + pose.scale * 1.62, scale: pose.scale * 0.8, ex: [1, 0, 0], ey: [0, 1, 0], ez: [0, 0, 1], sy: 1 }, p = beardFilter.push(q, dt); sy += (q.sy - sy) * (1 - Math.exp(-dt * 8));
-  const v = { x: p.x, y: p.y, scale: p.scale, frame: { ex: p.ex, ey: p.ey.map(k => k * sy), ez: p.ez } }; stage.beard.put('B', v); stage.beard.put('A', { ...v, scale: p.scale * 0.9 }); stage.beard.set({ t, m: beardM, alpha: alpha * cl(beardM * 4), spread: calm ? 0 : p.scale * 0.5, size: Math.max(2.8, p.scale * 0.056) });
+  const q = seen && beardAt ? beardAt : { x: pose.x, y: pose.y + pose.scale * (HATS[hat].id === 'deer' ? 2.16 : 1.62), scale: pose.scale * 0.8, ex: [1, 0, 0], ey: [0, 1, 0], ez: [0, 0, 1], sy: 1 }, p = beardFilter.push(q, dt); sy += (q.sy - sy) * (1 - Math.exp(-dt * 8));
+  const v = { x: p.x, y: p.y, scale: p.scale, frame: { ex: p.ex, ey: p.ey.map(k => k * sy), ez: p.ez } }; stage.beard.put('B', v); stage.beard.put('A', { ...v, scale: p.scale * 0.9 }); stage.beard.set({ t, m: beardM, alpha: alpha * cl(beardM * 4), spread: calm ? 0 : p.scale * 0.5, size: Math.max(3, p.scale * 0.062) });
 }
 let sy = 1;
 function updatePlay(dt) {
@@ -276,14 +277,14 @@ function updateTree(dt) {
   if (stage) {
     if (still || !from) from = headPose(dt).pose; const c = tree.crownAt(tt, from), a = -0.16 * c.u, mix = (p, q) => p.map((v, i) => v + (q[i] - v) * c.v);
     const spin = tt > T.land || tt < T.crown ? 0 : c.u * TAU, v = { x: c.x, y: c.y, scale: c.scale, frame: basis(mix(from.ex, [Math.cos(a), Math.sin(a), 0]), mix(from.ey, [-Math.sin(a), Math.cos(a), 0])), rx: -0.2 - 0.08 * c.u, ry: wobble() + spin };
-    stage.crown.put('A', v); stage.crown.put('B', v); if (beardM) placeBeard(dt, from, !touch && !!beardAt, 0.15 * (1 - cl(treeT / 0.6))); stage.crown.set({ t, m: 1, spread: 0, size: Math.max(3.6, c.scale * 0.085), alpha: 1 });
+    stage.crown.put('A', v); stage.crown.put('B', v); if (beardM) placeBeard(dt, from, !touch && !!beardAt, 0.15 * (1 - cl(treeT / 0.6))); stage.crown.set({ t, m: HATS[hat].top ? eio(cl(treeT / 0.7)) : 1, spread: 0, size: Math.max(3.6, c.scale * 0.085), alpha: 1 });
     // hộp quà trượt xuống gốc rồi tan vào cây, hạt vàng tắt dần
     const k = eio(cl(treeT / 1.1)), B = { ...turnOf('gift'), ...giftAt }; for (const [p, q] of [['x', tree.cx], ['y', tree.groundY - U * 0.06], ['scale', U * 0.11]]) B[p] = giftAt[p] + (q - giftAt[p]) * k;
     const gone = 1 - cl((treeT - 1.1) / 0.8); stage.main.put('A', B); stage.main.put('B', B); stage.main.set({ t, m: 1, open: 1, alpha: gone, size: U * 0.019 * (1 - 0.45 * k) });
     stage.snow.visible = false; goldFrom(B, STEPS.at(-1).look - GIFT.open - 0.1 + treeT); stage.gold.u.fade.value = gone; stage.gold.visible = gone > 0;
   }
   hx.clearRect(0, 0, W, H); if (treeT < 4) { fx.draw(hx, t, dt); letter.go('climb'); letter.draw(hx, t, dt, { w: W, h: H, u: U, tree }); } // tim còn rơi dở thì rơi nốt, chữ cái leo lên ngọn cây
-  tree.draw(tx, tt, stage ? from : null); const age = (calm ? 9 : treeT) - T.greet; if (age > 0) pile.draw(hx, t, age, tree, pileU(), calm); if (!ended && age > (calm ? 0 : 1.6)) finish();
+  tree.draw(tx, tt, stage ? from : null); if (!calm) fx.fall(hx, t, cl((treeT - 1.4) / 1.6), y => y < tree.topY ? 0 : tree.half(Math.min(y, tree.baseY))); const age = (calm ? 9 : treeT) - T.greet; if (age > 0) pile.draw(hx, t, age, tree, pileU(), calm); if (!ended && age > (calm ? 0 : 1.6)) finish();
 }
 function drawOver(dt, U) { // lớp trên cùng: hiệu ứng quanh màn hình, rồi bàn tay hướng dẫn
   hx.clearRect(0, 0, W, H); if (phase === 'hat' && tipAt && stream) { const l = fx.tip || tipAt, k = 1 - Math.exp(-dt * 16); fx.finger(l[0] + (tipAt[0] - l[0]) * k, l[1] + (tipAt[1] - l[1]) * k); } else if (phase === 'hat' && !drag) fx.tip = null;

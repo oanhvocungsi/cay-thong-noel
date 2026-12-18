@@ -133,6 +133,16 @@ function santa(R) {
   return pt(x + nx * sa * r, y + ny * sa * r, Math.cos(a) * r, pick(C.red, C.redLo, 0.45 + 0.45 * Math.sin(v * 16 + sa * 2)), nx * sa, ny * sa, Math.cos(a));
 }
 
+// Sừng tuần lộc hai bên đầu, và bản có thêm mũi đỏ. Mũi nằm thấp hơn vành mũ khoảng hai lần nửa bề ngang đầu
+const TINES = [[0.46, 0.34, 0.74, -0.42, 0.11, 0.085], [0.74, -0.42, 0.66, -1.34, 0.085, 0.045], [0.71, -0.36, 1.2, -0.7, 0.075, 0.05], [1.2, -0.7, 1.24, -1.12, 0.05, 0.03], [0.71, -0.82, 0.34, -1.12, 0.06, 0.03], [0.69, -1.0, 1.0, -1.4, 0.055, 0.03]];
+function antler(R) {
+  const sg = R() < 0.5 ? -1 : 1, k = R(), [x1, y1, x2, y2, w1, w2] = TINES[k < 0.26 ? 0 : k < 0.52 ? 1 : k < 0.69 ? 2 : k < 0.79 ? 3 : k < 0.9 ? 4 : 5], v = R(), a = R() * TAU, q = R() < 0.4 ? 1 : Math.sqrt(R()), w = (w1 + (w2 - w1) * v) * q, l = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / l, ny = (x2 - x1) / l, bend = Math.sin(Math.PI * v) * 0.05, s = Math.sin(a);
+  return pt(sg * (x1 + (x2 - x1) * v + nx * (s * w + bend)), y1 + (y2 - y1) * v + ny * (s * w + bend), 0.12 + Math.cos(a) * w, pick([84, 42, 18], [186, 112, 58], cl(0.5 + 0.35 * Math.cos(a + 0.6) + (R() - 0.5) * 0.35)), nx * s * sg, ny * s, Math.cos(a), { s: 1.15 });
+}
+function deer(R) {
+  if (R() > 0.2) return antler(R); const p = onSphere(R, 0, 1.68, 0.98, 0.225 * (R() < 0.75 ? 1 : 0.6 + R() * 0.4), C.red); p.c = -p.ny - p.nx * 0.6 > 1.02 ? [255, 214, 206] : pick([255, 70, 62], [186, 10, 30], cl(0.42 + p.ny * 0.5)); p.nz = 1; p.s = 1.25; return p;
+}
+
 // ---- Râu, ria và má hồng: gốc ở giữa miệng, 1 đơn vị bằng nửa bề ngang mặt. Chừa trống miệng
 const deep = x => 0.22 - 0.75 * x * x;
 function blush(R, sg) { const i = Math.floor(R() * 3) - 1, v = R() - 0.5; return pt(sg * (0.5 + i * 0.12 + v * 0.13) + (R() - 0.5) * 0.04, -0.56 + v * 0.22, deep(0.5) + 0.12, pick([255, 62, 88], [255, 128, 140], R()), 0, 0, 1, { s: 1.2 }); } // /// và \\\
@@ -143,9 +153,9 @@ function moustache(R, sg) { // dày ở giữa, xuôi ra khóe miệng, rồi co
 }
 function longBeard(R) { // râu dài từ hai bên má xuống cằm, đuôi lượn sóng, bằng bụi tơi
   const x = (R() * 2 - 1) * 0.98, m = Math.abs(x), top = m < 0.4 ? 0.3 + 0.05 * Math.cos(x * 8) : 0.3 - 1.2 * Math.pow(m - 0.4, 0.85), low = 0.55 + 1.35 * Math.pow(Math.max(0, 1 - Math.pow(m, 2)), 0.75) + 0.09 * Math.sin(x * 13) * (1 - m), v = R() < 0.1 ? 1 + R() * 0.08 : Math.pow(R(), 0.85), y = top + (low - top) * v, curl = Math.sin(y * 9 + x * 4) * 0.05 * v;
-  return pt(x * (1 - 0.16 * v * v) + curl, y, deep(Math.min(0.95, m)) + 0.06 + 0.16 * Math.sin(Math.PI * Math.min(1, v * 1.2)), pick(C.snow, C.snowLo, 0.3 + 0.45 * Math.sin(x * 17 + y * 6 + Math.sin(y * 11) * 2)), 0, 0, 1, { s: 0.55 + R() * R() * 1.1 });
+  return pt(x * (1 - 0.16 * v * v) + curl, y, deep(Math.min(0.95, m)) + 0.06 + 0.16 * Math.sin(Math.PI * Math.min(1, v * 1.2)), pick(C.snow, C.snowLo, 0.3 + 0.45 * Math.sin(x * 17 + y * 6 + Math.sin(y * 11) * 2)), 0, 0, 1, { s: 0.85 + R() * R() * 1.2 });
 }
-function beard(R) { const k = R(), sg = R() < 0.5 ? -1 : 1; if (k < 0.09) return blush(R, sg); if (k < 0.44) { const p = moustache(R, sg); p.s *= 1.25; return p; } const p = longBeard(R); p.c = pick(p.c, [200, 206, 236], 0.25); return p; } // ria sáng và dày hơn râu để nổi lên
+function beard(R) { const k = R(), sg = R() < 0.5 ? -1 : 1; if (k < 0.07) return blush(R, sg); if (k < 0.32) { const p = moustache(R, sg); p.s *= 1.25; return p; } const p = longBeard(R); p.c = pick(p.c, [255, 255, 255], 0.3); return p; } // ria sáng và dày hơn râu để nổi lên
 // Không có camera thì vẽ luôn khuôn mặt ông già Noel: mắt cười, mũi hồng, miệng
 function santaFace(R) {
   const k = R(), sg = R() < 0.5 ? -1 : 1;
@@ -179,8 +189,8 @@ const SLED = [[0.2, C.redLo, C.red, -0.72, 0.22, 0.6, 0.24, 0.2], [0.1, C.redLo,
   [0.12, C.redLo, C.red, 0.2, -0.2, 0.2, 0.06, 0.2, 0.24], [0.05, C.snowLo, C.snow, 0.28, -0.42, 0.32, -0.24, 0.12, 0.08], [0.03, [226, 160, 130], [255, 214, 186], 0.27, -0.54, 0.31, -0.54, 0.08], [0.03, C.snowLo, C.snow, 0.12, -0.64, 0.38, -0.64, 0.04], [0.05, C.redLo, C.red, 0.22, -0.7, 0.02, -0.92, 0.11, 0.03], [0.02, C.snowLo, C.snow, -0.02, -0.92, -0.02, -0.92, 0.06]];
 const sled = R => flat(R, SLED);
 
-const gens = { crown, wreath, santa, bow, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, santaFace, deer1, deer2, sled }, cache = {};
-export const HATS = [{ id: 'crown', name: 'Vương miện', sit: 0.42 }, { id: 'wreath', name: 'Vòng lá gắn sao', sit: 0.3 }, { id: 'santa', name: 'Nón ông già Noel', sit: 0.34 }, { id: 'bow', name: 'Nơ hồng', sit: 0.1 }];
+const gens = { crown, wreath, santa, bow, deer, antler, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, santaFace, deer1, deer2, sled }, cache = {};
+export const HATS = [{ id: 'crown', name: 'Vương miện', sit: 0.42 }, { id: 'wreath', name: 'Vòng lá gắn sao', sit: 0.3 }, { id: 'santa', name: 'Nón ông già Noel', sit: 0.34 }, { id: 'bow', name: 'Nơ hồng', sit: 0.1 }, { id: 'deer', name: 'Tuần lộc mũi đỏ', sit: 0.3, top: 'antler' }]; // top: hình dùng trên ngọn cây
 function make(name, n, seed) {
   const key = `${name}_${n}_${seed || 1}`; if (cache[key]) return cache[key];
   const R = rng((seed || 1) * 7919 + n);

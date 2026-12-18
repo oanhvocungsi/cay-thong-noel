@@ -13,7 +13,7 @@ export async function createDetector(inWorker, onReady) {
   const tools = {}, pt = p => ({ x: p.x, y: p.y, z: p.z });
   const run = (what, image) => {
     const t = performance.now();
-    if (what === 'face') { const f = tools.face.detectForVideo(image, t).faceLandmarks[0]; return { face: f ? { top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]), m1: pt(f[61]), m2: pt(f[291]), up: pt(f[13]), dn: pt(f[14]), e1: pt(f[33]), e2: pt(f[263]) } : null, ms: performance.now() - t }; }
+    if (what === 'face') { const all = tools.face.detectForVideo(image, t).faceLandmarks, f = all[0]; return { count: all.length, face: f ? { top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]) } : null, ms: performance.now() - t }; }
     const r = tools.hand.recognizeForVideo(image, t);
     return { hands: r.landmarks.map((lm, i) => ({ lm: lm.map(pt), label: r.gestures[i]?.[0]?.categoryName, score: r.gestures[i]?.[0]?.score || 0 })), ms: performance.now() - t };
   };
@@ -23,5 +23,5 @@ export async function createDetector(inWorker, onReady) {
   await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1 });
   await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
   })();
-  return { run, all };
+  return { run, all, faces: n => tools.face?.setOptions({ numFaces: n }) }; // tìm hai mặt tốn máy hơn nên chỉ bật khi chơi trò rủ người chụp chung
 }

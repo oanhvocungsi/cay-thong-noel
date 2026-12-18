@@ -1,7 +1,7 @@
 // Nhận cử chỉ từ 21 điểm của mỗi bàn tay. Không đụng tới trình duyệt nên kiểm tra được bằng node.
 // hands: [{ lm: [{x,y,z}], label, score }], tọa độ 0..1 của ảnh; aspect: rộng / cao của ảnh
 const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const LABEL = { v: 'Victory', point: 'Pointing_Up', palms: 'Open_Palm', palm: 'Open_Palm', thumbs: 'Thumb_Up' };
+const LABEL = { v: 'Victory', point: 'Pointing_Up', palms: 'Open_Palm', palm: 'Open_Palm', thumbs: 'Thumb_Up', thumb: 'Thumb_Up' };
 
 function read(h, aspect) {
   const p = h.lm.map(q => [q.x * aspect, q.y, (q.z || 0) * aspect]), size = Math.max(1e-4, D(p[0], p[9]));
@@ -22,7 +22,7 @@ const one = {
     return f.filter(q => q.in).length >= 3 && !f[0].out && y > size * 0.4 && Math.abs(x) < y * 1.1 && [5, 6, 9, 10].every(i => p[4][1] < p[i][1] - size * 0.2);
   }
 };
-one.palm = one.palms;
+one.palm = one.palms; one.thumb = one.thumbs;
 one.ok = ({ f, p, size }) => D(p[4], p[8]) < size * 0.38 && [1, 2, 3].filter(i => f[i].out).length > 1 && (f[1].up || f[2].up); // đầu ngón cái chạm đầu ngón trỏ, ba ngón kia duỗi
 const is = (k, h) => (h.label === LABEL[k] && h.score > 0.5) || one[k](h);
 

@@ -63,7 +63,7 @@ Tree.prototype.build = function () {
   this.paintExtras();
 
   const k = Math.min(1, this.scale + 0.2);
-  this.crownPts = make(this.hat.id, Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
+  this.crownPts = make(this.hat.top || this.hat.id, Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
   const kinds = ['heart', 'gift', 'star', 'heart', 'star', 'gift', 'star', 'heart', 'gift'];
   this.icons = kinds.map((n, i) => ({ pts: make(n, Math.round(340 * (0.5 + this.scale / 2)), 20 + i), ring: i % 2, a: (Math.floor(i / 2) / (i % 2 ? 4 : 5)) * TAU + (i % 2 ? 0.6 : 0), per: i % 2 ? 14.5 : 13 }));
   this.man = make('snowman', Math.round(1100 * k), 5);

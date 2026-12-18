@@ -11,7 +11,7 @@ export class Photos {
     const n = 3 - Math.floor(clock / COUNT), b = this.box.querySelector('b'); if (n === this.last) return; this.last = n; if (n < 1) { b.textContent = ''; return; } b.textContent = n; this.sound.tick(); if (!this.calm) b.animate([{ opacity: 0, transform: 'scale(1.8)' }, { opacity: 1, transform: 'none', offset: 0.3 }, { opacity: 1, transform: 'none', offset: 0.8 }, { opacity: 0.2, transform: 'scale(.85)' }], { duration: COUNT * 1000, easing: 'cubic-bezier(.23,1,.32,1)' });
   }
   add(canvas, label, fly = true) { // canvas PW x PH
-    this.shots.push({ c: canvas, label }); this.n++; this.sound.shutter(); this.box.classList.add('flash'); if (!fly) return; const r = this.r, f = document.createElement('figure'); f.className = 'polaroid'; f.append(canvas); this.box.querySelector('.pop').append(f);
+    this.shots.push({ c: canvas, label }); this.n++; this.sound.shutter(); this.box.classList.add('flash'); if (!fly) return; const r = this.r, f = document.createElement('figure'); f.className = 'polaroid'; f.style.width = canvas.width > canvas.height ? `min(78vw, ${Math.round(46 * canvas.width / canvas.height)}vh)` : `min(58vw, ${Math.round(46 * canvas.width / canvas.height)}vh)`; f.append(canvas); this.box.querySelector('.pop').append(f);
     const w = f.offsetWidth, h = f.offsetHeight, cx = innerWidth / 2 - w / 2, cy = innerHeight * 0.46 - h / 2, bag = this.box.querySelector('.bag').getBoundingClientRect(), ex = bag.left + bag.width / 2 - w / 2, ey = bag.top + bag.height * 0.2 - h / 2, tilt = this.side === 'l' ? -5 : 5;
     const at = (x, y, s, a, o = 1) => ({ transform: `translate(${x}px, ${y}px) scale(${s}) rotate(${a}deg)`, opacity: o });
     f.animate([{ ...at(r.x + r.w / 2 - w / 2, r.y + r.h / 2 - h / 2, r.w / w, 0), easing: 'cubic-bezier(.23,1,.32,1)' }, { ...at(cx, cy, 1, tilt), offset: 0.36 }, { ...at(cx, cy - 8, 1, tilt), offset: 0.58, easing: 'cubic-bezier(.6,0,.8,.4)' }, { ...at((cx * 1 + ex * 2) / 3, Math.min(cy, ey) + 20, 0.42, tilt * -2), offset: 0.82 }, at(ex, ey, 0.08, tilt * 5, 0.6)], { duration: 1080, fill: 'forwards' }).onfinish = () => { f.remove(); this.box.classList.add('got'); };
@@ -19,4 +19,6 @@ export class Photos {
   end() { this.box.classList.remove('on'); setTimeout(() => { if (!this.box.classList.contains('on')) this.box.hidden = true; }, 260); }
 }
 // Ảnh chụp lén từ camera trong trò chơi, đã soi gương
-export function candid(video) { const c = document.createElement('canvas'); c.width = PW; c.height = PH; const x = c.getContext('2d'), s = Math.max(PW / video.videoWidth, PH / video.videoHeight), w = video.videoWidth * s, h = video.videoHeight * s; x.translate(PW, 0); x.scale(-1, 1); x.drawImage(video, (PW - w) / 2, (PH - h) / 2, w, h); return c; }
+export function candid(video, full) { // full: lấy trọn khung camera để đủ mặt mọi người
+  const c = document.createElement('canvas'), a = video.videoWidth / video.videoHeight, W = full ? Math.round(PH * Math.min(1, a)) * (a > 1 ? a : 1) : PW, H = full && a < 1 ? Math.round(W / a) : PH; c.width = W; c.height = H; const x = c.getContext('2d'), s = Math.max(c.width / video.videoWidth, c.height / video.videoHeight), w = video.videoWidth * s, h = video.videoHeight * s; x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(video, (c.width - w) / 2, (c.height - h) / 2, w, h); return c;
+}

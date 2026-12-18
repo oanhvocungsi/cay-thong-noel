@@ -89,3 +89,4 @@ test('mặt lệch và nghiêng thì vương miện theo, đã soi gương', () 
   const m = coverMap(640, 480, 640, 480); assert.ok(crownPose(face(100), m).x < 230);
   const p = crownPose(face(0, 0.4), m); assert.ok(p.x < 310, 'nghiêng về bên nào thì đỉnh lệch bên đó'); assert.ok(Math.abs(Math.atan2(p.ex[1], p.ex[0]) + 0.4) < 0.01);
 });
+test('một ngón cái là đủ', () => { assert.equal(match('thumb', [hand(THUMB)], 1), 1); assert.equal(match('thumb', [hand(FIST)], 1), 0); assert.equal(match('thumb', [hand(OPEN)], 1), 0); });

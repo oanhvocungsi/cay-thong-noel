@@ -45,6 +45,12 @@ export class Effects {
       for (const it of s.items) { const d = l * it.at, bend = it.at * (0.7 + 0.3 * it.at), r = it.r, cx = X + sx * l * bend, cy = sy * d + (it.at === 1 ? r * 0.92 : 0); dot(x, cx, cy, r * 1.5, [255, 214, 150], 0.22 * al); cloudStill(x, make(it.kind, it.at === 1 ? 800 : 260, 4), { x: cx, y: cy, scale: r, ry: it.kind === 'moon' ? 0.15 * Math.sin(t + it.ph) : 0.75 * Math.sin(t * 0.8 + it.ph), rx: 0, rz: a * 1.4, t, steps: 7 }, r * 0.072, al); }
     }
   }
+  // Tuyết rơi và những ngôi sao sáng rơi quanh cây thông. Sao rơi lệch về hai bên để không che tên
+  fall(x, t, k, half) { // half(y): nửa bề rộng tán cây ở độ cao y
+    const { w, h, u } = this, n = this.lite ? 26 : 54, R = rng(91); for (let i = 0; i < n; i++) { const a = R(), b = R(), z = 0.5 + R(), Y = ((b + t * 0.045 * z) % 1.06 - 0.03) * h; dot(x, (a + Math.sin(t * 0.5 + i) * 0.018) * w, Y, (2.6 + 3.4 * z) * 1.5, [255, 255, 255], 0.75 * k * cl((h - Y) / h * 6)); }
+    const m = this.lite ? 10 : Math.round(Math.min(24, 14 + w / 120)); for (let i = 0; i < m; i++) { const a = R(), v = 0.06 + R() * 0.05, p = (R() + t * v) % 1.12 - 0.06, Y = p * h * 0.86, sg = i % 2 ? 1 : -1, r = u * (0.016 + 0.03 * R() * R()), in0 = half(Y) + r * 2.2, room = Math.max(r * 2, w / 2 - in0), X = w / 2 + sg * (in0 + room * a) + Math.sin(t * 0.9 + i * 2) * u * 0.02, al = k * cl(p * 9 + 0.5) * cl((1 - p) * 5) * (0.72 + 0.28 * Math.sin(t * 4 + i * 1.7));
+      for (let j = 1; j < 5; j++) dot(x, X - Math.sin(t * 0.9 + i * 2) * j * 2, Y - j * r * 0.85, r * (1.1 - j * 0.16), [255, 222, 150], al * 0.4 * (1 - j / 5)); stamp(x, i % 3 ? 'starFull' : 'starLine', X, Y, r, al, t * (0.5 + a) * sg + i); }
+  }
   drawSky(x, t, age, k) { // từng ngôi sao sáng dần rồi tắt, lệch nhịp nhau
     for (const s of this.sky) { const w = Math.sin(t * s.rate * 1.6 + s.ph), a = cl(age * 2 - s.x * 0.7) * k * (this.calm ? 0.6 : w > 0 ? w * (2 - w) : 0); if (a > 0.02) stamp(x, s.full ? 'starFull' : 'starLine', s.x * this.w, s.y * this.h, s.s, a, s.rz); }
   }

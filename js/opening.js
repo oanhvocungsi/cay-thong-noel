@@ -41,12 +41,12 @@ export class Opening {
     if (this.step !== 'pick') return; if (++this.times >= 3) return this.punish();
     const no = this.q('#no'), one = this.times === 1, f = this.q('#fury'); this.step = 'fury'; f.className = one ? 'face' : 'eyes';
     if (one) { // lần 1: mặt quỷ lao thẳng ra màn hình, gầm và phun khói
-      f.innerHTML = `<i class="big">${RAGE}</i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36 + 10}deg;animation-delay:${220 + i % 3 * 60}ms"></b>`).join('')}`; this.sound.growl(1); this.at(240, () => this.shake(16, 620));
+      f.innerHTML = `<p class="top">Này!! Bấm cái gì đó?</p><i class="big">${RAGE}</i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36 + 10}deg;animation-delay:${220 + i % 3 * 60}ms"></b>`).join('')}`; this.sound.growl(1); this.at(240, () => this.shake(16, 620));
     } else { // lần 2: tối om, đôi mắt mở ra, màn hình nứt toác
       const crack = Array.from({ length: 11 }, (_, i) => { let a = i / 11 * 6.283 + 0.2, x = 50, y = 50, d = 'M50 50'; for (let k = 0; k < 5; k++) { const z = a + Math.sin(i * 7 + k * 5) * 0.55, l = 9 + (i * 3 + k * 5) % 9; x += Math.cos(z) * l; y += Math.sin(z) * l; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; }).join('');
-      f.innerHTML = `<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="${crack}" pathLength="1"/></svg><i class="eye">${EYE}</i><i class="eye r">${EYE}</i>`; this.sound.growl(0); this.at(720, () => { this.sound.slam(0.02); this.shake(20, 700); });
+      f.innerHTML = `<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="${crack}" pathLength="1"/></svg><i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.sound.slam(0.02); this.shake(20, 700); });
     }
-    this.at(one ? 1350 : 1900, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; this.q('#yes').style.setProperty('--k', 1 + this.times * 0.18); no.style.setProperty('--k', 1 - this.times * 0.08); this.flee(); this.q('#yes').focus({ preventScroll: true }); });
+    this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; this.q('#yes').style.setProperty('--k', 1 + this.times * 0.18); no.style.setProperty('--k', 1 - this.times * 0.08); this.flee(); this.q('#yes').focus({ preventScroll: true }); });
   }
   flee() { // nút "Chưa" chạy tới chỗ trống, không đè lên chữ, nút "Sẵn sàng" hay nút bỏ qua
     const no = this.q('#no'), W = innerWidth, H = innerHeight, w = no.offsetWidth, h = no.offsetHeight, yes = this.q('#yes'), b = yes.offsetParent.getBoundingClientRect(), k = 1 + this.times * 0.18, Y = { x: b.left + yes.offsetLeft + yes.offsetWidth / 2, y: b.top + yes.offsetTop + yes.offsetHeight / 2, w: yes.offsetWidth * k, h: yes.offsetHeight * k }, F = this.q('#quiz-text').getBoundingClientRect(), O = { x: b.left + no.offsetLeft + w / 2, y: b.top + no.offsetTop + h / 2 };
