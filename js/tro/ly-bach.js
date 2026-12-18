@@ -1,0 +1,36 @@
+// Lý Bạch họ gì? Ba lượt, mỗi lượt đọc hai lần theo nhịp, rồi hỏi bất ngờ
+const CELL = 0.328, ROUND = [2.62, 7.87, 13.1], END = 13.1 + CELL * 8, WORDS = ['Lý', 'Bạch', 'Họ', 'Nguyễn', 'Lý', 'Bạch', 'Họ', 'Nguyễn'];
+const MINE = 'am-thanh-rieng/ly-bach.mp3'; // file riêng chỉ có trên máy chủ dự án, không đưa lên mạng
+const ROBOT = '<svg class="art" viewBox="0 0 120 120"><path d="M60 8v16" stroke="#9fd0ff" stroke-width="5"/><circle cx="60" cy="9" r="7" fill="#ff5b63"/><rect x="18" y="24" width="84" height="66" rx="20" fill="#dfeaff"/><rect x="28" y="36" width="64" height="38" rx="14" fill="#23204a"/><path d="M40 55q6-10 12 0M68 55q6-10 12 0" stroke="#7df0d0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 64q10 7 20 0" stroke="#7df0d0" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="34" y="94" width="52" height="18" rx="9" fill="#b7c8ee"/></svg>';
+function drums(m, out, t0) { // nhịp tự làm cùng tốc độ: 48 phách, nửa đầu mỗi lượt là giai điệu, nửa sau dồn trống cho người đọc
+  for (let i = 0; i < 48; i++) {
+    const t = t0 + i * CELL, bar = i % 16, talk = bar >= 8; m.kick(t, out); m.noise(t + CELL / 2, 0.04, 8200, 0.16, out); if (i % 2) m.noise(t, 0.13, 1800, talk ? 0.55 : 0.3, out); m.tone([36, 36, 39, 41][Math.floor(i / 4) % 4], t, CELL * 0.8, 0.22, 'triangle', 0, out);
+    if (talk) m.tone([60, 60, 63, 67][bar % 4], t, 0.16, 0.1, 'square', 1400, out); else m.bell([72, 75, 79, 75, 77, 75, 72, 70][bar], t, 0.35, 0.13, out);
+  }
+}
+let mine = null;
+async function own(ctx) {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
+  try { if (!mine) { const r = await fetch(MINE); if (!r.ok) return null; mine = await ctx.decodeAudioData(await r.arrayBuffer()); } return mine; } catch { return null; }
+}
+export default {
+  id: 'ly-bach', ten: 'Bạn có thông minh hơn AI?', moi: 'Câu này dễ lắm mà nhiều người trả lời sai. Bạn thử xem:',
+  async run(g) {
+    await g.intro('Bạn có thông minh hơn AI?', 'Đọc to theo ô sáng, ba lượt. Sau đó trả lời một câu siêu dễ trong 1,5 giây.<br><em>"Tôi chỉ cần 0,3 giây thôi nhé."</em>', 'Thách luôn', ROBOT);
+    g.sound.unlock(); const ctx = g.sound.ctx, file = ctx ? await own(ctx) : null; if (!g.alive) return; g.sound.quiet(true);
+    const top = g.el('<b>1/3</b><span>Nghe nhịp...</span>', 'beat-top'), grid = g.el(WORDS.map(w => `<i>${w}</i>`).join(''), 'beat'), cells = [...grid.children]; g.box.append(top, grid);
+    let out = null, src = null, now; const t0 = (ctx ? ctx.currentTime : performance.now() / 1000) + 0.25; now = () => (ctx && ctx.state === 'running' ? ctx.currentTime : performance.now() / 1000 - gap) - t0; const gap = ctx ? performance.now() / 1000 - ctx.currentTime : 0;
+    if (ctx) { out = ctx.createGain(); out.connect(g.sound.master); if (file) { src = ctx.createBufferSource(); src.buffer = file; src.connect(out); out.gain.value = 0.9; src.start(t0, 2.7, END); } else { out.gain.value = 0.75; drums(g.sound, out, t0); } }
+    const hush = () => { if (!out) return; const o = out; out = null; o.gain.cancelScheduledValues(0); o.gain.value = 0; try { src?.stop(); } catch {} setTimeout(() => o.disconnect(), 80); }; g.stop.push(hush);
+    let lit = -1, round = -1;
+    await g.till(ok => { const off = g.frame(() => {
+      const t = now(), r = t < ROUND[1] - 2.62 ? 0 : t < ROUND[2] - 2.62 ? 1 : 2, k = Math.floor((t - ROUND[r]) / CELL), on = k >= 0 && k < 8 ? k : -1; if (r !== round) { round = r; top.firstChild.textContent = `${r + 1}/3`; }
+      cells.forEach((c, i) => c.classList.toggle('born', r > 0 || t > i * CELL)); if (on !== lit) { if (lit >= 0) cells[lit].classList.remove('lit'); if (on >= 0) cells[on].classList.add('lit'); lit = on; top.lastChild.textContent = on >= 0 ? 'Đọc to lên!' : r ? 'Chuẩn bị...' : 'Nghe nhịp...'; }
+      if (t >= END) { off(); ok(); }
+    }); });
+    hush(); grid.remove(); top.remove(); g.sound.thud(); const ask = g.el('<h2>Lý Bạch họ gì?</h2>', 'bang'); g.box.append(ask); const a = await g.choose(['Lý', 'Nguyễn'], { time: 1.5, cls: 'two' }); ask.remove(); // "Nguyễn" nằm bên phải, đúng phía ô vừa đọc cuối
+    g.stats.lyBach = ['ly', 'nguyen'][a] || 'do'; if (a === 0) return { thang: true, tieu: 'Tỉnh táo hơn cả AI!', giai: 'Đúng rồi, Lý Bạch họ Lý. Con robot đang xấu hổ lắm.' };
+    g.sound.boing(1); const o = g.el(`<h2>${a < 0 ? 'Đơ luôn!' : 'SAI RỒI!'}</h2>`, 'bang bad'); g.box.append(o); await g.wait(0.45); const anh = g.snap('Lúc biết mình bị lừa'); await g.wait(0.7);
+    return { thang: false, anh, tieu: a < 0 ? 'Não bạn vừa treo máy' : 'Bạn vừa bị lừa!', giai: a < 0 ? 'Lý Bạch họ Lý mà! Một câu dễ vậy mà đọc "họ Nguyễn" 6 lần xong là đứng hình.' : 'Lý Bạch thì họ Lý chứ họ gì! Não bạn vừa đọc "họ Nguyễn" 6 lần nên cứ thế mà buột ra.' };
+  }
+};

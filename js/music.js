@@ -77,6 +77,8 @@ export class Music {
     f.frequency.setValueAtTime(350, t); f.frequency.linearRampToValueAtTime(1100, t + d * 0.4); f.frequency.linearRampToValueAtTime(260, t + d); am.gain.value = 0.6; l.frequency.value = 27; depth.gain.value = 0.4; l.connect(depth); depth.connect(am.gain); l.start(t); l.stop(t + d); f.connect(am); am.connect(g); g.connect(this.master);
     for (const h of [58, 87, 119]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(h * 1.35, t); o.frequency.exponentialRampToValueAtTime(h * 0.72, t + d); o.connect(f); o.start(t); o.stop(t + d); } this.noise(t, d * 0.8, 600, 0.3, this.master);
   }
+  shutter() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.05, 5200, 0.5, this.master); this.noise(t + 0.09, 0.07, 3000, 0.4, this.master); this.bell(96, t + 0.02, 0.5, 0.05, this.master); }
+  quiet(on) { this.fade(on ? 0 : 0.8); for (const a of Object.values(this.audio)) a.volume = on ? 0 : 0.6; } // trò có nhạc riêng thì nhạc nền lặng đi
   // Nhịp tim "thịch... thụp", nhanh dần. Có thêm phần trung 90 tới 170 Hz vì loa điện thoại gần như không phát được tiếng quá trầm
   thump(t, vol, f) {
     const c = this.ctx, low = c.createBiquadFilter(); low.frequency.value = 260; low.connect(this.master);

@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="world.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -40,9 +41,11 @@
   <button id="skip" type="button">Chạm để tiếp tục</button>
 </div>
 
+<button id="open" type="button" aria-label="Mở hộp quà" hidden></button>
 <section id="end" aria-label="Món quà của bạn" inert>
   <h2 id="wish" class="sr" tabindex="-1"></h2>
-  <button id="save" type="button">Lưu ảnh</button>
+  <button id="hint" type="button">Chạm vào hộp quà đang rung</button>
+  <button id="save" type="button" class="quiet">Lưu ảnh</button>
   <button id="share" type="button" class="quiet">Chia sẻ</button>
   <button id="again" type="button" class="quiet">Chơi lại</button>
 </section>
@@ -85,6 +88,7 @@
   </form>
 </main>
 
+<section id="world" aria-label="Trong hộp quà" hidden></section>
 <div id="sound" hidden>
   <button id="tune" type="button" class="round" aria-label="Đổi bài nhạc"><svg viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM17 6v12"/></svg></button>
   <button id="mute" type="button" class="round" aria-label="Tắt nhạc" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M4 4l16 16"/></svg></button>
