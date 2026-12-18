@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a40">
-<title>Cây thông mang tên bạn</title>
-<meta name="description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
-<meta property="og:title" content="Cây thông mang tên bạn">
-<meta property="og:description" content="Nhập tên, chọn mũ Noel và mở món quà của riêng bạn.">
+<title>Một hành trình đặc biệt, bí ẩn</title>
+<meta name="description" content="Bạn đã được chọn. Mở ra để bắt đầu.">
+<meta property="og:title" content="Một hành trình đặc biệt, bí ẩn">
+<meta property="og:description" content="Bạn đã được chọn. Mở ra để bắt đầu.">
 <link rel="preload" href="fonts/CherryBombOne.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Baloo2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd27a' d='M12 1l3.2 7 7.8.8-5.8 5.2 1.7 7.6L12 17.6l-6.9 4 1.7-7.6L1 8.8 8.8 8z'/%3E%3C/svg%3E">
@@ -49,9 +49,16 @@
   <canvas id="village" aria-hidden="true"></canvas>
   <video id="movie" src="media/mo-dau.mp4" playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
   <canvas id="night" aria-hidden="true"></canvas>
-  <div id="hello">
-    <h1 lang="en">Merry<br>Christmas</h1>
-    <button id="light" type="button">Chạm để bật đèn Noel</button>
+  <div id="opening" data-step="idle">
+    <button id="begin" type="button"><span>Bạn đã được tham gia một hành trình đặc biệt, bí ẩn</span><b>Chạm để bắt đầu</b></button>
+    <div id="quiz">
+      <div id="frame" aria-hidden="true"><i class="half l"></i><i class="half r"></i><i id="spark"></i></div>
+      <p id="quiz-text" aria-live="assertive"></p>
+      <div id="disc" aria-hidden="true"><i class="l"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="116" fill="#f7c95c"/><circle cx="120" cy="120" r="109" fill="#35126b"/><circle cx="120" cy="120" r="76" fill="#f7c95c"/><circle cx="120" cy="120" r="71" fill="#6a1f8f"/><path id="arc" d="M34 120a86 86 0 0 1 172 0" fill="none"/><text fill="#fff6f2" font-size="24" font-family="Cherry Bomb One" text-anchor="middle"><textPath href="#arc" startOffset="50%">Ai Là Triệu Quà</textPath></text><g fill="#ffd27a"><path id="st" d="M120 196l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/><use href="#st" transform="rotate(34 120 120)"/><use href="#st" transform="rotate(-34 120 120)"/></g><path d="M78 108h84v54H78z" fill="#e2343f"/><path d="M72 92h96v20H72z" fill="#ff5b63"/><path d="M112 92h16v70h-16z" fill="#ffd27a"/><path d="M120 92c-34 2-34-30-14-28 10 1 14 16 14 28 0-12 4-27 14-28 20-2 20 30-14 28z" fill="none" stroke="#ffd27a" stroke-width="7"/></svg></i><i class="r"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="116" fill="#f7c95c"/><circle cx="120" cy="120" r="109" fill="#35126b"/><circle cx="120" cy="120" r="76" fill="#f7c95c"/><circle cx="120" cy="120" r="71" fill="#6a1f8f"/><path id="arc2" d="M34 120a86 86 0 0 1 172 0" fill="none"/><text fill="#fff6f2" font-size="24" font-family="Cherry Bomb One" text-anchor="middle"><textPath href="#arc2" startOffset="50%">Ai Là Triệu Quà</textPath></text><g fill="#ffd27a"><path id="st2" d="M120 196l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/><use href="#st2" transform="rotate(34 120 120)"/><use href="#st2" transform="rotate(-34 120 120)"/></g><path d="M78 108h84v54H78z" fill="#e2343f"/><path d="M72 92h96v20H72z" fill="#ff5b63"/><path d="M112 92h16v70h-16z" fill="#ffd27a"/><path d="M120 92c-34 2-34-30-14-28 10 1 14 16 14 28 0-12 4-27 14-28 20-2 20 30-14 28z" fill="none" stroke="#ffd27a" stroke-width="7"/></svg></i></div>
+      <div id="answers"><button id="yes" type="button">Sẵn sàng</button><button id="no" type="button">Chưa (nghi ngờ)</button></div>
+      <div id="faces" aria-hidden="true"></div>
+      <p id="scold" aria-live="assertive"></p>
+    </div>
   </div>
   <button id="pass" type="button" class="quiet" hidden>Bỏ qua</button>
   <form id="form" novalidate hidden>

@@ -16,9 +16,9 @@ export class Intro {
   form() { if (this.mode === 'form') return; this.mode = 'form'; this.movie.style.opacity = 0; this.onForm(); }
   snow(t, a) { const { x, w, h } = this; for (const [p, c, s, ph] of FL) dot(x, ((p + Math.sin(t * 0.5 + ph) * 0.03 + 1) % 1) * w, ((c + t * 0.045 * s) % 1) * h, s * 2.4, [255, 246, 250], a); x.globalAlpha = 1; }
   draw(t, dt) {
-    const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const wait = this.mode === 'wait', seen = wait || this.clock < 1 || this.clock > BURST;
+    const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const wait = this.mode === 'wait', seen = this.clock > BURST;
     this.lit += ((wait ? 0.3 + 0.07 * Math.sin(t * 1.7) : 1) - this.lit) * (1 - Math.exp(-dt * (wait ? 3 : 5)));
-    if (seen) this.village.draw(this.v, t, this.lit); if (wait) return this.snow(t, 0.8);
+    if (wait) return; if (seen) this.village.draw(this.v, t, this.lit); // lúc chờ thì màn mở đầu che kín, khỏi vẽ
     if (this.mode === 'play') { this.clock = movie.currentTime; if (this.clock >= FORM) this.form(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);
     const b = this.clock - BURST; if (b < 0) return;
     const vs = w / h >= 0.8 ? Math.min(w / 9, h / 16) : Math.max(w / 9, h / 16), ox = (w - vs * 9) / 2, oy = (h - vs * 16) / 2, snow = cl((b - 0.7) / 1.1), gone = 1 - cl((b - 1.2) / 1.6); // khớp với cỡ video

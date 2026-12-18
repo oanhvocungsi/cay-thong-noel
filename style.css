@@ -28,11 +28,41 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #intro { background: #000; transition: opacity .9s var(--ease); z-index: 2; }
 #intro.off { opacity: 0; pointer-events: none; }
 #movie { opacity: 0; background: #000; transition: opacity .5s var(--ease); }
-#hello { position: absolute; inset: 0; transition: opacity .45s var(--ease); }
-#hello.off { opacity: 0; pointer-events: none; }
-#hello h1 { position: absolute; left: 0; right: 0; top: clamp(64px, 16%, 170px); text-align: center; font: 400 min(19.5vw, 12.5vh, 132px)/.96 "Cherry Bomb One", system-ui, sans-serif; color: #fffaf6; text-shadow: 0 .035em 0 #e7a9be, 0 .07em 0 #b4668f, 0 .13em .22em rgba(42, 18, 58, .65); }
-#light { position: absolute; left: 50%; top: 44%; translate: -50% 0; min-height: 58px; padding: 10px 30px; border-radius: 29px; font-size: 20px; box-shadow: 0 0 40px rgba(255, 190, 90, .55), 0 3px 0 #c98a36; }
-#pass { position: absolute; left: 14px; top: var(--top); font-size: 16px; }
+/* Ai Là Triệu Quà */
+#opening { position: absolute; inset: 0; background: #000; overflow: hidden; transition: opacity .3s var(--ease); }
+#opening[data-step="gone"] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s var(--ease), visibility 0s .3s; }
+#begin { position: absolute; inset: 0; width: 100%; border-radius: 0; background: none; color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 26px; padding: 0 30px; white-space: normal; }
+#begin:active { transform: none; } #begin:focus-visible { outline-offset: -8px; }
+#begin span { max-width: 15em; font: 400 27px/1.35 "Cherry Bomb One", system-ui, sans-serif; text-wrap: balance; }
+#begin b { font-size: 19px; color: var(--gold); animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+#opening:not([data-step="idle"]) #begin { visibility: hidden; }
+#quiz { position: absolute; inset: 0; visibility: hidden; } #opening:not([data-step="idle"]):not([data-step="gone"]) #quiz { visibility: visible; }
+#frame { position: absolute; left: 50%; top: 42%; width: min(92vw, 620px); height: 116px; transform: translate(-50%, -50%); transition: opacity .2s; }
+.half { position: absolute; top: 0; width: 50.2%; height: 100%; background: linear-gradient(#ffe6a3, #e8a93a); transition: transform .26s cubic-bezier(.6, 0, .9, .5); }
+.half::before { content: ""; position: absolute; inset: 4px 0 4px 7px; background: linear-gradient(#3d1680, #1e0a4c 55%, #5a1b84); }
+.half.l { left: 0; clip-path: polygon(0 50%, 15% 0, 100% 0, 100% 100%, 15% 100%); } .half.l::before { clip-path: polygon(0 50%, 14.5% 0, 100% 0, 100% 100%, 14.5% 100%); }
+.half.r { right: 0; clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%); } .half.r::before { inset: 4px 7px 4px 0; clip-path: polygon(0 0, 85.5% 0, 100% 50%, 85.5% 100%, 0 100%); }
+[data-step="idle"] .half.l { transform: translateX(-100vw); } [data-step="idle"] .half.r { transform: translateX(100vw); }
+#spark { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px; border-radius: 50%; background: radial-gradient(#fff, #ffe29a 18%, rgba(255, 190, 80, .5) 38%, transparent 68%); opacity: 0; }
+[data-step="hit"] #spark { animation: spark .45s ease-out; } @keyframes spark { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2.2); } }
+#quiz-text { position: absolute; left: 50%; top: 42%; width: min(70vw, 480px); transform-origin: center; translate: -50% -50%; text-align: center; font: 400 clamp(23px, 6.4vw, 34px)/1.2 "Cherry Bomb One", system-ui, sans-serif; text-wrap: balance; }
+#disc { position: absolute; left: 50%; top: 42%; width: min(62vw, 270px); aspect-ratio: 1; translate: -50% -50%; opacity: 0; }
+#disc i { position: absolute; inset: 0; transition: transform .42s cubic-bezier(.77, 0, .175, 1), opacity .42s; } #disc .l { clip-path: inset(0 50% 0 0); } #disc .r { clip-path: inset(0 0 0 49.8%); }
+[data-step="logo"] #disc { opacity: 1; animation: spin .52s cubic-bezier(.23, 1, .32, 1); } @keyframes spin { from { opacity: 0; transform: rotate(-400deg) scale(.5); } to { transform: none; } }
+[data-step="text"] #disc { opacity: 1; } [data-step="text"] #disc .l { transform: translateX(-70vw) rotate(-120deg); opacity: 0; } [data-step="text"] #disc .r { transform: translateX(70vw) rotate(120deg); opacity: 0; }
+#answers { position: absolute; left: 0; right: 0; top: calc(42% + 112px); display: grid; justify-items: center; gap: 26px; visibility: hidden; opacity: 0; transition: opacity .2s; }
+[data-step="pick"] #answers { visibility: visible; opacity: 1; }
+#answers button { min-height: 58px; padding: 10px 30px; font-size: 21px; --k: 1; transition: transform .34s cubic-bezier(.34, 1.4, .64, 1); }
+#yes { transform: scale(var(--k)); box-shadow: 0 0 34px rgba(255, 196, 90, .5); z-index: 1; } #yes:active { transform: scale(calc(var(--k) * .97)); }
+#no { transform: translate(var(--x, 0), var(--y, 0)) scale(var(--k)); background: #4a1d7d; color: var(--ink); }
+[data-step="why"] :is(#frame, #quiz-text), [data-step="angry"] :is(#frame, #quiz-text) { opacity: 0; }
+#scold { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; padding: 0 28px; text-align: center; font: 400 clamp(30px, 8.6vw, 54px)/1.2 "Cherry Bomb One", system-ui, sans-serif; text-wrap: balance; opacity: 0; }
+[data-step="why"] #scold { opacity: 1; } [data-step="angry"] #scold { opacity: 1; color: #ff4136; font-size: clamp(46px, 14vw, 104px); text-shadow: 0 0 40px rgba(255, 40, 30, .7); }
+[data-step="angry"] #quiz { background: radial-gradient(rgba(150, 0, 10, .55), transparent 72%); }
+#faces { position: absolute; inset: 0; } #faces i { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); animation: cross .42s cubic-bezier(.34, 1.5, .64, 1) backwards; } #faces svg { display: block; animation: grr .16s linear infinite alternate; }
+@keyframes cross { from { opacity: 0; transform: scale(.4); } } @keyframes grr { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+#pass { z-index: 2; position: absolute; left: 14px; top: var(--top); font-size: 16px; }
 #form { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 48px)); max-height: 100%; overflow: auto; padding: 4px; transform: translate(-50%, -50%); display: grid; gap: 10px; text-align: center; transition: opacity .4s var(--ease); }
 @starting-style { #form { opacity: 0; } }
 #form label { font: 400 38px/1.15 "Cherry Bomb One", system-ui, sans-serif; margin-bottom: 4px; }
@@ -80,6 +110,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (min-aspect-ratio: 4/5) { #movie { object-fit: contain; } }
-@media (min-aspect-ratio: 11/10) { #ask, #hats { right: 54%; } #hello h1 { top: 9%; } }
-@media (max-height: 480px) { #form { gap: 6px; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #light { top: 62%; } #hats { gap: 6px; } .say { font-size: 21px; } }
-@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+@media (min-aspect-ratio: 11/10) { #ask, #hats { right: 54%; } }
+@media (max-height: 480px) { #form { gap: 6px; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #frame { height: 84px; } #frame, #quiz-text, #disc { top: 34%; } #answers { top: calc(34% + 60px); gap: 10px; } #answers button { min-height: 48px; } #hats { gap: 6px; } .say { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

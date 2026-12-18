@@ -63,9 +63,16 @@ export class Music {
   osc(type, f, t, dur, to) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(t + dur + 0.02); return o; }
   tone(n, t, dur, vol, type, cut, out) { let to = this.env(t, dur, vol, out); if (cut) { const f = this.ctx.createBiquadFilter(); f.frequency.value = cut; f.connect(to); to = f; } this.osc(type, 440 * 2 ** ((n - 69) / 12), t, dur, to); }
   bell(n, t, dur, vol, out) { const f = 440 * 2 ** ((n - 69) / 12); for (const [m, v, l] of [[1, 1, 1], [2, 0.42, 0.7], [3.01, 0.2, 0.45], [5.4, 0.09, 0.22]]) this.osc('sine', f * m, t, dur * l, this.env(t, dur * l, vol * v, out)); }
-  kick(t) { const o = this.osc('sine', 140, t, 0.2, this.env(t, 0.2, 0.42)); o.frequency.exponentialRampToValueAtTime(44, t + 0.12); }
-  noise(t, dur, freq, vol) { const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(); s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9; s.connect(f); f.connect(this.env(t, dur, vol)); s.start(t); s.stop(t + dur); }
+  kick(t, out) { const o = this.osc('sine', 140, t, 0.2, this.env(t, 0.2, 0.42, out)); o.frequency.exponentialRampToValueAtTime(44, t + 0.12); }
+  noise(t, dur, freq, vol, out) { const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(); s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9; s.connect(f); f.connect(this.env(t, dur, vol, out)); s.start(t); s.stop(t + dur); }
   // Tiếng chuông khi qua pha, khi đổi mũ
   chime(k = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [72, 76, 79, 84, 88, 91, 96]; [0, 1, 2].forEach(i => this.bell(up[(k + i) % 7] + (k + i > 6 ? 12 : 0), t + i * 0.07, 0.9, 0.09, this.master)); }
+  // Tiếng cho màn mở đầu, đều tự tạo
+  slam(d) { if (!this.ctx) return; const t = this.ctx.currentTime, m = this.master; this.noise(t, d, 900, 0.25, m); this.noise(t + d * 0.4, d * 0.6, 2400, 0.3, m); this.kick(t + d, m); this.kick(t + d + 0.03, m); this.tone(28, t + d, 0.9, 0.5, 'triangle', 0, m); this.noise(t + d, 0.38, 420, 0.9, m); for (const n of [64, 71, 78]) this.bell(n, t + d, 1.1, 0.07, m); }
+  spin() { if (!this.ctx) return; const t = this.ctx.currentTime; for (let i = 0; i < 9; i++) this.bell(72 + i * 2, t + i * 0.045, 0.3, 0.06, this.master); }
+  sting(k) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const n of [40, 52, 59, 63]) this.tone(n + k, t, 0.75, 0.085, 'sawtooth', 1300, this.master); this.kick(t, this.master); }
+  tense(on) { clearInterval(this.pulse); if (!on || !this.ctx) return; let i = 0; const beat = () => { if (this.ctx.state !== 'running') return; const t = this.ctx.currentTime + 0.02, lift = Math.min(5, Math.floor(i++ / 4)); this.kick(t, this.master); this.kick(t + 0.17, this.master); this.tone(33 + lift, t, 0.5, 0.13, 'sawtooth', 420, this.master); this.tone(45 + lift, t + 0.25, 0.2, 0.05, 'triangle', 0, this.master); }; beat(); this.pulse = setInterval(beat, 560); }
+  boing(k) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.osc('triangle', 240 + k * 70, t, 0.34, this.env(t, 0.34, 0.28, this.master)); o.frequency.exponentialRampToValueAtTime(820 + k * 160, t + 0.14); o.frequency.exponentialRampToValueAtTime(360, t + 0.34); }
+  angry() { if (!this.ctx) return; const t = this.ctx.currentTime; [0, 0.2, 0.4].forEach((d, i) => { this.kick(t + d, this.master); this.noise(t + d, 0.16, 500, 0.5, this.master); for (const n of [43, 44, 50]) this.tone(n - i * 2, t + d, i === 2 ? 1 : 0.18, 0.12, 'sawtooth', 1500, this.master); }); }
   tick() { if (this.ctx) this.bell(91, this.ctx.currentTime, 0.4, 0.09, this.master); }
 }

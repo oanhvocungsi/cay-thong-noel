@@ -1,6 +1,7 @@
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { LOI_CHUC, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
+import { Opening } from './opening.js';
 import { Music } from './music.js';
 import { Effects } from './effects.js';
 import { Tracker } from './tracker.js';
@@ -53,14 +54,17 @@ const sway = k => calm ? 0 : Math.sin(t * 0.8) * k;
 const turnOf = id => ({ ry: id === 'gift' ? -0.55 + sway(0.12) : sway(0.3), rx: RX[id] || -0.06 });
 
 // ---- Mở đầu và nhập tên
-function showForm() { $('#pass').hidden = $('#hello').hidden = true; $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
+function showForm() { $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
 function note(s, bad) { $('#note').textContent = s; $('#note').className = bad ? 'bad' : ''; $('#name').setAttribute('aria-invalid', !!bad); }
 function takeName() {
   const e = checkName($('#name').value); if (e) { note(e, true); $('#name').focus(); return false; }
   name = cleanName($('#name').value); $('#name').value = name; card = null; music.unlock(); return true;
 }
 note(ASK);
-$('#light').onclick = () => { music.unlock(); music.chime(0); $('#hello').classList.add('off'); $('#light').disabled = true; $('#pass').hidden = false; intro.play(); }; $('#pass').onclick = () => intro.jump();
+const opening = new Opening($('#opening'), music, () => intro.play(), calm);
+$('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
+  music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
+}); $('#pass').onclick = () => intro.jump();
 $('#form').addEventListener('submit', e => { e.preventDefault(); if (takeName()) openCamera(); });
 $('#nocam').onclick = () => { if (takeName()) play(true); };
 $('#copy').onclick = () => copyLink(); $('#inapp').hidden = !inApp;
@@ -188,7 +192,7 @@ const link = location.origin + location.pathname;
 async function copyLink() { try { await navigator.clipboard.writeText(link); toast('Đã sao chép link'); } catch { toast(`Bạn sao chép link này nhé: ${link}`, 10); } }
 $('#share').onclick = async () => {
   if (!navigator.share) return copyLink();
-  try { await navigator.share({ title: document.title, text: 'Mình vừa có cây thông mang tên mình. Thử tên của bạn nhé!', url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
+  try { await navigator.share({ title: document.title, text: 'Bạn đã được tham gia một hành trình đặc biệt, bí ẩn. Mở thử nhé!', url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
 };
 $('#again').onclick = () => { // giữ tên cũ trong ô, không phát lại video
   $('#scene').classList.remove('on'); ended = false; mode = 'intro'; denied = 0; $('#end').inert = true; $('#end').classList.remove('on'); $('#go').textContent = 'Bắt đầu'; note(ASK);
