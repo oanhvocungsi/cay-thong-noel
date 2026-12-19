@@ -38,10 +38,10 @@ function thumb(x, u, f) {
   union(x, u, [{ box: [-0.46, -0.14, 0.84, 0.92, 0.24] }, { box: [-0.98, 0.04, 0.7, 0.6, 0.1] }, seg(-0.24, 0.02, -0.2 + 0.05 * f, -0.1 - 0.72 * f, 0.27)]);
   for (let i = 0; i < 4; i++) union(x, u, [seg(-0.02, i * 0.213, 0.36 - (i === 3 ? 0.06 : 0), i * 0.213, 0.2)]);
 }
-function shoot(x, u, f) { // bàn tay bắn tim: ngón cái và ngón trỏ bắt chéo, phía trên là những trái tim nhỏ bay lên
-  const love = (a, b, r, w) => ({ w, path: (c, k) => { c.moveTo(a * k, (b + r) * k); c.bezierCurveTo((a - r * 1.6) * k, (b - r * 0.1) * k, (a - r * 0.85) * k, (b - r * 1.2) * k, a * k, (b - r * 0.35) * k); c.bezierCurveTo((a + r * 0.85) * k, (b - r * 1.2) * k, (a + r * 1.6) * k, (b - r * 0.1) * k, a * k, (b + r) * k); } });
-  union(x, u, [{ box: [-0.44, 0.08, 0.86, 0.94, 0.26] }, { box: [-0.28, 0.8, 0.56, 0.56, 0.12] }]); union(x, u, [seg(0.28, 0.24, -0.1, -0.5, 0.25)]); union(x, u, [seg(-0.36, 0.36, 0.2, -0.46, 0.25)]);
-  for (let i = 0; i < 3; i++) union(x, u, [seg(-0.12 + i * 0.02, 0.36 + i * 0.215, 0.34 - i * 0.03, 0.34 + i * 0.215, 0.205)]); x.globalAlpha = 0.35 + 0.65 * f; union(x, u, [love(0.05, -0.95 - 0.1 * f, 0.2 + 0.04 * f, 0.075)]); union(x, u, [love(0.52, -1.22 * (0.8 + 0.2 * f), 0.12, 0.055)]); union(x, u, [love(-0.42, -1.3 * (0.8 + 0.2 * f), 0.1, 0.05)]); x.globalAlpha = 1;
+function cheek(x, u, f) { // khuôn mặt cười, ngón trỏ chọc vào má
+  const arc = (a, b, r, s, e, w) => ({ w, path: (c, k) => { c.moveTo((a + Math.cos(s) * r) * k, (b + Math.sin(s) * r) * k); c.arc(a * k, b * k, r * k, s, e); } });
+  x.save(); x.translate(-0.42 * u, 0.5 * u); union(x, u, [{ box: [-0.72, -1.55, 1.44, 1.7, 0.7] }]); for (const d of [-1, 1]) union(x, u, [seg(d * 0.27, -0.94, d * 0.27, -0.86, 0.07)]); union(x, u, [arc(0, -0.62, 0.24, 0.35, Math.PI - 0.35, 0.02)]);
+  x.translate((1.13 + (1 - f) * 0.22) * u, (-0.36 + (1 - f) * 0.12) * u); x.rotate(-0.9); palm(x, u * 0.62, UP.point, 1); x.restore();
 }
 function chin(x, u, f) { // khuôn mặt cười, bàn tay vuốt cằm
   const arc = (a, b, r, s, e, w) => ({ w, path: (c, k) => { c.moveTo((a + Math.cos(s) * r) * k, (b + Math.sin(s) * r) * k); c.arc(a * k, b * k, r * k, s, e); } });
@@ -57,7 +57,7 @@ const KINDS = {
   chin: { f: chin, u: 0.27 },
   v: { f: (x, u, k) => palm(x, u, UP.v, k), u: 0.3 }, point: { f: (x, u, k) => palm(x, u, UP.point, k), u: 0.3 },
   palms: { f: (x, u) => palm(x, u, UP.open, 0), u: 0.215, pair: 1.1, flip: 1 }, thumbs: { f: (x, u, k) => thumb(x, u, k), u: 0.24, pair: 0.86 }, thumb: { f: (x, u, k) => thumb(x, u, k), u: 0.3 },
-  heart: { f: (x, u, k) => shoot(x, u, k), u: 0.27 }
+  cheek: { f: cheek, u: 0.27 }
 };
 function paint(kind, fold) {
   const K = KINDS[kind], u = K.u * S;

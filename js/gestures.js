@@ -26,20 +26,9 @@ one.palm = one.palms; one.thumb = one.thumbs;
 one.ok = ({ f, p, size }) => D(p[4], p[8]) < size * 0.38 && [1, 2, 3].filter(i => f[i].out).length > 1 && (f[1].up || f[2].up); // đầu ngón cái chạm đầu ngón trỏ, ba ngón kia duỗi
 const is = (k, h) => (h.label === LABEL[k] && h.score > 0.5) || one[k](h);
 
-function fingerHeart({ f, p, size }) { // ngón cái bắt chéo đầu ngón trỏ, ba ngón kia gập
-  const far = i => D(p[0], p[i]), rest = Math.max(far(12), far(16), far(20));
-  return f[1].in && f[2].in && f[3].in && D(p[4], p[8]) < size * 0.4 && far(8) > rest * 1.15 && far(4) > rest * 1.1 && p[8][1] < p[5][1] && p[4][1] < p[5][1];
-}
-function twoHandHeart(a, b) {
-  const s = (a.size + b.size) / 2, index = D([...a.p[8].slice(0, 2), 0], [...b.p[8].slice(0, 2), 0]), thumb = D([...a.p[4].slice(0, 2), 0], [...b.p[4].slice(0, 2), 0]);
-  const top = (a.p[8][1] + b.p[8][1]) / 2, low = (a.p[4][1] + b.p[4][1]) / 2, wrists = Math.abs(a.p[0][0] - b.p[0][0]);
-  return index < s * 0.7 && thumb < s * 0.7 && low - top > s * 0.3 && wrists > s * 0.8;
-}
-
 // 1: đúng hẳn. 0,35: cử chỉ hai tay mà mới thấy một tay, vẫn nhận nhưng phải giữ lâu hơn. 0: chưa đúng
 export function match(kind, hands, aspect) {
   const H = hands.map(h => read(h, aspect)); if (!H.length) return 0;
-  if (kind === 'heart') return (H.length > 1 && twoHandHeart(H[0], H[1])) || H.some(fingerHeart) ? 1 : 0;
   const n = H.filter(h => is(kind, h)).length;
   return kind === 'palms' || kind === 'thumbs' ? (n > 1 ? 1 : n ? 0.35 : 0) : n ? 1 : 0;
 }
@@ -48,6 +37,17 @@ export function match(kind, hands, aspect) {
 export function nearChin(hands, face, aspect) {
   if (!face) return 0; const wide = Math.hypot((face.a.x - face.b.x) * aspect, face.a.y - face.b.y);
   return hands.some(h => h.lm.some(p => Math.hypot((p.x - face.chin.x) * aspect, p.y - face.chin.y) < wide * 0.5)) ? 1 : 0;
+}
+// Đầu ngón trỏ chạm má, má nào cũng được. Ngón trỏ phải là ngón gần má nhất để áp cả bàn tay lên mặt không tính
+export function nearCheek(hands, face, aspect) {
+  if (!face) return 0; const far = (p, q) => Math.hypot((p.x - q.x) * aspect, p.y - q.y), wide = far(face.a, face.b);
+  return [face.a, face.b].some(s => { const c = { x: face.lip.x + (s.x - face.lip.x) * 0.62, y: face.lip.y + (s.y - face.lip.y) * 0.62 }; return hands.some(({ lm }) => { const d = far(lm[8], c); return d < wide * 0.34 && [12, 16, 20].every(k => far(lm[k], c) > d + wide * 0.06); }); }) ? 1 : 0;
+}
+// Chỗ đặt trái tim: luôn nằm trọn trong khung box và không che mặt. Kín hai bên mặt thì nằm dưới cằm
+export function besideFace({ x, y, scale, ...rest }, box, face) {
+  const m = scale * 1.15, lim = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)), L = box.x + m, R = box.x + box.w - m, T = box.y + m, B = box.y + box.h - m; x = lim(x, L, R); y = lim(y, T, B);
+  if (face) { const half = face.scale * 0.85 + scale * 0.9, side = x < face.x ? -1 : 1; if (Math.abs(x - face.x) < half && y - scale < face.chin) { const s = face.x + side * half; if (s >= L && s <= R) x = s; else y = lim(Math.max(y, face.chin + scale), T, B); } }
+  return { ...rest, x, y, scale };
 }
 // Bàn tay đang duỗi ngón trỏ, để lấy đầu ngón làm chỗ bám hạt sáng
 export const pointer = (hands, aspect) => hands.find(h => { const { f } = read(h, aspect); return f[0].out && !(f[1].out && f[2].out && f[3].out); });

@@ -1,7 +1,7 @@
 // Lý Bạch họ gì? Ba lượt, mỗi lượt đọc hai lần theo nhịp, rồi hỏi bất ngờ. Nhân vật đổi ngẫu nhiên
 import { TEN_HO } from '../../noi-dung.js';
 const CELL = 0.328, REST = 4, ROUND = [0, 1, 2].map(i => CELL * (8 + i * (8 + REST))), END = ROUND[2] + CELL * 8; // lượt đầu nghe 8 phách lấy đà, các lượt sau chỉ nghỉ 4 phách
-const MINE = 'am-thanh-rieng/ly-bach.mp3'; // file riêng chỉ có trên máy chủ dự án, không đưa lên mạng
+const MINE = 'media/ly-bach.mp3'; // chủ dự án xác nhận có quyền dùng (19/12/2026)
 const ROBOT = '<svg class="art" viewBox="0 0 120 120"><path d="M60 8v16" stroke="#9fd0ff" stroke-width="5"/><circle cx="60" cy="9" r="7" fill="#ff5b63"/><rect x="18" y="24" width="84" height="66" rx="20" fill="#dfeaff"/><rect x="28" y="36" width="64" height="38" rx="14" fill="#23204a"/><path d="M40 55q6-10 12 0M68 55q6-10 12 0" stroke="#7df0d0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 64q10 7 20 0" stroke="#7df0d0" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="34" y="94" width="52" height="18" rx="9" fill="#b7c8ee"/></svg>';
 function drums(m, out, t0) { // nhịp tự làm cùng tốc độ: giai điệu lúc lấy đà, dồn trống lúc đọc
   const line = [0, 1, 2, 3, 4, 5, 6, 7, ...Array(8).fill(0).map((_, i) => 8 + i), 4, 5, 6, 7, ...Array(8).fill(0).map((_, i) => 8 + i), 4, 5, 6, 7, ...Array(8).fill(0).map((_, i) => 8 + i)];
@@ -10,15 +10,17 @@ function drums(m, out, t0) { // nhịp tự làm cùng tốc độ: giai điệu
     if (talk) m.tone([60, 60, 63, 67][bar % 4], t, 0.16, 0.1, 'square', 1400, out); else m.bell([72, 75, 79, 75, 77, 75, 72, 70][bar], t, 0.35, 0.13, out);
   }
 }
-let mine = null, before = null;
+let mine = null, bytes = null, before = null;
+// Tải sẵn từ lúc còn đọc luật. Mạng quá chậm hoặc lỗi thì dùng nhịp tự làm
+const fetchMine = () => (bytes ||= fetch(MINE).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(() => (bytes = null)));
 async function own(ctx) {
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
-  try { if (!mine) { const r = await fetch(MINE); if (!r.ok) return null; mine = await ctx.decodeAudioData(await r.arrayBuffer()); } return mine; } catch { return null; }
+  const late = new Promise(ok => setTimeout(ok, 2500, null)), load = async () => { const b = await fetchMine(); return b && (mine ||= await ctx.decodeAudioData(b.slice(0))); };
+  try { return mine || await Promise.race([load(), late]); } catch { return null; }
 }
 export default {
   id: 'ly-bach', ten: 'Bạn có thông minh hơn AI?', moi: 'Câu này dễ lắm mà nhiều người trả lời sai. Bạn thử xem:',
   async run(g) {
-    let who; do who = TEN_HO[Math.floor(Math.random() * TEN_HO.length)]; while (who === before); before = who; const [ho, ten, gia] = who, WORDS = [ho, ten, 'Họ', gia, ho, ten, 'Họ', gia];
+    fetchMine(); let who; do who = TEN_HO[Math.floor(Math.random() * TEN_HO.length)]; while (who === before); before = who; const [ho, ten, gia] = who, WORDS = [ho, ten, 'Họ', gia, ho, ten, 'Họ', gia];
     await g.intro('Bạn có thông minh hơn AI?', 'Đọc to theo ô sáng, ba lượt. Sau đó trả lời một câu siêu dễ trong 1,5 giây.<br><em>"Tôi chỉ cần 0,3 giây thôi nhé."</em>', 'Thách luôn', ROBOT);
     g.sound.unlock(); const ctx = g.sound.ctx, file = ctx ? await own(ctx) : null; if (!g.alive) return; g.sound.quiet(true);
     const top = g.el('<b>1/3</b><span>Nghe nhịp...</span>', 'beat-top'), grid = g.el(WORDS.map(w => `<i>${w}</i>`).join(''), 'beat'), cells = [...grid.children]; g.box.append(top, grid);

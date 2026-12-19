@@ -8,7 +8,7 @@ import { Letter, GIFT } from './letter.js';
 import { Tracker } from './tracker.js';
 import { drawGuide, warmGuide } from './guide.js';
 import { coverMap, PoseFilter, basis } from './head.js';
-import { match, nearChin, pointer, Hold, Swipe, Shake } from './gestures.js';
+import { match, nearChin, nearCheek, besideFace, pointer, Hold, Swipe, Shake } from './gestures.js';
 import { make, cloud, dot, cl, eio, TAU, HATS } from './shapes.js';
 import { checkName, cleanName } from './names.js';
 import { Tree } from './tree.js';
@@ -24,8 +24,8 @@ const STEPS = [
   { id: 'hat', pose: LOI_CHUP[0] },
   { id: 'hang', hand: 'v', how: 'Giơ hai ngón chữ V', look: 2.6 },
   { id: 'men', hand: 'point', how: 'Giơ một ngón trỏ', look: 1.6, snap: 'Đội quân người tuyết', pose: LOI_CHUP[1] },
-  { id: 'globe', hand: 'palm', how: 'Xòe một bàn tay', look: 5 },
-  { id: 'heart', hand: 'heart', how: 'Bắn tim nào', look: 2.6, snap: 'Thả tim', pose: LOI_CHUP[2] },
+  { id: 'globe', hand: 'palm', how: 'Xòe một bàn tay', look: 3 },
+  { id: 'heart', hand: 'cheek', how: 'Chỉ ngón trỏ vào má', look: 2.6, snap: 'Thả tim', pose: LOI_CHUP[2] },
   { id: 'beard', hand: 'chin', how: 'Đưa tay vuốt cằm', look: 1.3, snap: 'Ông già Noel đời mới', pose: LOI_CHUP[3] },
   { id: 'gift', hand: 'thumb', how: 'Giơ một ngón cái', look: GIFT.look }
 ];
@@ -158,13 +158,14 @@ tracker.onHands = h => {
   if (phase === 'hat') { const p = pointer(h, aspect)?.lm[8]; if (p) { const [x, y] = camMap()(p.x, p.y); tipAt = [x, y]; const d = swipe.add((1 - p.x) * aspect, p.y, t); if (d) changeHat(d); } else { swipe.lost(); tipAt = null; }
     if (hatM >= 1 && okHold.add(match('ok', h, aspect), dt)) return chooseHat(); }
   if (shown === 'globe' && (phase === 'shake' || phase === 'show') && mine) { const p = mine.lm[9], before = shake.turns.length, jump = lastMine && Math.hypot(p.x - lastMine.x, p.y - lastMine.y) > 0.3; flip = jump ? 3 - flip : flip; lastMine = p; const yes = shake.add(p.x * aspect, p.y, t, flip); if (shake.turns.length > before) shook(); if (yes && phase === 'shake') pass('tay'); }
-  if (phase === 'ask' && hold.add(id === 'beard' ? (clock > 0.7 ? nearChin(h, t - faceAt < 2 ? rawFace : null, aspect) : 0) : match(STEPS[step].hand, h, aspect), dt)) pass('tay');
+  const raw = t - faceAt < 2 ? rawFace : null, cheek = id === 'heart' || id === 'beard' ? nearCheek(h, raw, aspect) : 0; if (phase !== 'ask') moved = false; else if (!cheek || clock > 3) moved = true; // tay còn để ở má từ pha trước thì chưa tính là vuốt cằm
+  if (phase === 'ask' && hold.add(id === 'heart' ? cheek : id === 'beard' ? (clock > 0.7 && moved ? nearChin(h, raw, aspect) : 0) : match(STEPS[step].hand, h, aspect), dt)) pass('tay');
 };
 // Ghi lại tay đang ở đâu và đi về phía nào, để giữa hai lần nhận diện quả cầu vẫn trôi tiếp chứ không đứng khựng
 function aim(q, dt) {
   if (!q) { wantV = { x: wantV.x * 0.4, y: wantV.y * 0.4 }; return; } const top = unit() * 3.2, far = want && Math.hypot(q.x - want.x, q.y - want.y) > unit() * 0.7, go = k => want && !far && dt > 0.01 ? Math.max(-top, Math.min(top, (q[k] - want[k]) / dt)) : 0; wantV = { x: wantV.x * 0.35 + go('x') * 0.65, y: wantV.y * 0.35 + go('y') * 0.65 }; want = q; wantT = t;
 }
-let tipAt = null, mine = null, lastMine = null, flip = 1, storm = 0;
+let moved = false, tipAt = null, mine = null, lastMine = null, flip = 1, storm = 0;
 const shook = () => { storm = Math.min(1, storm + 0.22); if (spot) { fx.puff(spot.x, spot.y, spot.scale, calm ? 5 : 18); spot.kick = 1; } if (!calm) fx.meteor(1 + (storm > 0.6)); }; // mỗi lần lắc, tuyết văng ra và rơi dày thêm
 // Bàn tay đang giữ quả cầu: lần đầu lấy tay đang xòe, sau đó theo tay gần chỗ cũ nhất
 function myHand(h, aspect) { if (!h.length) return mine; const q = mine?.lm[9], far = a => q ? Math.hypot(a.lm[9].x - q.x, a.lm[9].y - q.y) : match('palm', [a], aspect) ? 0 : 1; return [...h].sort((a, b) => far(a) - far(b))[0]; }
@@ -172,13 +173,15 @@ function myHand(h, aspect) { if (!h.length) return mine; const q = mine?.lm[9], 
 function handSpot(h) {
   const id = phase === 'ask' ? STEPS[step].id : shown, U = unit(); if (!h.length || id !== 'globe' && id !== 'heart') return null; const map = camMap(), P = (q, i) => map(q.lm[i].x, q.lm[i].y), mid = (...p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length], long = Math.hypot(P(h[0], 0)[0] - P(h[0], 9)[0], P(h[0], 0)[1] - P(h[0], 9)[1]), lim = (v, a, b) => Math.max(a, Math.min(b, v));
   let x, y, scale, roll = 0;
+  if (id === 'heart') { // tim nằm trên bàn tay đang chỉ má. Có hai tay thì theo tay gần chỗ cũ nhất
+    const at = q => mid(P(q, 5), P(q, 17)), far = q => { const [a, b] = at(q); return want ? Math.hypot(a - want.x, b - want.y) : 0; }, q = [...h].sort((a, b) => far(a) - far(b))[0], [a, b] = at(q), size = Math.hypot(P(q, 0)[0] - P(q, 9)[0], P(q, 0)[1] - P(q, 9)[1]);
+    return { x: a, y: b, scale: lim(size * 0.75, U * 0.12, U * 0.17), roll: 0 };
+  }
   if (h.length > 1) {
     const a = mid(P(h[0], 0), P(h[0], 9)), b = mid(P(h[1], 0), P(h[1], 9)), gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (id === 'heart') { [x, y] = mid(P(h[0], 8), P(h[1], 8), P(h[0], 4), P(h[1], 4)); scale = lim(long * 0.95, U * 0.13, U * 0.24); }
-    else { [x, y] = mid(a, b); scale = lim(gap * 0.42, U * 0.17, U * 0.3); roll = Math.atan2((b[1] - a[1]) * Math.sign(b[0] - a[0] || 1), Math.abs(b[0] - a[0])) * 0.8; }
-  } else if (id === 'heart') { [x, y] = mid(P(h[0], 4), P(h[0], 8)); scale = lim(long * 0.75, U * 0.1, U * 0.17); y -= scale * 0.9; }
-  else { [x, y] = mid(P(h[0], 5), P(h[0], 17)); scale = lim(long * 1.25, U * 0.17, U * 0.25); y -= scale * 0.55; const a = P(h[0], 0), b = P(h[0], 9); roll = Math.atan2(b[0] - a[0], a[1] - b[1]) * 0.8; } // quả cầu nằm trên lòng bàn tay, nghiêng theo tay
-  x = lim(x, scale, W - scale); const under = id === 'globe' && face && Math.abs(x - face.x) < face.scale * 0.8 + scale * 0.35 ? face.chin + scale * 0.95 : scale; // quả cầu nằm dưới cằm, không che miệng
+    [x, y] = mid(a, b); scale = lim(gap * 0.42, U * 0.17, U * 0.3); roll = Math.atan2((b[1] - a[1]) * Math.sign(b[0] - a[0] || 1), Math.abs(b[0] - a[0])) * 0.8;
+  } else { [x, y] = mid(P(h[0], 5), P(h[0], 17)); scale = lim(long * 1.25, U * 0.17, U * 0.25); y -= scale * 0.55; const a = P(h[0], 0), b = P(h[0], 9); roll = Math.atan2(b[0] - a[0], a[1] - b[1]) * 0.8; } // quả cầu nằm trên lòng bàn tay, nghiêng theo tay
+  x = lim(x, scale, W - scale); const under = face && Math.abs(x - face.x) < face.scale * 0.8 + scale * 0.35 ? face.chin + scale * 0.95 : scale; // quả cầu nằm dưới cằm, không che miệng
   return { x, y: Math.min(H - scale * 1.15, Math.max(under, y)), scale, roll: lim(roll, -0.6, 0.6) };
 }
 // Vuốt hoặc chạm trên màn hình cũng đổi được mũ, và chụp sớm khi đã tạo dáng xong
@@ -253,7 +256,7 @@ function placeOthers(dt, main, { beard = false, scarf = false } = {}) {
 }
 function updatePlay(dt) {
   const S = STEPS[step], U = unit(), M = stage.main, both = phase !== 'show' && phase !== 'snap' || shown === 'globe' || shown === 'heart';
-  if (stream && !tracker.busy) { turn++; const often = phase === 'snap' ? 0 : S.id === 'globe' ? turn % 7 : phase === 'hat' ? turn % 4 : S.id === 'beard' ? turn % 2 : turn % 3; /* pha quả cầu dồn hết cho tay */ tracker.send(both && tracker.ready.hand && often ? 'hand' : 'face', cam); }
+  if (stream && !tracker.busy) { turn++; const often = phase === 'snap' ? shown === 'heart' && turn % 2 : S.id === 'globe' ? turn % 7 : phase === 'hat' ? turn % 4 : S.id === 'beard' ? turn % 2 : turn % 3; /* pha quả cầu dồn hết cho tay */ tracker.send(both && tracker.ready.hand && often ? 'hand' : 'face', cam); }
   const { seen, pose } = headPose(dt); if (stream && !seen && phase === 'hat' && hatM === 0 && clock < 4 && !swiped) { /* chờ thấy mặt rồi mũ mới tụ lại */ } else { if (!hatM && seen && !swiped) filter.p = face; hatM = Math.min(1, hatM + dt / MORPH); }
   placeHat(pose); stage.crown.set({ t, m: hatM, spread: calm ? 0 : U * 0.14, size: hatSize(hat, pose.scale), alpha: Math.min(1, hatM * 3 + (swiped || step ? 1 : 0.25)) });
   if (shown === 'beard' || shown === 'gift') beardM = Math.min(1, beardM + dt / 0.9); if (beardM) placeBeard(dt, pose, seen, (seen ? 1 : 0) * (shown === 'gift' ? 1 - 0.85 * cl(clock / 0.5) : 1)); else stage.beard.set({ alpha: 0 }); placeOthers(dt, pose, { beard: beardM > 0 });
@@ -261,9 +264,9 @@ function updatePlay(dt) {
   // quả cầu, trái tim theo tay; hộp quà ở giữa màn hình
   const big = shown === 'globe' || shown === 'heart' || shown === 'gift'; mainM = Math.min(1, mainM + dt / MORPH); shake.cool(dt); flakes += dt * (0.08 + shake.power * 1.1);
   if (big) {
-    const base = { x: wide() && shown !== 'gift' ? Math.min(W * 0.8, W / 2 + U * 0.75) : W / 2, y: shown === 'gift' ? H * 0.56 : Math.min(H * 0.6, face && seen ? Math.max(H * 0.5, face.chin + U * 0.3) : H * 0.5), scale: U * SIZE[shown], roll: 0 }, goal = shown !== 'gift' && want ? want : base; spot ||= { ...goal }; spot.vx ??= 0; spot.vy ??= 0; spot.kick ??= 0; const k = 1 - Math.exp(-dt * (shown === 'gift' ? 30 : 11)); for (const q of ['scale', 'roll']) spot[q] += (goal[q] - spot[q]) * k;
+    const base = { x: wide() && shown !== 'gift' ? Math.min(W * 0.8, W / 2 + U * 0.75) : W / 2, y: shown === 'gift' ? H * 0.56 : Math.min(H * 0.6, face && seen ? Math.max(H * 0.5, face.chin + U * 0.3) : H * 0.5), scale: U * SIZE[shown], roll: 0 }, free = shown !== 'gift' && want ? want : base, ahead = free === want ? Math.min(0.13, t - wantT + 0.045) : 0, next = { ...free, x: free.x + wantV.x * ahead, y: free.y + wantV.y * ahead }, goal = shown === 'gift' ? free : shown === 'heart' ? besideFace(next, phase === 'snap' ? snapAt : { x: 0, y: 0, w: W, h: H }, face) : next; spot ||= { ...goal }; spot.vx ??= 0; spot.vy ??= 0; spot.kick ??= 0; const k = 1 - Math.exp(-dt * (shown === 'gift' ? 30 : 11)); for (const q of ['scale', 'roll']) spot[q] += (goal[q] - spot[q]) * k;
     if (shown === 'gift') { spot.x += (goal.x - spot.x) * k; spot.y += (goal.y - spot.y) * k; } else { // lò xo bám theo chỗ tay sắp tới
-      const ahead = goal === want ? Math.min(0.13, t - wantT + 0.045) : 0, tx = goal.x + wantV.x * ahead, ty = goal.y + wantV.y * ahead, w = 17, n = 3, h = dt / n; for (let i = 0; i < n; i++) { spot.vx += ((tx - spot.x) * w * w - 1.7 * w * spot.vx) * h; spot.vy += ((ty - spot.y) * w * w - 1.7 * w * spot.vy) * h; spot.x += spot.vx * h; spot.y += spot.vy * h; }
+      const tx = goal.x, ty = goal.y, w = 17, n = 3, h = dt / n; for (let i = 0; i < n; i++) { spot.vx += ((tx - spot.x) * w * w - 1.7 * w * spot.vx) * h; spot.vy += ((ty - spot.y) * w * w - 1.7 * w * spot.vy) * h; spot.x += spot.vx * h; spot.y += spot.vy * h; }
     } spot.kick *= Math.exp(-dt * 7); const lean = spot.roll + (calm || shown === 'gift' ? 0 : Math.max(-0.5, Math.min(0.5, spot.vx / U * 0.22))), pop = 1 + 0.07 * spot.kick * Math.sin(spot.kick * 9);
     const c = Math.cos(lean), n = Math.sin(lean), v = { ...spot, scale: spot.scale * pop, ...turnOf(shown), frame: { ex: [c, n, 0], ey: [-n, c, 0], ez: [0, 0, 1] } };
     if (shown === 'heart' && !calm) { const beat = (clock0 % 1.05) / 1.05, p = q => Math.exp(-(((beat - q) * 11) ** 2)); v.scale *= 1 + 0.16 * (p(0.2) + 0.6 * p(0.42)); if (mainM >= 1 && (clock0 % 0.12) < dt) { if (want && t - wantT < 0.6) fx.shoot(spot.x, spot.y - spot.scale * 0.5); else if (Math.floor(clock0 / 0.12) % 3 === 0) fx.rain(spot.x, spot.y - spot.scale * 0.3); } }
@@ -277,7 +280,7 @@ function updatePlay(dt) {
   if (phase === 'hat') hatTip();
   const holding = (phase === 'ask' || phase === 'hat') ? Math.min(1, (phase === 'hat' ? okHold : hold).value / (phase === 'hat' ? okHold : hold).need) : 0; $('#bar').classList.toggle('on', phase === 'ask' && holding > 0.02); $('#bar').style.setProperty('--p', holding.toFixed(2)); // thanh giữ cử chỉ
   if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed) && !$('#skip').classList.contains('on')) $('#skip').classList.add('on'); }
-  else if (phase === 'show') { if (shown === 'globe' && !shaken) { if (clock > 0.9) ask('shake', 'Lắc quả cầu tuyết'); } else if (clock > S.look && !(shown === 'globe' && shake.power > 0.3 && clock < 10)) S.snap ? snap(S.snap, next) : next(); }
+  else if (phase === 'show') { if (shown === 'globe' && !shaken) { if (clock > 0.6) ask('shake', 'Lắc quả cầu tuyết'); } else if (clock > S.look && !(shown === 'globe' && shake.power > 0.3 && clock < 4.5)) S.snap ? snap(S.snap, next) : next(); }
   drawOver(dt, U);
 }
 let clock0 = 0, falling = 0;
