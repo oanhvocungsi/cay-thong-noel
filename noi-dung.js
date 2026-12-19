@@ -1,6 +1,9 @@
 // Chỗ sửa nội dung. Sửa xong lưu lại là trang đổi theo.
 export const LOI_CHUC = 'Giáng sinh an lành nhé!';
 
+// Câu nhắc trước bốn lần chụp: lúc đội mũ, người tuyết, trái tim, ông già Noel
+export const LOI_CHUP = ['Tạo dáng dễ thương nha!', 'Tạo dáng nào!', 'Iuu nè!', 'Hiii cái nào!'];
+
 // Danh sách nhạc. Bài đầu phát trước, nút đổi bài chuyển lần lượt.
 // Thêm bài: chép file vào thư mục media rồi thêm một dòng, ví dụ
 //   { ten: 'Tên bài', tep: 'media/ten-bai.mp3' },

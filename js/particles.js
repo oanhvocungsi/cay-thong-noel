@@ -27,9 +27,9 @@ const MORPH = /* glsl */ `
   varying vec4 vColor;
   vec4 place(vec3 p, vec3 n, vec4 q, mat3 rot, vec3 at, float lidOpen) {
     if (q.z > 0.5) { // tuyết bay trong quả cầu
-      p.y = mod(p.y + 1.1 + ft * (0.55 + 0.9 * fract(seed.y * 7.3)) + seed.y, 1.5) - 0.98;
+      p.y = mod(p.y + 1.1 + ft + seed.y, 1.5) - 0.98;
       float lim = sqrt(max(0.0, 0.72 - (p.y + 0.14) * (p.y + 0.14)));
-      p.x = clamp(p.x + sin(t * (1.0 + stir * 5.0) + seed.x) * (0.05 + stir * 0.3), -lim, lim); p.z += cos(t * (0.8 + stir * 4.0) + seed.x * 2.0) * (0.04 + stir * 0.2);
+      p.x = clamp(p.x + sin(t * (1.0 + stir * 5.0) + seed.x) * (0.05 + stir * 0.25), -lim, lim);
     }
     if (q.x > 0.5 && lidOpen > 0.0) { // nắp xoay quanh cạnh sau
       float c = cos(lidOpen * 1.95), s = sin(lidOpen * 1.95), dy = p.y + 0.3, dz = p.z + 0.8;
@@ -85,12 +85,11 @@ export class Cloud {
 }
 
 const SNOW = /* glsl */ `
-  attribute vec4 seed; uniform vec2 res; uniform vec3 hub; uniform float t, dpr, amount, pull, size, wind; varying vec4 vColor;
-  void main() { // position.xy: chỗ ban đầu, z: cỡ. Bông gần thì to, nhanh và mờ hơn bông xa
-    float near = pow(fract(seed.y * 5.7), 4.0), z = position.z * (0.75 + 2.6 * near);
-    vec2 p = vec2(mod(position.x + sin(t * (0.6 + wind * 2.0) + seed.x) * (0.03 + wind * 0.05) + t * wind * 0.02 * seed.z, 1.0), mod(position.y + t * 0.055 * z, 1.0)) * res;
+  attribute vec4 seed; uniform vec2 res; uniform vec3 hub; uniform float t, dpr, amount, pull, size; varying vec4 vColor;
+  void main() { // position.xy: chỗ ban đầu, z: cỡ
+    vec2 p = vec2(mod(position.x + sin(t * 0.6 + seed.x) * 0.03, 1.0), mod(position.y + t * 0.06 * position.z, 1.0)) * res;
     p = mix(p, hub.xy, pull); gl_Position = vec4(p.x / res.x * 2.0 - 1.0, 1.0 - p.y / res.y * 2.0, 0.0, 1.0);
-    gl_PointSize = size * z * dpr; vColor = vec4(0.94, 0.96, 1.0, (0.92 - 0.45 * near) * smoothstep(0.0, 0.12, amount - seed.y * 0.88) * (1.0 - pull * pull)); // càng lắc càng nhiều bông
+    gl_PointSize = size * position.z * dpr; vColor = vec4(0.94, 0.96, 1.0, 0.9 * smoothstep(0.0, 0.12, amount - seed.y * 0.88) * (1.0 - pull * pull)); // càng lắc càng nhiều bông
   }`;
 const GOLD = /* glsl */ `
   attribute vec4 seed; uniform vec2 res; uniform vec3 hub; uniform float dpr, since, size, fade; varying vec4 vColor;
@@ -106,8 +105,8 @@ export class Stage {
     this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); this.res = { res: { value: new THREE.Vector2(1, 1) }, dpr: { value: 1 } };
     const small = Math.min(screen.width, screen.height) < 600;
-    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 6200 : 8400, 9, this.res, this.scene); this.beard = new Cloud(small ? 7600 : 9600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
-    this.snow = this.field(SNOW, small ? 900 : 1300, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 }, wind: { value: 0 } });
+    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 7600 : 9600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
+    this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
     this.extra = [0, 1].map(() => ({ crown: this.crown.twin(this.scene), beard: this.beard.twin(this.scene), main: this.main.twin(this.scene) }));
     this.gold.visible = this.snow.visible = false; this.resize();
   }

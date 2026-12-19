@@ -46,7 +46,7 @@ export class Effects {
     }
   }
   // Sao băng: shower là số ngôi mỗi giây, meteor gọi thêm vài ngôi ngay
-  meteor(n = 1) { const { w, h, u } = this; for (let i = 0; i < n && this.fire.length < (this.lite ? 4 : 9); i++) { const d = Math.random() < 0.5 ? 1 : -1, v = u * (1.5 + Math.random() * 0.9), a = 0.42 + Math.random() * 0.3; this.fire.push({ x: w * (d > 0 ? Math.random() * 0.7 - 0.12 : 0.42 + Math.random() * 0.7), y: h * (Math.random() * 0.3 - 0.05), vx: Math.cos(a) * v * d, vy: Math.sin(a) * v, t: -i * 0.16, life: 0.75 + Math.random() * 0.45, s: u * (0.012 + Math.random() * 0.012) }); } }
+  meteor(n = 1) { const { w, h, u } = this; for (let i = 0; i < n && this.fire.length < (this.lite ? 4 : 9); i++) { const v = u * (1.5 + Math.random() * 0.9), a = 0.5 + Math.random() * 0.1; this.fire.push({ x: w * (0.35 + Math.random() * 0.8), y: h * (Math.random() * 0.3 - 0.05), vx: -Math.cos(a) * v, vy: Math.sin(a) * v, t: -i * 0.16, life: 0.75 + Math.random() * 0.45, s: u * (0.012 + Math.random() * 0.012) }); } } // tất cả bay cùng một phía, từ phải sang trái
   drawFire(x, dt) {
     if (this.shower && Math.random() < this.shower * dt) this.meteor(); if (!this.fire.length) return; this.fire = this.fire.filter(f => (f.t += dt) < f.life);
     for (const f of this.fire) { if (f.t < 0) continue; const X = f.x + f.vx * f.t, Y = f.y + f.vy * f.t, k = Math.sin(Math.PI * Math.min(1, f.t / f.life)) ** 0.7, l = 0.2 * Math.min(1, f.t * 5); for (let i = 1; i < 22; i++) { const v = i / 22; dot(x, X - f.vx * l * v, Y - f.vy * l * v, f.s * 2.1 * (1 - v) + 0.8, v < 0.3 ? [255, 250, 230] : [255, 214, 140], k * (1 - v) * 0.85); } stamp(x, 'starFull', X, Y, f.s * 1.5, k, f.t * 4); }

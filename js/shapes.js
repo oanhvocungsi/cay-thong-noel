@@ -78,11 +78,10 @@ function snowman(R) {
 
 function globe(R) {
   const k = R();
-  if (k < 0.22) return onSphere(R, 0, -0.14, 0, 0.94, [196, 222, 255], { fres: 1 });
-  if (k < 0.245) { const a = 3.5 + R() * 0.9, r = 0.8 + (R() - 0.5) * 0.05; return pt(Math.cos(a) * r, -0.14 + Math.sin(a) * r, 0.5, [255, 255, 255], 0, 0, 1, { s: 1.2 }); } // vệt bóng trên mặt kính
-  if (k < 0.37) { const a = R() * TAU, v = R(), r = 0.62 + v * 0.2; return pt(Math.sin(a) * r, 0.74 + v * 0.36, Math.cos(a) * r, v < 0.14 || v > 0.86 ? C.goldHi : pick(C.red, C.redLo, R()), Math.sin(a), 0, Math.cos(a)); }
-  if (k < 0.43) { const a = R() * TAU, r = Math.sqrt(R()) * 0.72; return pt(Math.sin(a) * r, 0.44 + r * r * 0.1, Math.cos(a) * r, C.snow, 0, -1, 0.4); }
-  if (k < 0.66) { const p = onSphere(R, 0, -0.14, 0, 0.82 * Math.cbrt(R()), C.snow, { flake: 1, s: 0.75 + 1.9 * R() ** 3 }); p.nz = 1; return p; }
+  if (k < 0.3) return onSphere(R, 0, -0.14, 0, 0.94, [196, 222, 255], { fres: 1 });
+  if (k < 0.44) { const a = R() * TAU, v = R(), r = 0.62 + v * 0.2; return pt(Math.sin(a) * r, 0.74 + v * 0.36, Math.cos(a) * r, v < 0.14 || v > 0.86 ? C.goldHi : pick(C.red, C.redLo, R()), Math.sin(a), 0, Math.cos(a)); }
+  if (k < 0.5) { const a = R() * TAU, r = Math.sqrt(R()) * 0.72; return pt(Math.sin(a) * r, 0.44 + r * r * 0.1, Math.cos(a) * r, C.snow, 0, -1, 0.4); }
+  if (k < 0.6) { const p = onSphere(R, 0, -0.14, 0, 0.82 * Math.cbrt(R()), C.snow, { flake: 1, s: 1.2 }); p.nz = 1; return p; }
   const p = snowman(R); p.x *= 0.56; p.y = p.y * 0.56 - 0.12; p.z *= 0.56; return p;
 }
 

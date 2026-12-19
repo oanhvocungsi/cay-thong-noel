@@ -1,5 +1,5 @@
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
-import { LOI_CHUC, NHAC } from '../noi-dung.js';
+import { LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
 import { Opening } from './opening.js';
 import { Music } from './music.js';
@@ -21,12 +21,12 @@ import { World } from './world.js';
 const $ = s => document.querySelector(s), cam = $('#cam'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DEBUG = new URLSearchParams(location.search).has('thongso');
 // look: giây ngắm hình trước khi hiện cử chỉ kế tiếp
 const STEPS = [
-  { id: 'hat' },
+  { id: 'hat', pose: LOI_CHUP[0] },
   { id: 'hang', hand: 'v', how: 'Giơ hai ngón chữ V', look: 2.6 },
-  { id: 'men', hand: 'point', how: 'Giơ một ngón trỏ', look: 1.6, snap: 'Đội quân người tuyết' },
+  { id: 'men', hand: 'point', how: 'Giơ một ngón trỏ', look: 1.6, snap: 'Đội quân người tuyết', pose: LOI_CHUP[1] },
   { id: 'globe', hand: 'palm', how: 'Xòe một bàn tay', look: 5 },
-  { id: 'heart', hand: 'heart', how: 'Bắn tim nào', look: 2.6, snap: 'Thả tim' },
-  { id: 'beard', hand: 'chin', how: 'Đưa tay vuốt cằm', look: 1.3, snap: 'Ông già Noel đời mới' },
+  { id: 'heart', hand: 'heart', how: 'Bắn tim nào', look: 2.6, snap: 'Thả tim', pose: LOI_CHUP[2] },
+  { id: 'beard', hand: 'chin', how: 'Đưa tay vuốt cằm', look: 1.3, snap: 'Ông già Noel đời mới', pose: LOI_CHUP[3] },
   { id: 'gift', hand: 'thumb', how: 'Giơ một ngón cái', look: GIFT.look }
 ];
 const SIZE = { globe: 0.25, heart: 0.2, gift: 0.27 }, RX = { gift: -0.42, globe: -0.16 }, WAIT = 8, MORPH = 0.7;
@@ -93,7 +93,7 @@ function chooseHat() { if (phase !== 'hat' || mode !== 'play') return; $('#hats'
 function snap(label, then, full = label === STEPS[2].snap) {
   const many = people.count(t) > 1, tall = W < H, P = full ? { w: W, h: H } : tall ? { w: many ? W : Math.min(W * 0.94, H * 0.62) } : many ? { w: Math.min(W, H * 1.3), h: H } : { w: H * 0.705 }; P.h ||= Math.min(H, P.w * 4 / 3); const L = people.list, cx = many ? L.reduce((a, p) => a + p.pose.x, 0) / L.length : face ? face.x : W / 2, cy = face ? face.y + (face.chin - face.y) * 0.75 : H * 0.42;
   P.x = Math.max(0, Math.min(W - P.w, cx - P.w / 2)); P.y = Math.max(0, Math.min(H - P.h, cy - P.h * 0.46)); // ảnh người tuyết lấy trọn màn hình để đủ mặt cả đàn
-  phase = 'snap'; clock = 0; snapAt = P; snapped = false; snapThen = then; snapName = label; tracker.faces(MOST); photos.begin(P);
+  phase = 'snap'; clock = 0; snapAt = P; snapped = false; snapThen = then; snapName = label; tracker.faces(MOST); photos.begin(P, mode === 'play' ? STEPS[step].pose : undefined);
 }
 function shoot(r) {
   const k = Math.min(PW / Math.min(r.w, r.h * 0.75), 1180 / Math.max(r.w, r.h)), c = document.createElement('canvas'); c.width = Math.round(r.w * k); c.height = Math.round(r.h * k); const x = c.getContext('2d'); x.fillStyle = '#3a2150'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, -r.x * k, -r.y * k);
@@ -165,7 +165,7 @@ function aim(q, dt) {
   if (!q) { wantV = { x: wantV.x * 0.4, y: wantV.y * 0.4 }; return; } const top = unit() * 3.2, far = want && Math.hypot(q.x - want.x, q.y - want.y) > unit() * 0.7, go = k => want && !far && dt > 0.01 ? Math.max(-top, Math.min(top, (q[k] - want[k]) / dt)) : 0; wantV = { x: wantV.x * 0.35 + go('x') * 0.65, y: wantV.y * 0.35 + go('y') * 0.65 }; want = q; wantT = t;
 }
 let tipAt = null, mine = null, lastMine = null, flip = 1, storm = 0;
-const shook = () => { storm = Math.min(1, storm + 0.3); if (spot) { fx.puff(spot.x, spot.y, spot.scale, calm ? 5 : 26); spot.kick = 1; } if (!calm) fx.meteor(1 + (storm > 0.6)); }; // mỗi lần lắc, tuyết văng ra và rơi dày thêm
+const shook = () => { storm = Math.min(1, storm + 0.22); if (spot) { fx.puff(spot.x, spot.y, spot.scale, calm ? 5 : 18); spot.kick = 1; } if (!calm) fx.meteor(1 + (storm > 0.6)); }; // mỗi lần lắc, tuyết văng ra và rơi dày thêm
 // Bàn tay đang giữ quả cầu: lần đầu lấy tay đang xòe, sau đó theo tay gần chỗ cũ nhất
 function myHand(h, aspect) { if (!h.length) return mine; const q = mine?.lm[9], far = a => q ? Math.hypot(a.lm[9].x - q.x, a.lm[9].y - q.y) : match('palm', [a], aspect) ? 0 : 1; return [...h].sort((a, b) => far(a) - far(b))[0]; }
 // Chỗ đặt quả cầu và trái tim theo tay. Hai tay thì nằm giữa hai tay, một tay thì nằm ngay trên tay
@@ -272,7 +272,7 @@ function updatePlay(dt) {
     if (shown === 'gift' && clock > GIFT.in && !gulped) { gulped = true; music.boing(1); buzz(20); } const open = shown === 'gift' ? Math.max(peep, eio(cl((clock - GIFT.open) / 0.45))) : 0; M.put('A', v); M.put('B', v); M.set({ t, m: mainM, open, ft: flakes, stir: shake.power, spread: calm ? 0 : U * 0.2, size: Math.max(3.4, spot.scale * (shown === 'gift' ? 0.098 : 0.076)) }); if (open > 0.2 && clock > GIFT.open) goldFrom(v, clock - GIFT.open - 0.1); if (shown === 'gift') giftAt = { x: v.x, y: v.y, scale: v.scale };
   }
   letter.go(shown === 'heart' ? phase === 'ask' ? 'wait' : 'heart' : shown === 'beard' ? 'wait' : shown === 'gift' ? 'gift' : ''); clock0 += dt; M.set({ t, alpha: M.u.alpha.value + ((big ? phase === 'ask' ? shown === 'heart' ? 0 : 0.2 : 1 : 0) - M.u.alpha.value) * (1 - Math.exp(-dt * (big ? 12 : 5))) });
-  storm = shown === 'globe' ? storm * Math.exp(-dt * 0.2) : 0; const snow = shown === 'globe' ? shaken ? Math.max(0.42, storm) : Math.max(0.16, storm * 0.8) : 0; fx.shower = shown === 'globe' && !calm && phase !== 'ask' ? (shaken ? 0.8 : 0.25) + storm * 1.8 : 0; falling += (snow - falling) * (1 - Math.exp(-dt * 3)); stage.snow.visible = falling > 0.02; Object.entries({ t, amount: falling, pull: 0, size: U * 0.022, wind: storm }).forEach(([k, v]) => (stage.snow.u[k].value = v));
+  storm = shown === 'globe' ? storm * Math.exp(-dt * 0.22) : 0; const snow = shaken && shown === 'globe' ? Math.max(0.18, storm) : 0; fx.shower = shown === 'globe' && !calm && phase !== 'ask' ? (shaken ? 0.8 : 0.25) + storm * 1.8 : 0; falling += (snow - falling) * (1 - Math.exp(-dt * 3)); stage.snow.visible = falling > 0.02; Object.entries({ t, amount: falling, pull: 0, size: U * 0.02 }).forEach(([k, v]) => (stage.snow.u[k].value = v));
 
   if (phase === 'hat') hatTip();
   const holding = (phase === 'ask' || phase === 'hat') ? Math.min(1, (phase === 'hat' ? okHold : hold).value / (phase === 'hat' ? okHold : hold).need) : 0; $('#bar').classList.toggle('on', phase === 'ask' && holding > 0.02); $('#bar').style.setProperty('--p', holding.toFixed(2)); // thanh giữ cử chỉ
