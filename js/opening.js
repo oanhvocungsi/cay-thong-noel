@@ -1,4 +1,4 @@
-// Màn mở đầu bí ẩn: vòng tròn "Ai Là Triệu Quà" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình và tiếng đều tự làm
+// Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình và tiếng đều tự làm
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
 const NO = ['Chưa (nghi ngờ)', 'Vẫn chưa...', 'Chưa thật mà'];
@@ -43,8 +43,7 @@ export class Opening {
     if (one) { // lần 1: mặt quỷ lao thẳng ra màn hình, gầm và phun khói
       f.innerHTML = `<p class="top">Này!! Bấm cái gì đó?</p><i class="big">${RAGE}</i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36 + 10}deg;animation-delay:${220 + i % 3 * 60}ms"></b>`).join('')}`; this.sound.growl(1); this.at(240, () => this.shake(16, 620));
     } else { // lần 2: tối om, đôi mắt mở ra, màn hình nứt toác
-      const crack = Array.from({ length: 11 }, (_, i) => { let a = i / 11 * 6.283 + 0.2, x = 50, y = 50, d = 'M50 50'; for (let k = 0; k < 5; k++) { const z = a + Math.sin(i * 7 + k * 5) * 0.55, l = 9 + (i * 3 + k * 5) % 9; x += Math.cos(z) * l; y += Math.sin(z) * l; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; }).join('');
-      f.innerHTML = `<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="${crack}" pathLength="1"/></svg><i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.sound.slam(0.02); this.shake(20, 700); });
+      f.innerHTML = `${this.crack()}<i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.sound.slam(0.02); this.shake(20, 700); });
     }
     this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; this.q('#yes').style.setProperty('--k', 1 + this.times * 0.18); no.style.setProperty('--k', 1 - this.times * 0.08); this.flee(); this.q('#yes').focus({ preventScroll: true }); });
   }
@@ -54,12 +53,17 @@ export class Opening {
     const [x, y] = spots.map(([a, c]) => [Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, a * W)), Math.max(h / 2 + 10, Math.min(H - h / 2 - 10, c * H))]).find(([x, y]) => ![Y, frame, skip].some(c => hit(x, y, c))) || [W / 2, H - h / 2 - 10];
     no.style.setProperty('--x', `${x - O.x}px`); no.style.setProperty('--y', `${y - O.y}px`);
   }
-  punish() { // lần 3: cả bầy quỷ vây quanh
-    this.step = 'why'; this.sound.tense(false); this.sound.sting(-6); this.q('#scold').textContent = 'Ai cho từ chối không sẵn sàng?';
-    this.at(1900, () => {
-      this.step = 'angry'; this.q('#scold').textContent = 'CHỊU PHẠT ĐI!'; this.sound.angry(); this.sound.growl(1); this.shake(16, 700); const n = innerWidth > innerHeight ? 22 : 16;
+  punish() { // lần 3: tắt hết, từng chữ nện xuống, màn hình nứt toác rồi cả bầy quỷ vây quanh
+    this.step = 'dark2'; this.sound.tense(false); const box = this.q('#scold'), words = [['Ai', 0], ['cho', 250], ['từ chối', 520], ['KHÔNG', 1080], ['SẴN SÀNG?!', 1500]]; box.replaceChildren(); this.q('#fury').className = ''; this.q('#fury').innerHTML = '';
+    words.forEach(([w, at], i) => this.at(620 + at, () => { this.step = 'why'; const s = document.createElement('span'), big = i > 2; s.textContent = w; s.className = big ? 'big' : ''; box.append(s, ' '); this.sound.hit(i); this.shake(8 + i * 6, 240 + i * 50); if (i === 4) { this.q('#fury').className = 'smash'; this.q('#fury').innerHTML = this.crack(); } }));
+    this.at(3700, () => {
+      this.step = 'angry'; this.q('#fury').className = ''; this.q('#fury').innerHTML = ''; box.textContent = 'CHỊU PHẠT ĐI!'; this.sound.angry(); this.sound.growl(1); this.shake(18, 800); const n = innerWidth > innerHeight ? 22 : 16;
       this.q('#faces').innerHTML = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = i % 2 ? 0.43 : 0.33; if (Math.abs(Math.sin(a) * r) < 0.17) return ''; return `<i style="left:${50 + Math.cos(a) * r * 100}%;top:${50 + Math.sin(a) * r * 100}%;--s:${56 + (i * 17) % 38}px;animation-delay:${i * 35}ms">${RAGE}</i>`; }).join('');
-    }); this.at(3700, () => this.end());
+    }); this.at(5600, () => this.end());
+  }
+  crack() { // vết nứt tỏa từ giữa màn hình
+    const d = Array.from({ length: 11 }, (_, i) => { let x = 50, y = 50, d = 'M50 50'; const a = i / 11 * 6.283 + 0.2; for (let k = 0; k < 5; k++) { const z = a + Math.sin(i * 7 + k * 5) * 0.55, l = 9 + (i * 3 + k * 5) % 9; x += Math.cos(z) * l; y += Math.sin(z) * l; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; }).join('');
+    return `<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="${d}" pathLength="1"/></svg>`;
   }
   stop() { this.timers.forEach(clearTimeout); this.timers = []; this.sound.tense(false); this.step = 'gone'; } // cũng dùng khi bấm Bỏ qua
   end() { if (this.step === 'gone') return; this.stop(); this.onDone(); }

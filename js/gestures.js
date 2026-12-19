@@ -64,7 +64,7 @@ export class Swipe {
 }
 // Lắc: đổi chiều hai lần trong 1,6 giây, hoặc đổi chiều một lần mà đi quãng dài. power 0..1 là độ mạnh, tự giảm dần
 export class Shake {
-  constructor(far = 0.035) { this.far = far; this.reset(); }
+  constructor(far = 0.027) { this.far = far; this.reset(); }
   reset() { this.q = null; this.turns = []; this.path = []; this.power = 0; this.n = 0; }
   // n: số bàn tay đang thấy. Lắc nhanh thì máy hay mất rồi thấy lại một tay, điểm giữa nhảy chỗ, nên chỉ dời mốc chứ không tính quãng đó
   add(x, y, t, n = 1) {
@@ -72,7 +72,7 @@ export class Shake {
     if (n !== this.n) { q.from = q.from.map((v, i) => v + p[i] - q.last[i]); q.last = p; this.n = n; return false; }
     const d = Math.hypot(x - q.last[0], y - q.last[1]); this.power = Math.min(1, this.power + d * 1.6); if (d > 0.01) this.path.push([t, d]); q.last = p;
     p.forEach((v, i) => { const m = v - q.from[i]; if (q.dir[i] && Math.sign(m) === q.dir[i]) q.from[i] = v; else if (Math.abs(m) > this.far) { if (q.dir[i]) this.turns.push(t); q.dir[i] = Math.sign(m); q.from[i] = v; } });
-    this.turns = this.turns.filter(v => t - v < 1.6); this.path = this.path.filter(v => t - v[0] < 1.6); return this.turns.length >= 2 || this.turns.length === 1 && this.path.reduce((a, v) => a + v[1], 0) > 0.32;
+    this.turns = this.turns.filter(v => t - v < 1.6); this.path = this.path.filter(v => t - v[0] < 1.6); return this.turns.length >= 2 || this.turns.length === 1 && this.path.reduce((a, v) => a + v[1], 0) > 0.24;
   }
   cool(dt) { this.power *= Math.exp(-dt * 1.1); }
 }

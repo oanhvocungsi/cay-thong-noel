@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { profile } from '../js/profile.js';
+import { score, People } from '../js/people.js';
+import { gain } from '../js/photo.js';
 import { CHUC_TRO, TEN_HO } from '../noi-dung.js';
 test('danh hiệu theo cách chơi', () => {
   assert.equal(profile({ chua: 3 }).title, 'Cứng đầu nhất năm'); assert.equal(profile({ chua: 0, nut: 2 }).title, 'Ngón tay nhanh hơn não'); assert.equal(profile({ chua: 0, tui: { so: 4, mat: 30 } }).title, 'Tham nhưng đáng yêu');
@@ -9,3 +11,9 @@ test('danh hiệu theo cách chơi', () => {
 test('trò đọc suy nghĩ: mọi số hai chữ số đều ra bội của 9 và nằm trong bảng', () => { for (let n = 10; n < 100; n++) { const r = n - Math.floor(n / 10) - n % 10; assert.equal(r % 9, 0); assert.ok(r >= 9 && r <= 81); } });
 test('mỗi trò có lời chúc thắng và thua', () => { for (const v of Object.values(CHUC_TRO)) assert.ok(v.dung && v.sai && v.dung !== v.sai); });
 test('họ giả luôn khác họ thật', () => { assert.ok(TEN_HO.length > 5); for (const [ho, ten, gia] of TEN_HO) assert.ok(ten && ho !== gia); });
+test('điểm cười tăng theo nụ cười và không quá 99', () => { assert.ok(score(0) < score(0.4) && score(0.4) < score(0.8)); assert.ok(score(1) <= 99 && score(0) >= 30); });
+test('ảnh tối được làm sáng, ảnh đủ sáng giữ nguyên', () => { assert.equal(gain(140), 1); assert.ok(gain(45) > 1.8); assert.ok(gain(5) <= 2.5); });
+test('người chơi chính giữ nguyên khi máy đổi thứ tự khuôn mặt', () => {
+  const f = (x, w = 0.1) => ({ top: { x, y: 0.3, z: 0 }, chin: { x, y: 0.55, z: 0 }, a: { x: x - w, y: 0.42, z: 0 }, b: { x: x + w, y: 0.42, z: 0 }, lip: { x, y: 0.48, z: 0 }, low: { x, y: 0.5, z: 0 }, smile: x }), map = (x, y, z = 0) => [(1 - x) * 640, y * 480, -z * 640], P = new People();
+  P.push([f(0.3)], map, 0); const me = P.main; P.push([f(0.7, 0.11), f(0.31)], map, 0.1); assert.equal(P.main, me); assert.equal(P.list.length, 2); P.push([f(0.32), f(0.71)], map, 0.2); assert.equal(P.main, me); assert.equal(P.count(0.2), 2); P.push([f(0.72)], map, 2); assert.equal(P.list.length, 1);
+});

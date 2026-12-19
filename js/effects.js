@@ -5,8 +5,8 @@ import { drawFolk, readyFolk } from './snowfolk.js';
 const back = u => { u = cl(u); const c = 1.4; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; }, back1 = back;
 
 export class Effects {
-  constructor() { this.age = {}; this.k = {}; this.on = {}; this.love = []; this.tail = []; this.snow = []; this.lite = false; this.calm = false; }
-  clear() { this.age = {}; this.k = {}; this.on = {}; this.love = []; this.tail = []; this.snow = []; }
+  constructor() { this.shower = 0; this.fire = []; this.age = {}; this.k = {}; this.on = {}; this.love = []; this.tail = []; this.snow = []; this.lite = false; this.calm = false; }
+  clear() { this.shower = 0; this.fire = []; this.age = {}; this.k = {}; this.on = {}; this.love = []; this.tail = []; this.snow = []; }
   start(n) { this.on[n] = true; this.age[n] = 0; this.k[n] = 1; }
   stop(n) { this.on[n] = false; }
   resize(w, h, u) {
@@ -36,7 +36,7 @@ export class Effects {
   draw(x, t, dt) {
     for (const n of Object.keys(this.age)) { this.age[n] += dt; if (!this.on[n]) this.k[n] = Math.max(0, this.k[n] - dt / 0.5); }
     if (this.k.sky > 0) this.drawSky(x, t, this.age.sky, this.k.sky); if (this.k.flow > 0) this.drawFlow(x, t, dt, this.age.flow, this.k.flow); if (this.k.hang > 0) this.drawHang(x, t, this.age.hang, this.k.hang); if (this.k.men > 0) this.drawMen(x, t, dt, this.age.men, this.k.men); if (this.k.sled > 0) this.drawSled(x, t, this.age.sled, this.k.sled);
-    this.drawLove(x, t, dt); this.drawSnow(x, t, dt); this.drawTail(x, t, dt); x.globalAlpha = 1;
+    this.drawFire(x, dt); this.drawLove(x, t, dt); this.drawSnow(x, t, dt); this.drawTail(x, t, dt); x.globalAlpha = 1;
   }
   drawHang(x, t, age, k) {
     for (const s of this.strings) {
@@ -44,6 +44,18 @@ export class Effects {
       x.globalAlpha = al * 0.9; x.strokeStyle = s.near > 0.8 ? '#ffe2a6' : '#e9dcf2'; x.lineWidth = 0.8 + s.near * 0.7; x.beginPath(); x.moveTo(X, -4); x.quadraticCurveTo(X + sx * l * 0.35, sy * l * 0.5, X + sx * l, sy * l); x.stroke(); // dây thật, hơi võng theo đà
       for (const it of s.items) { const d = l * it.at, bend = it.at * (0.7 + 0.3 * it.at), r = it.r, cx = X + sx * l * bend, cy = sy * d + (it.at === 1 ? r * 0.92 : 0); dot(x, cx, cy, r * 1.5, [255, 214, 150], 0.22 * al); cloudStill(x, make(it.kind, it.at === 1 ? 800 : 260, 4), { x: cx, y: cy, scale: r, ry: it.kind === 'moon' ? 0.15 * Math.sin(t + it.ph) : 0.75 * Math.sin(t * 0.8 + it.ph), rx: 0, rz: a * 1.4, t, steps: 7 }, r * 0.072, al); }
     }
+  }
+  // Sao băng: shower là số ngôi mỗi giây, meteor gọi thêm vài ngôi ngay
+  meteor(n = 1) { const { w, h, u } = this; for (let i = 0; i < n && this.fire.length < (this.lite ? 4 : 9); i++) { const d = Math.random() < 0.5 ? 1 : -1, v = u * (1.5 + Math.random() * 0.9), a = 0.42 + Math.random() * 0.3; this.fire.push({ x: w * (d > 0 ? Math.random() * 0.7 - 0.12 : 0.42 + Math.random() * 0.7), y: h * (Math.random() * 0.3 - 0.05), vx: Math.cos(a) * v * d, vy: Math.sin(a) * v, t: -i * 0.16, life: 0.75 + Math.random() * 0.45, s: u * (0.012 + Math.random() * 0.012) }); } }
+  drawFire(x, dt) {
+    if (this.shower && Math.random() < this.shower * dt) this.meteor(); if (!this.fire.length) return; this.fire = this.fire.filter(f => (f.t += dt) < f.life);
+    for (const f of this.fire) { if (f.t < 0) continue; const X = f.x + f.vx * f.t, Y = f.y + f.vy * f.t, k = Math.sin(Math.PI * Math.min(1, f.t / f.life)) ** 0.7, l = 0.2 * Math.min(1, f.t * 5); for (let i = 1; i < 22; i++) { const v = i / 22; dot(x, X - f.vx * l * v, Y - f.vy * l * v, f.s * 2.1 * (1 - v) + 0.8, v < 0.3 ? [255, 250, 230] : [255, 214, 140], k * (1 - v) * 0.85); } stamp(x, 'starFull', X, Y, f.s * 1.5, k, f.t * 4); }
+  }
+  // Xe tuần lộc bay vòng lên phía sau cây thông, cứ 12 giây một chuyến
+  fly(x, t) {
+    if (t < 0 || this.calm) return; const c = (t % 12) / 7; if (c >= 1) return; const { w, h, u } = this, s = u * 0.044, dir = Math.floor(t / 12) % 2 ? -1 : 1, at = v => [(-0.2 + 1.4 * v) * w, h * (0.34 - 0.2 * Math.sin(Math.PI * (0.12 + 0.76 * v)))], k = Math.sin(Math.PI * c) ** 0.5, gap = s * 1.95 / (1.4 * w); x.save(); if (dir < 0) { x.translate(w, 0); x.scale(-1, 1); }
+    for (let i = 0; i < 24; i++) { const v = c - gap * 4 - i * 0.006, [X, Y] = at(v); dot(x, X, Y + s * 0.3 + Math.sin(i * 2.7 + t * 6) * s * 0.3 * (i / 24), 2.8 * (1 - i / 24) + 0.6, i % 3 ? [255, 226, 160] : [190, 255, 226], k * (1 - i / 24) * 0.85); }
+    for (let i = 0; i < 4; i++) { const v = c - gap * (i < 3 ? i : 3.35), [X, Y] = at(v), [X2, Y2] = at(v + 0.02); cloudStill(x, i === 3 ? make('sled', 1300, 3) : make((t * 5 + i * 0.5) % 1 < 0.5 ? 'deer1' : 'deer2', 900, 3), { x: X, y: Y + Math.sin(t * 9 + i) * s * 0.07, scale: i === 3 ? s * 1.12 : s, rz: Math.atan2(Y2 - Y, X2 - X), t }, 2, k); } x.restore();
   }
   // Tuyết rơi và những ngôi sao sáng rơi quanh cây thông. Sao rơi lệch về hai bên để không che tên
   fall(x, t, k, half) { // half(y): nửa bề rộng tán cây ở độ cao y
@@ -127,6 +139,7 @@ export class Effects {
       cloudStill(x, make('sled', 1300, 3), { x: sx, y: y + bob(5) * 0.6, scale: s * 1.12, rz: Math.sin(t * 5) * 0.04, t }, 2.3, k); for (let i = 0; i < n; i++) cloudStill(x, make((t * 5.5 + i * 0.5) % 1 < 0.5 ? 'deer1' : 'deer2', 900, 3), { x: at(i), y: y + bob(i), scale: s, t }, 2.1, k); x.restore();
     }
   }
+  shoot(x, y) { if (this.love.length < (this.lite ? 18 : 40)) this.love.push({ x, y, vx: (Math.random() - 0.5) * this.u * 0.9, vy: -this.u * (0.75 + Math.random() * 0.5), s: this.u * (0.024 + Math.random() * 0.03), ph: Math.random() * TAU, a: 1 }); } // tim bắn vọt lên từ đầu ngón tay
   rain(x, y, n = 1, top) { for (let i = 0; i < n && this.love.length < (this.lite ? 18 : 44); i++) this.love.push({ x: x + (Math.random() - 0.5) * this.u * 0.3, y, vx: (Math.random() - 0.5) * this.u * 0.5, vy: top ? this.u * 0.2 : -this.u * (0.2 + Math.random() * 0.45), s: this.u * (0.028 + Math.random() * 0.034), ph: Math.random() * TAU, a: 1 }); }
   drawLove(x, t, dt) {
     for (const p of this.love) { p.vy += this.u * 0.75 * dt; p.vy = Math.min(p.vy, this.u * 0.42); p.vx *= Math.exp(-dt * 0.9); p.x += (p.vx + Math.sin(t * 2.4 + p.ph) * this.u * 0.07) * dt; p.y += p.vy * dt; if (p.y > this.h * 0.86) p.a -= dt * 1.6; cloudStill(x, make('heart', 320, 6), { x: p.x, y: p.y, scale: p.s, ry: Math.sin(t * 1.8 + p.ph) * 0.7, rx: 0, rz: Math.sin(t * 1.3 + p.ph) * 0.3, t, steps: 6, plain: true }, p.s * 0.115, p.a); }

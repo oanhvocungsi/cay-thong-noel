@@ -13,15 +13,15 @@ export async function createDetector(inWorker, onReady) {
   const tools = {}, pt = p => ({ x: p.x, y: p.y, z: p.z });
   const run = (what, image) => {
     const t = performance.now();
-    if (what === 'face') { const all = tools.face.detectForVideo(image, t).faceLandmarks, f = all[0]; return { count: all.length, face: f ? { top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]) } : null, ms: performance.now() - t }; }
+    if (what === 'face') { const r = tools.face.detectForVideo(image, t), like = (i, n) => r.faceBlendshapes?.[i]?.categories.find(c => c.categoryName === n)?.score || 0; return { faces: r.faceLandmarks.map((f, i) => ({ top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]), smile: Math.min(1, (like(i, 'mouthSmileLeft') + like(i, 'mouthSmileRight')) / 2 + like(i, 'jawOpen') * 0.12) })), ms: performance.now() - t }; }
     const r = tools.hand.recognizeForVideo(image, t);
     return { hands: r.landmarks.map((lm, i) => ({ lm: lm.map(pt), label: r.gestures[i]?.[0]?.categoryName, score: r.gestures[i]?.[0]?.score || 0 })), ms: performance.now() - t };
   };
   const blank = inWorker ? new OffscreenCanvas(64, 64) : Object.assign(document.createElement('canvas'), { width: 64, height: 64 }); blank.getContext('2d').fillRect(0, 0, 64, 64);
   const prep = async (what, ...a) => { tools[what] = await load(...a); run(what, blank); onReady(what, tools[what].kind); }; // chạy nháp một lần vì lần đầu luôn chậm
   const all = (async () => {
-  await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1 });
+  await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
   await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
   })();
-  return { run, all, faces: n => tools.face?.setOptions({ numFaces: n }) }; // tìm hai mặt tốn máy hơn nên chỉ bật khi chơi trò rủ người chụp chung
+  return { run, all, faces: n => tools.face?.setOptions({ numFaces: n }) }; // tìm nhiều mặt tốn máy hơn nên chỉ bật lúc chọn mũ, lúc chụp và trong phòng chụp
 }

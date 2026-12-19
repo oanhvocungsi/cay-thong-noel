@@ -1,4 +1,5 @@
 // Cảnh 7: cây thông mang tên, vẽ trên canvas 2D
+import { Aurora } from './aurora.js';
 import { rng, make, cloudStill, dot, pick, cl, eio, TAU, HATS } from './shapes.js';
 import { buildRows } from './names.js';
 const FONT = '"Cherry Bomb One"';
@@ -57,7 +58,7 @@ Tree.prototype.build = function () {
     const a = Math.min(rows.length - 1, Math.floor(i)), b = Math.min(rows.length - 1, a + 1);
     return rows[a].hw + (rows[b].hw - rows[a].hw) * (i - a);
   };
-  this.skyImg = paintSky(w, h, d, SKY, this.horizon);
+  this.skyImg = paintSky(w, h, d, SKY, this.horizon); this.aurora = new Aurora(w, this.horizon);
   this.paintTree(R, half);
   this.paintName();
   this.paintExtras();
@@ -167,7 +168,7 @@ Tree.prototype.crownAt = function (t, from) {
 // from: chỗ vương miện đang đội trên đầu người xem. Bỏ trống khi vẽ ảnh để lưu, lúc đó vương miện đã ở trên ngọn
 Tree.prototype.draw = function (ctx, t, from) {
   const { w, h, cx, T, fs } = this, grow = eio(cl((t - T.grow) / (T.grown - T.grow))), hT = this.baseY - this.topY, k = this.dotK();
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(this.skyImg, 0, 0, w, h);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(this.skyImg, 0, 0, w, h); this.aurora.draw(ctx, t, 0.95 * cl((t - 0.6) / 2.4)); this.back?.(ctx, t);
   const flash = t > T.land ? Math.exp(-(t - T.land) * 2.6) : 0, lit = cl((t - T.name) / 1.5) * (0.75 + 0.25 * cl((t - T.land) * 2)) + flash * 0.5;
   const glow = (x, y, rx, ry, a) => {
     if (a <= 0) return; ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(rx, ry);

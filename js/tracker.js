@@ -12,9 +12,9 @@ export class Tracker {
     if (this.where === 'luồng chính') return; this.where = 'luồng chính'; this.w?.terminate(); this.w = null; this.ready = {}; this.busy = false;
     try { const { createDetector } = await import('./detector.js'); const d = await createDetector(false, (a, b) => this.mark(a, b)); this.run = d.run; this.setFaces = d.faces; await d.all; } catch (e) { this.failed = String(e?.message || e); }
   }
-  faces(n) { if (this.w) this.w.postMessage({ faces: n }); else this.setFaces?.(n); }
-  mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; }
-  done(r) { this.busy = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(r.ms); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.face, r.count) : this.onHands(r.hands); }
+  faces(n) { if (n === this.most) return; this.most = n; if (this.w) this.w.postMessage({ faces: n }); else this.setFaces?.(n); }
+  mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; if (what === 'face' && this.most > 1) { const n = this.most; this.most = 1; this.faces(n); } }
+  done(r) { this.busy = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(r.ms); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.faces) : this.onHands(r.hands); }
   ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
   async send(what, video) {
     if (this.busy || !this.ready[what] || video.readyState < 2 || !video.videoWidth) return false; this.busy = true;

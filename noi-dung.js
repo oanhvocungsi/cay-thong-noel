@@ -17,8 +17,7 @@ export const CHUC_TRO = {
   'dung-bam': { dung: 'Chúc bạn đủ kiên nhẫn chờ đúng thứ mình xứng đáng.', sai: 'Tò mò cũng dễ thương mà. Chúc bạn bấm đâu trúng đó!' },
   'doc-nghi': { dung: 'Chúc bạn gặp được người hiểu mình mà chẳng cần nói ra.', sai: 'Không sao, có người hiểu bạn mà đâu cần tính toán.' },
   'tui-mu': { dung: 'Chúc bạn túi tiền luôn đầy ụ và có thể khao chủ web đi ăn chè nhaa!', sai: 'Ui tiếc thế, chẳng còn gì à! Lêu lêu, không có kẹo!' },
-  'chup-chung': { dung: 'Chúc bạn lúc nào cũng có người bên cạnh để cười cùng.', sai: 'Chúc bạn Noel năm sau khỏi phải chạy đi tìm người chụp chung nha!' },
-  'chu-mau': { dung: 'Chúc bạn năm mới rực rỡ đủ mọi sắc màu.', sai: 'Hoa mắt chút thôi, chúc bạn năm mới vẫn rực rỡ đủ sắc màu!' }
+  'chup-chung': { dung: 'Chúc bạn lúc nào cũng có người bên cạnh để cười cùng.', sai: 'Chúc bạn Noel năm sau khỏi phải chạy đi tìm người chụp chung nha!' }
 };
 
 // Trò "Bạn có thông minh hơn AI?": mỗi người gặp một cặp ngẫu nhiên. [họ thật, tên, họ giả đọc kèm]
