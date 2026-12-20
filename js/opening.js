@@ -1,5 +1,3 @@
-import { paintWelcome } from './welcome.js';
-
 // Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình và tiếng đều tự làm
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
@@ -14,43 +12,17 @@ const EYE = '<svg viewBox="0 0 120 70"><path d="M4 12Q58 22 116 52 84 74 48 60 1
 export class Opening {
   constructor(box, sound, onDone, calm) {
     Object.assign(this, { box, sound, onDone, calm, times: 0, timers: [] }); const q = (this.q = s => box.querySelector(s));
-    q('#begin').onclick = () => this.start(); q('#yes').onclick = () => this.end(); q('#no').onclick = () => this.refuse(); addEventListener('resize', () => { if (this.times && this.step === 'pick') this.flee(); }); this.embers();
+    q('#begin').onclick = () => this.start(); q('#yes').onclick = () => this.end(); q('#no').onclick = () => this.refuse(); this.embers();
   }
   set step(s) { this.box.dataset.step = s; } get step() { return this.box.dataset.step; }
   at(ms, f) { this.timers.push(setTimeout(f, ms)); }
   embers() { // tàn lửa bay lên, dừng hẳn khi màn mở đầu đóng
-    const c = this.q('#embers'), x = c.getContext('2d'), scenery = this.q('#landscape');
-    const flakes = Array.from({ length: 76 }, () => ({
-      x: Math.random(), y: Math.random(), v: 0.025 + Math.random() * 0.055,
-      r: 0.6 + Math.random() ** 2 * 2.4, p: Math.random() * 6
-    }));
-    let W, H, last = 0;
+    const c = this.q('#embers'), x = c.getContext('2d'), P = Array.from({ length: 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.7 + Math.random() * 2.2, p: Math.random() * 6, hot: i % 4 })); let W = 0, H = 0, last = 0;
     const draw = now => {
-      if (this.step === 'gone') {
-        c.width = scenery.width = 1;
-        return;
-      }
-      const idle = this.step === 'idle';
-      if (W !== innerWidth || H !== innerHeight) {
-        W = c.width = innerWidth; H = c.height = innerHeight;
-        if (idle) paintWelcome(scenery, W, H);
-      }
-      if (!idle && scenery.width > 1) scenery.width = 1;
-      const dt = this.calm ? 0 : Math.min(0.05, (now - last) / 1000);
-      last = now;
-      x.clearRect(0, 0, W, H);
-      for (const e of flakes) {
-        e.y = (e.y + e.v * dt + 1) % 1;
-        x.globalAlpha = 0.5 + 0.28 * Math.sin(now / 1100 + e.p);
-        x.fillStyle = idle ? '#ecfbff' : '#ff4132';
-        x.beginPath();
-        x.arc(e.x * W + Math.sin(now / 1600 + e.p) * 16, (idle ? e.y : 1 - e.y) * H, e.r, 0, 7);
-        x.fill();
-      }
+      if (this.step === 'gone') return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (W !== innerWidth || H !== innerHeight) { W = c.width = innerWidth; H = c.height = innerHeight; } x.clearRect(0, 0, W, H);
+      for (const e of P) { e.y -= e.v * dt; if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); } const X = e.x * W + Math.sin(now / 1400 + e.p) * 14, Y = e.y * H, a = 0.35 + 0.35 * Math.sin(now / 500 + e.p); x.fillStyle = e.hot ? `rgba(230, 44, 34, ${a})` : `rgba(255, 150, 80, ${a})`; x.beginPath(); x.arc(X, Y, e.r, 0, 7); x.fill(); x.globalAlpha = 0.16; x.beginPath(); x.arc(X, Y, e.r * 3.4, 0, 7); x.fill(); x.globalAlpha = 1; }
       if (!this.calm) requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
-    if (this.calm) addEventListener('resize', () => requestAnimationFrame(draw));
+    }; requestAnimationFrame(draw);
   }
   say(text, icons) { // từng chữ ập vào, nặng dần về nét
     const p = this.q('#quiz-text'); p.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.animationDelay = `${i * 65}ms`; return [s, ' ']; })); p.className = icons ? 'in gold' : text.endsWith('?') ? 'in' : 'in gold';
@@ -59,11 +31,13 @@ export class Opening {
   hush() { this.q('#quiz-text').classList.replace('in', 'out'); this.q('#signs').className = 'out'; }
   shake(px = 12, ms = 380) { if (!this.calm) this.q('#quiz').animate(Array.from({ length: 9 }, (_, i) => { const k = (1 - i / 8) * px; return { transform: `translate(${i % 2 ? k : -k}px, ${i % 3 ? -k * 0.5 : k * 0.5}px)` }; }), { duration: ms }); }
   start() {
-    if (this.step !== 'idle') return; this.step = 'dark'; const at = this.at.bind(this);
+    if (this.step !== 'idle') return; this.step = 'dark';
+    this.sound.unlock();
+    if (this.sound.ctx) this.sound = score(this.sound); const at = this.at.bind(this);
     at(WAITS.disc, () => { this.step = 'disc'; this.sound.slam(0.12); this.sound.tense(true); }); at(WAITS.disc + 130, () => this.shake(7, 300));
     at(WAITS.spin, () => { this.step = 'spin'; this.sound.whirl((WAITS.still - WAITS.spin) / 1000); }); at(WAITS.still, () => { this.step = 'still'; this.sound.thud(); this.shake(8, 320); }); at(WAITS.hide, () => { this.step = 'text'; });
     at(WAITS.ask, () => this.say('Bạn cần trả lời câu hỏi đặc biệt')); at(WAITS.askOff, () => this.hush()); at(WAITS.worth, () => this.say('Giá trị sẽ tùy vào sự hợp tác của bạn', true)); at(WAITS.worthOff, () => this.hush());
-    at(WAITS.ready, () => this.say('Bạn đã sẵn\u00a0sàng chưa?')); at(WAITS.pick, () => { this.step = 'pick'; this.q('#yes').focus({ preventScroll: true }); });
+    at(WAITS.ready, () => this.say('Bạn đã sẵn\u00a0sàng chưa?')); at(WAITS.pick, () => { this.step = 'pick'; this.q('#no').focus({ preventScroll: true }); });
   }
   refuse() {
     if (this.step !== 'pick') return; if (++this.times >= 3) return this.punish();
@@ -73,13 +47,7 @@ export class Opening {
     } else { // lần 2: tối om, đôi mắt mở ra, màn hình nứt toác
       f.innerHTML = `${this.crack()}<i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.sound.slam(0.02); this.shake(20, 700); });
     }
-    this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; this.q('#yes').style.setProperty('--k', 1 + this.times * 0.18); no.style.setProperty('--k', 1 - this.times * 0.08); this.flee(); this.q('#yes').focus({ preventScroll: true }); });
-  }
-  flee() { // nút "Chưa" chạy tới chỗ trống, không đè lên chữ, nút "Sẵn sàng" hay nút bỏ qua
-    const no = this.q('#no'), W = innerWidth, H = innerHeight, w = no.offsetWidth, h = no.offsetHeight, yes = this.q('#yes'), b = yes.offsetParent.getBoundingClientRect(), k = 1 + this.times * 0.18, Y = { x: b.left + yes.offsetLeft + yes.offsetWidth / 2, y: b.top + yes.offsetTop + yes.offsetHeight / 2, w: yes.offsetWidth * k, h: yes.offsetHeight * k }, F = this.q('#quiz-text').getBoundingClientRect(), O = { x: b.left + no.offsetLeft + w / 2, y: b.top + no.offsetTop + h / 2 };
-    const spots = this.times % 2 ? [[0.28, 0.86], [0.72, 0.88], [0.25, 0.2], [0.75, 0.22]] : [[0.72, 0.16], [0.3, 0.18], [0.74, 0.88], [0.26, 0.88]], hit = (x, y, c) => Math.abs(x - c.x) < (w + c.w) / 2 + 12 && Math.abs(y - c.y) < (h + c.h) / 2 + 12, frame = { x: F.left + F.width / 2, y: F.top + F.height / 2, w: F.width, h: F.height }, skip = { x: 60, y: 36, w: 110, h: 60 };
-    const [x, y] = spots.map(([a, c]) => [Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, a * W)), Math.max(h / 2 + 10, Math.min(H - h / 2 - 10, c * H))]).find(([x, y]) => ![Y, frame, skip].some(c => hit(x, y, c))) || [W / 2, H - h / 2 - 10];
-    no.style.setProperty('--x', `${x - O.x}px`); no.style.setProperty('--y', `${y - O.y}px`);
+    this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; no.style.setProperty('--k', 1 + this.times * .045); this.q('#no').focus({ preventScroll: true }); });
   }
   punish() { // lần 3: tắt hết, từng chữ nện xuống, màn hình nứt toác rồi cả bầy quỷ vây quanh
     this.step = 'dark2'; this.sound.tense(false); const box = this.q('#scold'), words = [['Ai', 0], ['cho', 250], ['từ chối', 520], ['KHÔNG', 1080], ['SẴN SÀNG?!', 1500]]; box.replaceChildren(); this.q('#fury').className = ''; this.q('#fury').innerHTML = '';
@@ -93,6 +61,59 @@ export class Opening {
     const d = Array.from({ length: 11 }, (_, i) => { let x = 50, y = 50, d = 'M50 50'; const a = i / 11 * 6.283 + 0.2; for (let k = 0; k < 5; k++) { const z = a + Math.sin(i * 7 + k * 5) * 0.55, l = 9 + (i * 3 + k * 5) % 9; x += Math.cos(z) * l; y += Math.sin(z) * l; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; }).join('');
     return `<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="${d}" pathLength="1"/></svg>`;
   }
-  stop() { this.timers.forEach(clearTimeout); this.timers = []; this.sound.tense(false); this.step = 'gone'; } // cũng dùng khi bấm Bỏ qua
+  stop() { this.timers.forEach(clearTimeout); this.timers = []; this.sound.tense(false); this.sound.cut?.(); this.step = 'gone'; } // cũng dùng khi bấm Bỏ qua
   end() { if (this.step === 'gone') return; this.stop(); this.onDone(); }
+}
+
+// Riêng một đường âm thanh cho đoạn mở đầu, đi qua nút tắt tiếng và bộ nén chung.
+function score(music) {
+  const c = music.ctx, out = c.createGain(), fx = Object.create(music);
+  fx.master = out;
+  out.gain.value = .55;
+  out.connect(music.master);
+  let timer, beat = 0, level = 0, stopped = false;
+  function hit(t, force) {
+    fx.thump(t, .42 * force, 68);
+    fx.tone(38, t, .68, .16 * force, 'triangle', 400, out);
+    fx.noise(t, .18, 1250, .085 * force, out);
+  }
+  function pulse() {
+    if (stopped) return;
+    const gap = Math.max(.35, .86 - .012 * beat - .075 * level);
+    if (c.state === 'running') {
+      const t = c.currentTime + .025;
+      if (beat % 4 === 0) {
+        for (const n of [38, 45, 50, 51]) fx.tone(n, t, gap * 5, .043 + .005 * level, 'sawtooth', 220 + 70 * level, out);
+      }
+      hit(t, .56 + level * .09);
+      fx.thump(t + gap * .29, .21, 58);
+      if (level) fx.tone([62, 63, 69, 66][beat % 4], t + gap * .5, .24, .034 * level, 'triangle', 1200, out);
+      beat++;
+    }
+    timer = setTimeout(pulse, gap * 1000);
+  }
+  fx.tense = on => { clearTimeout(timer); if (on) pulse(); };
+  fx.whirl = d => {
+    level = 1;
+    const t = c.currentTime;
+    for (let i = 0; i < 22; i++) {
+      const u = i / 22, at = t + d * (1 - (1 - u) ** 1.6);
+      fx.noise(at, .18, 500 + 3000 * u, .07 + u * .22, out);
+      fx.tone(41 + 19 * u, at, .23, .09, 'triangle', 1500, out);
+    }
+    hit(t + d, 1.2);
+  };
+  fx.sting = k => {
+    level = Math.min(4, level + 1);
+    const t = c.currentTime;
+    hit(t, 1.25);
+    for (const n of [40, 47, 52, 59, 65]) fx.tone(n + k, t, 1.9, .115, 'sawtooth', 520 + level * 140, out);
+  };
+  fx.cut = () => {
+    stopped = true;
+    clearTimeout(timer);
+    out.gain.setTargetAtTime(0, c.currentTime, .009);
+    setTimeout(() => out.disconnect(), 90);
+  };
+  return fx;
 }

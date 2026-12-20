@@ -188,7 +188,7 @@ const SLED = [[0.2, C.redLo, C.red, -0.72, 0.22, 0.6, 0.24, 0.2], [0.1, C.redLo,
   [0.12, C.redLo, C.red, 0.2, -0.2, 0.2, 0.06, 0.2, 0.24], [0.05, C.snowLo, C.snow, 0.28, -0.42, 0.32, -0.24, 0.12, 0.08], [0.03, [226, 160, 130], [255, 214, 186], 0.27, -0.54, 0.31, -0.54, 0.08], [0.03, C.snowLo, C.snow, 0.12, -0.64, 0.38, -0.64, 0.04], [0.05, C.redLo, C.red, 0.22, -0.7, 0.02, -0.92, 0.11, 0.03], [0.02, C.snowLo, C.snow, -0.02, -0.92, -0.02, -0.92, 0.06]];
 const sled = R => flat(R, SLED);
 
-const gens = { crown, wreath, santa, bow, deer, snowDeer: R => deer(R, 1.02), antler, scarf, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, deer1, deer2, sled }, cache = {};
+const gens = { crown, wreath, santa, bow, deer, antler, scarf, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, deer1, deer2, sled }, cache = {};
 export const HATS = [{ id: 'crown', name: 'Vương miện', sit: 0.42 }, { id: 'wreath', name: 'Vòng lá gắn sao', sit: 0.3 }, { id: 'santa', name: 'Nón ông già Noel', sit: 0.34 }, { id: 'bow', name: 'Nơ hồng', sit: 0.1 }, { id: 'deer', name: 'Tuần lộc mũi đỏ', sit: 0.3, top: 'antler' }]; // top: hình dùng trên ngọn cây
 function make(name, n, seed) {
   const key = `${name}_${n}_${seed || 1}`; if (cache[key]) return cache[key];

@@ -12,9 +12,8 @@ Trang dùng HTML, CSS và mô-đun JavaScript. Không cần cài gói npm hoặc
 
 ## Chơi
 
-- Chọn **Chạm để bắt đầu** để xem phần đố vui và video, hoặc **Bỏ qua phần mở đầu** để nhập tên ngay. Tên tối đa 12 chữ cái, không tính dấu cách.
-- **Chơi với camera** nhận diện khuôn mặt và cử chỉ. Mô hình được nạp khi camera đã mở. Ảnh chụp trong lúc chơi nằm trong bộ nhớ của trang. Nếu camera bị ngắt, có thể chuyển sang điều khiển bằng chạm.
-- **Chơi không cần camera** cho bạn chọn mũ cho người tuyết, thắp đèn, gọi người tuyết, lắc quả cầu, thả tim, thử râu và mở quà. Dùng chuột, màn hình cảm ứng hoặc phím mũi tên khi chọn mũ. Kéo qua lại để lắc quả cầu hoặc bấm **Lắc giúp mình**. Kéo để di chuyển trái tim.
+- Chọn **Chạm để bắt đầu** rồi trả lời câu hỏi mở màn. Sau video, nhập tên tối đa 12 chữ cái, không tính dấu cách.
+- **Chơi với camera** nhận diện khuôn mặt và cử chỉ. Mô hình được nạp khi camera đã mở. Ảnh chụp trong lúc chơi nằm trong bộ nhớ của trang. Nếu camera bị ngắt, bật lại để tiếp tục. Khi máy khó nhận diện cử chỉ, dùng nút **Chạm để tiếp tục**.
 - **Lưu ảnh** tạo thiệp PNG 1080 × 1920. Trên điện thoại có thể dùng bảng chia sẻ hoặc nhấn giữ ảnh xem trước. Ảnh thiệp không có hình camera.
 - Chạm hộp quà để vào ngôi nhà sáu trò chơi. Riêng trò **Rủ người chụp chung** cần camera. Đổi lời chúc và nhạc ở [noi-dung.js](noi-dung.js).
 
@@ -24,7 +23,7 @@ Vào [trang kèm thông số](http://127.0.0.1:4187/?thongso) để xem FPS khi 
 
 - [quality.js](js/quality.js) đo theo cửa sổ một giây. Giảm một mức sau hai cửa sổ dưới 48 FPS hoặc một cửa sổ dưới 30 FPS. Tăng lại một mức sau tám cửa sổ trên 56 FPS. Đây là ngưỡng điều chỉnh, tốc độ thực tế còn phụ thuộc thiết bị, pin và trình duyệt.
 - Các mức vẽ hạt giới hạn khoảng 1,2 / 2 / 3,2 triệu điểm ảnh. Chữ giao diện và thiệp tải về giữ độ nét riêng. [canvas-stage.js](js/canvas-stage.js) vẽ ít hạt hơn trên máy thiếu WebGL 2.
-- Để kiểm tra lại, chạy `node --test`. Thử cả hai cách chơi, xoay ngang khi đang chọn mũ, đổi tab rồi quay lại, tải ảnh, mở quà và chơi lại. Khi so sánh FPS, giữ nguyên kích thước cửa sổ, tỉ lệ điểm ảnh, thiết bị và trạng thái camera.
-- Phông chữ chính, mô hình, Three.js và media đi kèm mã nguồn. Màn đố vui dùng thêm Google Fonts và có phông dự phòng nếu mạng chậm.
+- Để kiểm tra lại, chạy `node --test`. Thử cả hai câu trả lời mở đầu, xoay ngang khi đang chọn mũ, đổi tab rồi quay lại, tải ảnh, mở quà và chơi lại. Khi so sánh FPS, giữ nguyên kích thước cửa sổ, tỉ lệ điểm ảnh, thiết bị và trạng thái camera.
+- Phông chữ chính, mô hình, Three.js và media đi kèm mã nguồn. Phông Anton và Chakra Petch lấy từ google/fonts, kèm giấy phép OFL trong thư mục fonts. Âm thanh mở đầu được tổng hợp bằng Web Audio.
 
 Xem [kết quả đo và giới hạn thử nghiệm](KIEM-TRA.md).

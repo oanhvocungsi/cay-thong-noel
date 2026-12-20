@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.css': 'text/css', '.woff2': 'font/woff2', '.wasm': 'application/wasm',
+  '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
   '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.task': 'application/octet-stream'
 };
 

@@ -15,7 +15,6 @@ function paint(x, i) { // gốc ở giữa hai chân, y hướng lên là âm, c
   if (mood === 3) disc(x, 0, -56, 3.4, '#5c2038'); else line(x, 2.1, '#5c2038', c => c.arc(0, -61.5, 6, 0.35, Math.PI - 0.35)); // khăn, có đuôi bay
   shape(x, lo, c => { c.moveTo(8, -48); c.quadraticCurveTo(13, -34, 22, -27); c.lineTo(29, -35); c.quadraticCurveTo(20, -40, 19, -50); }); shape(x, hi, c => { c.moveTo(9, -49); c.quadraticCurveTo(13, -37, 21, -30); c.lineTo(26, -36); c.quadraticCurveTo(19, -41, 18, -50); });
   line(x, 11, lo, c => { c.moveTo(-19, -50); c.quadraticCurveTo(0, -41, 19, -50); }); line(x, 8.4, hi, c => { c.moveTo(-19, -51); c.quadraticCurveTo(0, -42.5, 19, -51); }); for (let k = -2; k <= 2; k++) line(x, 2, 'rgba(255, 255, 255, .55)', c => { c.moveTo(k * 7 - 1, -50.5 + (4 - k * k) * 0.8); c.lineTo(k * 7 + 1, -44.5 + (4 - k * k) * 0.8); });
-  if (i === SET) return; // bạn tuyết ở chế độ chạm sẽ đội mũ do người chơi chọn
   if (hat === 0) { // nón Noel
     shape(x, wool, c => { c.moveTo(-23, -84); c.bezierCurveTo(-18, -112, 4, -120, 22, -108); c.bezierCurveTo(30, -102, 33, -94, 32, -88); c.bezierCurveTo(27, -96, 22, -97, 18, -94); c.lineTo(22, -84); }); ball(x, 32, -85, 6.6); line(x, 9, '#e3edfb', c => { c.moveTo(-22, -83); c.quadraticCurveTo(0, -91, 22, -83); }); line(x, 6.5, '#fff', c => { c.moveTo(-22, -84); c.quadraticCurveTo(0, -92, 22, -84); });
   } else if (hat === 1) { // mũ chóp cao
@@ -27,17 +26,6 @@ function paint(x, i) { // gốc ở giữa hai chân, y hướng lên là âm, c
   } else { // sừng tuần lộc
     for (const s of [-1, 1]) { line(x, 5, '#8a5530', c => { c.moveTo(s * 10, -92); c.quadraticCurveTo(s * 13, -104, s * 19, -114); c.moveTo(s * 13, -102); c.lineTo(s * 23, -103); }); line(x, 2.2, '#c98a56', c => { c.moveTo(s * 10, -93); c.quadraticCurveTo(s * 13, -104, s * 19, -114); }); } line(x, 6.5, hi, c => { c.moveTo(-19, -87); c.quadraticCurveTo(0, -98, 19, -87); }); disc(x, 0, -93.5, 4.2, '#ffd86b'); disc(x, -1, -94.8, 1.3, '#fff8da');
   }
-}
-export function paintFriend(canvas) {
-  const x = canvas.getContext('2d');
-  x.setTransform(4, 0, 0, 4, 240, 430);
-  x.clearRect(-60, -108, 120, 120);
-  for (const side of [-1, 1]) {
-    line(x, 4, '#995037', c => { c.moveTo(20 * side, -34); c.lineTo(43 * side, -50); });
-    disc(x, 43 * side, -50, 8, '#f33d52');
-    disc(x, 38 * side, -56, 4, '#fa6771');
-  }
-  paint(x, SET);
 }
 export function readyFolk() { if (ready) return; ready = true; board.width = CW * 6; board.height = CH * 2; const x = board.getContext('2d'); for (let i = 0; i < SET; i++) { x.save(); x.translate((i % 6) * CW + CW / 2, Math.floor(i / 6) * CH + CH - 22); x.scale(K, K); paint(x, i); x.restore(); } }
 // Vẽ một chú: X, Y là chỗ chân đứng, tall là chiều cao. pose: turn (xoay quanh giữa thân), flip (-1..1 lật ngang khi xoay vòng), squash, arms [trái, phải], stride (-1..1)

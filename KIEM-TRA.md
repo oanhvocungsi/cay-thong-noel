@@ -1,4 +1,4 @@
-# Kết quả kiểm tra tại máy
+# Kết quả kiểm tra bản dbab438 trước khi đổi màn chào
 
 ## Độ mượt
 
@@ -25,7 +25,7 @@ FPS tính từ khoảng thời gian giữa các lần gọi `requestAnimationFra
 - Đã xem giao diện ở các chiều rộng 320, 375, 390, 768, 844, 1024 và 1440 px, gồm màn hình ngang và dọc. Đã thử vào phần đố vui, phát video và bỏ qua phần mở đầu.
 - Đã kiểm tra chọn mũ bằng nút, phím mũi tên và vuốt, kéo lắc quả cầu, di chuyển tim, mở quà, vào ngôi nhà sáu trò chơi và chơi lại. Đã xác nhận kích thước 1080 × 1920 của cả PNG tải về trên máy tính và ảnh xem trước trên điện thoại giả lập.
 - Khi từ chối quyền camera hoặc tắt WebGL 2, vẫn hoàn thành được bảy cảnh chính. Thử thu hồi WebGL giữa lúc chơi và ngắt camera cũng chuyển được sang điều khiển chạm.
-- Trên Chrome mô phỏng 390 × 844, DPR 3, 4 luồng và CPU chậm 4 lần, lắc quả cầu bằng cảm ứng thành công. Cảnh cây đã hiện đủ đo được khoảng 62 FPS. Chế độ chạm không tải MediaPipe trong hành trình đến ngôi nhà.
+- Trên Chrome mô phỏng 390 × 844, DPR 3, 4 luồng và CPU chậm 4 lần, lắc quả cầu bằng cảm ứng thành công. Cảnh cây đã hiện đủ đo được khoảng 62 FPS.
 - axe-core không phát hiện vi phạm trong nhóm WCAG 2.0/2.1 A và AA được kiểm tra ở màn chào, nhập tên, chọn mũ và cây thông trên hai kích thước. Chưa kiểm tra bằng trình đọc màn hình, camera thật, điện thoại thật hoặc Safari. Chưa chơi hết mọi nhánh của sáu trò phụ.
 - Đã đổi kích thước liên tục từ màn hình ngang sang dọc và thu từ 1440 px về 320 px, có và không bật tùy chọn giảm chuyển động. Cả hai nút màn chào nằm trong khung hình sau khi sửa CSS.
 - Đã giả lập lỗi khởi tạo mô hình trên máy 4 và 8 luồng. Bộ nhận diện thử lại bằng CPU nếu GPU lỗi và ngược lại. Nếu cả hai cùng lỗi, ứng dụng nhận được thông báo lỗi.

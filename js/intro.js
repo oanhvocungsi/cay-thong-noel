@@ -1,3 +1,4 @@
+import { Aurora } from './aurora.js';
 // Cảnh 0: làng tuyết lên đèn, video người chạy, vỡ thành hạt rồi thành tuyết trên làng
 import { dot, cl, eio } from './shapes.js';
 import { Village } from './village.js';
@@ -13,7 +14,7 @@ export class Intro {
   }
   resize(w, h, d) {
     this.w = w; this.h = h; this.d = d;
-    this.village = null;
+    this.village = this.aurora = null;
   }
   prepare() {
     if (this.village) return;
@@ -25,7 +26,7 @@ export class Intro {
     this.village = new Village(w, h, d);
   }
   release() {
-    this.village = null;
+    this.village = this.aurora = null;
     this.canvas.width = this.back.width = 1;
   }
   play() { this.mode = 'play'; this.clock = 0; this.movie.style.opacity = 1; this.movie.volume = 0.8; this.movie.play().catch(() => { if (this.mode === 'play') this.jump(); }); }
@@ -49,7 +50,11 @@ export class Intro {
       const a = i * 2.399, sp = (0.25 + ((i * 0.131) % 1)) * vs * 5.6, e = 1 - Math.exp(-b * b * 5 - b * 0.9);
       dot(x, ox + P[i] * vs * 9 + Math.cos(a) * sp * e, oy + P[i + 1] * vs * 16 + Math.sin(a) * sp * e * 1.1 - 46 * e + 34 * b * b, (2 + ((i * 0.07) % 1) * 2.4) * (1 + 0.6 * Math.exp(-b * 4)), [P[i + 2], P[i + 3], P[i + 4]].map(v => v + (250 - v) * snow), gone * 0.95);
     }
-    this.snow(t, snow * 0.85);
+    if (this.mode === 'form') {
+      this.aurora ||= new Aurora(w, h * 0.7);
+      this.aurora.draw(x, this.calm ? 0 : t, 0.85);
+    }
+    this.snow(this.calm ? 0 : t, snow * 0.85);
     x.globalAlpha = 1;
   }
 }

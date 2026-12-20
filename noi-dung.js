@@ -34,3 +34,7 @@ export const NGUOI_TUYET = [
   ['Tuần Lộc Vàng', 'Đi chơi xa một chuyến nhớ đời'], ['Xanh Len Ấm', 'Cả nhà khỏe mạnh'], ['Đỏ Chụp Tai', 'Bài hát yêu thích cứu cả ngày'], ['Nón Ngọc', 'Được tặng món đang thích'],
   ['Tím Mũ Cao', 'Thi đâu đậu đó'], ['Hồng Sừng Nhỏ', 'Có thêm bạn thân mới'], ['Cam Nón Noel', 'Ăn bao nhiêu cũng không mập'], ['Xanh Huyền Thoại', 'Hàng hiếm! Cả năm may mắn']
 ];
+
+// Mở camera và khôi phục quyền truy cập
+export const ASK = 'Mình sẽ xin bật camera để bạn đội mũ Noel. Sẽ có vài tấm ảnh chụp bất ngờ, ảnh chỉ nằm trên máy bạn.';
+export const WHY = { NotAllowedError: 'Trang này cần camera mới chơi được. Bạn bấm biểu tượng cạnh địa chỉ web, cho phép camera, rồi bấm Thử lại.', NotReadableError: 'Camera đang được ứng dụng khác dùng. Bạn tắt ứng dụng đó rồi bấm Thử lại.', NotFoundError: 'Máy này không có camera. Bạn sao chép link rồi mở trên điện thoại nhé.' };
