@@ -9,7 +9,7 @@
 
 /* Hộp quà dưới gốc cây */
 #open, #open:active { box-shadow: none; } #open { position: fixed; transform: translate(-50%, -78%); background: none; padding: 0; min-height: 0; border-radius: 20px; z-index: 1; } #open:active { transform: translate(-50%, -78%) scale(.97); }
-#end { flex-wrap: wrap; } #hint { flex: 1 0 100%; max-width: 330px; min-height: 54px; border-radius: 27px; animation: nudge 1s ease-in-out infinite alternate; } @keyframes nudge { to { translate: 0 -5px; } } @media (min-width: 640px) { #hint { flex: none; } }
+#end { flex-wrap: wrap; } #hint { flex: 1 0 100%; max-width: 330px; min-height: 54px; border-radius: 27px; animation: nudge .7s ease-in-out 2 alternate; } @keyframes nudge { to { translate: 0 -5px; } } @media (min-width: 640px) { #hint { flex: none; } }
 
 /* Bên trong hộp quà */
 #world { position: fixed; inset: 0; z-index: 2; color: var(--ink); background: radial-gradient(ellipse 90% 50% at 50% 0, rgba(255, 214, 140, .42), transparent 70%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 30px, transparent 30px 60px), radial-gradient(ellipse 80% 60% at 50% 46%, #8a3560, #4d1f4e 58%, #2a1238); } #world::before { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #ffe8b2; animation: golden 1s ease-out forwards; } @keyframes golden { to { opacity: 0; } }

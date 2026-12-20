@@ -139,8 +139,8 @@ function antler(R) {
   const sg = R() < 0.5 ? -1 : 1, k = R(), [x1, y1, x2, y2, w1, w2] = TINES[k < 0.26 ? 0 : k < 0.52 ? 1 : k < 0.69 ? 2 : k < 0.79 ? 3 : k < 0.9 ? 4 : 5], v = R(), a = R() * TAU, q = R() < 0.4 ? 1 : Math.sqrt(R()), w = (w1 + (w2 - w1) * v) * q, l = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / l, ny = (x2 - x1) / l, bend = Math.sin(Math.PI * v) * 0.05, s = Math.sin(a);
   return pt(sg * (x1 + (x2 - x1) * v + nx * (s * w + bend)), y1 + (y2 - y1) * v + ny * (s * w + bend), 0.12 + Math.cos(a) * w, pick([84, 42, 18], [186, 112, 58], cl(0.5 + 0.35 * Math.cos(a + 0.6) + (R() - 0.5) * 0.35)), nx * s * sg, ny * s, Math.cos(a), { s: 1.15 });
 }
-function deer(R) {
-  if (R() > 0.2) return antler(R); const p = onSphere(R, 0, 1.68, 0.98, 0.225 * (R() < 0.75 ? 1 : 0.6 + R() * 0.4), C.red); p.c = -p.ny - p.nx * 0.6 > 1.02 ? [255, 214, 206] : pick([255, 70, 62], [186, 10, 30], cl(0.42 + p.ny * 0.5)); p.nz = 1; p.s = 1.25; return p;
+function deer(R, noseY = 1.68) {
+  if (R() > 0.2) return antler(R); const p = onSphere(R, 0, noseY, 0.98, 0.225 * (R() < 0.75 ? 1 : 0.6 + R() * 0.4), C.red); p.c = -p.ny - p.nx * 0.6 > 1.02 ? [255, 214, 206] : pick([255, 70, 62], [186, 10, 30], cl(0.42 + p.ny * 0.5)); p.nz = 1; p.s = 1.25; return p;
 }
 
 // Khăn quàng cổ: cùng gốc với mũ, nằm dưới cằm, có một đuôi vắt trước ngực
@@ -188,7 +188,7 @@ const SLED = [[0.2, C.redLo, C.red, -0.72, 0.22, 0.6, 0.24, 0.2], [0.1, C.redLo,
   [0.12, C.redLo, C.red, 0.2, -0.2, 0.2, 0.06, 0.2, 0.24], [0.05, C.snowLo, C.snow, 0.28, -0.42, 0.32, -0.24, 0.12, 0.08], [0.03, [226, 160, 130], [255, 214, 186], 0.27, -0.54, 0.31, -0.54, 0.08], [0.03, C.snowLo, C.snow, 0.12, -0.64, 0.38, -0.64, 0.04], [0.05, C.redLo, C.red, 0.22, -0.7, 0.02, -0.92, 0.11, 0.03], [0.02, C.snowLo, C.snow, -0.02, -0.92, -0.02, -0.92, 0.06]];
 const sled = R => flat(R, SLED);
 
-const gens = { crown, wreath, santa, bow, deer, antler, scarf, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, deer1, deer2, sled }, cache = {};
+const gens = { crown, wreath, santa, bow, deer, snowDeer: R => deer(R, 1.02), antler, scarf, star, starS, moon, ball, heart, snowman, globe, gift, dust, beard, deer1, deer2, sled }, cache = {};
 export const HATS = [{ id: 'crown', name: 'Vương miện', sit: 0.42 }, { id: 'wreath', name: 'Vòng lá gắn sao', sit: 0.3 }, { id: 'santa', name: 'Nón ông già Noel', sit: 0.34 }, { id: 'bow', name: 'Nơ hồng', sit: 0.1 }, { id: 'deer', name: 'Tuần lộc mũi đỏ', sit: 0.3, top: 'antler' }]; // top: hình dùng trên ngọn cây
 function make(name, n, seed) {
   const key = `${name}_${n}_${seed || 1}`; if (cache[key]) return cache[key];
@@ -232,10 +232,27 @@ const A = {}, B = {};
 function cloud(ctx, pts, v, size, alpha) { for (const p of pts) { project(p, v, A); dot(ctx, A.x, A.y, size * p.s * A.k, p.c, alpha * A.a * (0.8 + 0.2 * Math.sin(v.t * 3 + p.ph))); } }
 // Như cloud, nhưng lưu sẵn ảnh theo góc xoay: rẻ hơn nhiều khi hình đã đứng yên.
 // Mọi ảnh xếp chung vào vài tấm lớn, vì đổi qua lại giữa nhiều ảnh nhỏ làm card đồ họa chậm đi hàng chục lần
-const SHEET = 2048, sheets = []; let stills = new Map();
-function slot(n) { // chỗ trống n x n trên tấm hiện tại, xếp theo hàng
+const compact = globalThis.navigator?.deviceMemory <= 4 || globalThis.navigator?.hardwareConcurrency <= 4;
+const SHEET = compact ? 1024 : 2048, sheets = [], stills = new Map();
+function slot(n, pts, key) { // chỗ trống n x n trên tấm hiện tại, xếp theo hàng
   let s = sheets.at(-1); if (s && s.x + n > SHEET) { s.y += s.row; s.x = s.row = 0; }
-  if (!s || s.y + n > SHEET) { if (sheets.length >= 5) { sheets.length = 0; stills = new Map(); } const c = document.createElement('canvas'); c.width = c.height = SHEET; sheets.push((s = { c, g: c.getContext('2d'), x: 0, y: 0, row: 0 })); }
+  if (!s || s.y + n > SHEET) {
+    // Chỉ tái sử dụng tấm cũ nhất. Các góc xoay còn lại vẫn dùng được.
+    if (sheets.length >= 5) {
+      s = sheets.shift();
+      for (const [points, id] of s.entries) stills.get(points).delete(id);
+      s.g.setTransform(1, 0, 0, 1, 0, 0);
+      s.g.clearRect(0, 0, SHEET, SHEET);
+    } else {
+      const c = document.createElement('canvas');
+      c.width = c.height = SHEET;
+      s = { c, g: c.getContext('2d') };
+    }
+    s.x = s.y = s.row = 0;
+    s.entries = [];
+    sheets.push(s);
+  }
+  s.entries.push([pts, key]);
   const at = { c: s.c, g: s.g, x: s.x, y: s.y, n }; s.x += n + 2; s.row = Math.max(s.row, n + 2); return at;
 }
 function cloudStill(ctx, pts, v, size, alpha) {
@@ -243,7 +260,7 @@ function cloudStill(ctx, pts, v, size, alpha) {
   const st = v.steps || 14, q = Math.round((v.ry || 0) * st), sc = Math.max(4, Math.round(v.scale * 1.08 / 4) * 4), d = v.d || Math.min(2, window.devicePixelRatio || 1), R = sc * 1.75;
   const key = `${q}_${sc}_${v.rx}_${Math.round(size / v.scale * 60)}_${st}_${d}`; let im = stills.get(pts)?.get(key);
   if (!im) {
-    const n = Math.ceil(R * 2 * d); if (n > SHEET / 2) return cloud(ctx, pts, v, size, alpha); im = slot(n); if (!stills.has(pts)) stills.set(pts, new Map()); stills.get(pts).set(key, im);
+    const n = Math.ceil(R * 2 * d); if (n > SHEET / 2) return cloud(ctx, pts, v, size, alpha); im = slot(n, pts, key); if (!stills.has(pts)) stills.set(pts, new Map()); stills.get(pts).set(key, im);
     im.g.setTransform(d, 0, 0, d, im.x, im.y); cloud(im.g, pts, { x: R, y: R, scale: sc, ry: q / st, rx: v.rx, t: 0 }, size * sc / v.scale, 1);
   }
   const k = v.scale / sc; ctx.save(); ctx.globalAlpha = Math.min(1, alpha); ctx.translate(v.x, v.y); ctx.rotate(v.rz || 0); ctx.drawImage(im.c, im.x, im.y, im.n, im.n, -R * k, -R * k, R * 2 * k, R * 2 * k); ctx.restore();

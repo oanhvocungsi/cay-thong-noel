@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pixelRatio, Quality } from '../js/quality.js';
+import { Tracker } from '../js/tracker.js';
+
+function run(q, fps, seconds) {
+  let changes = 0;
+  for (let n = 0; n < fps * seconds; n++) if (q.sample(1 / fps)) changes++;
+  return changes;
+}
+
+test('Độ nét tuân theo màn hình và ngân sách điểm ảnh, cả ở 4K', () => {
+  assert.equal(pixelRatio(375, 812, 3), 2);
+  assert.equal(pixelRatio(800, 600, 1), 1);
+  assert.equal(pixelRatio(390, 844, 3, 1), 1.5);
+  for (const [w, h] of [[3840, 2160], [900, 1440], [5120, 1440]]) {
+    for (const [i, max] of [1.2e6, 2e6, 3.2e6].entries()) {
+      const d = pixelRatio(w, h, 3, i);
+      assert.ok(w * h * d ** 2 <= max + 1e-6);
+      assert.ok(Math.max(w, h) * d <= 4096);
+    }
+  }
+});
+
+test('Khởi động nhẹ trên máy ít RAM hoặc ít luồng xử lý', () => {
+  assert.equal(new Quality({ deviceMemory: 4 }).level, 1);
+  assert.equal(new Quality({ hardwareConcurrency: 2 }).level, 1);
+  assert.equal(new Quality().level, 2);
+});
+
+test('Bỏ qua thời gian ẩn trang, không hạ chất lượng chỉ vì một giây hơi chậm', () => {
+  const q = new Quality();
+  for (const gap of [0, 5, 30, -1, Infinity, NaN]) assert.equal(q.sample(gap), false);
+  assert.equal(run(q, 40, 1), 0);
+  assert.equal(run(q, 60, 2), 0);
+  assert.equal(q.level, 2);
+});
+
+test('Hạ từng nấc khi chậm kéo dài, chỉ tăng lại khi FPS cao ổn định', () => {
+  const q = new Quality();
+  assert.equal(run(q, 40, 2), 1);
+  assert.equal(q.level, 1);
+  assert.equal(run(q, 20, 1), 1);
+  assert.equal(q.level, 0);
+  assert.equal(run(q, 20, 3), 0);
+  assert.equal(run(q, 60, 7), 0);
+  assert.equal(run(q, 60, 1), 1);
+  assert.equal(run(q, 52, 10), 0);
+  assert.equal(q.level, 1);
+  assert.equal(run(q, 60, 9), 1);
+  assert.equal(q.level, 2);
+});
+
+test('Đổi cảnh xóa thống kê cũ và giữ mức đồ họa hiện tại', () => {
+  const q = new Quality();
+  run(q, 20, 1);
+  run(q, 60, 6);
+  q.reset();
+  assert.equal(q.fps, 0);
+  assert.equal(run(q, 60, 3), 0);
+  assert.equal(q.level, 1);
+});
+
+test('Không nhận diện hai lần trên một khung video, vẫn nhận luồng mới', async () => {
+  const q = new Tracker();
+  q.ready.face = true;
+  q.run = () => ({ faces: [], ms: 10 });
+  let frame = 1, count = 0;
+  const video = { readyState: 2, videoWidth: 640, srcObject: {}, getVideoPlaybackQuality: () => ({ totalVideoFrames: frame }) };
+  q.onFace = () => count++;
+  assert.equal(await q.send('face', video), true);
+  q.sentAt -= 100;
+  assert.equal(await q.send('face', video), false);
+  frame++;
+  assert.equal(await q.send('face', video), true);
+  q.sentAt -= 100;
+  video.srcObject = {};
+  assert.equal(await q.send('face', video), true);
+  assert.equal(count, 3);
+});

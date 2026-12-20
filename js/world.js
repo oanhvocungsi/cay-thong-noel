@@ -1,4 +1,5 @@
 // Bên trong hộp quà: ngôi nhà 6 cửa sổ. Mỗi cửa sổ là một trò, thắng thì sáng đèn, thắng 3 cửa hoặc chơi đủ 6 cửa thì cửa chính mở ra dây ảnh
+import { pixelRatio } from './quality.js';
 import { cl, dot } from './shapes.js';
 import { drawFolk } from './snowfolk.js';
 import { CHUC_TRO } from '../noi-dung.js';
@@ -40,7 +41,7 @@ export class World {
   close() { if (this.root.hidden) return; this.stopGame(); this.final.stop(); this.root.hidden = true; this.root.innerHTML = ''; document.body.classList.remove('in-box'); this.shown = ''; }
   resize() { this.sky(); if (this.shown === 'line') this.final.layout(); }
   sky() {
-    const c = this.q('.dust'), d = Math.min(1.5, devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.U = Math.min(this.W, this.H * 0.56);
+    const c = this.q('.dust'), d = pixelRatio(innerWidth, innerHeight, devicePixelRatio, 1); this.W = innerWidth; this.H = innerHeight; this.U = Math.min(this.W, this.H * 0.56);
     c.width = this.W * d; c.height = this.H * d; this.x = c.getContext('2d'); this.x.setTransform(d, 0, 0, d, 0, 0);
   }
   panel(k) { if (this.shown && this.shown !== k) this.sound.whoosh(); for (const s of ['home', 'play', 'result', 'line']) this.q(`.${s}`).hidden = s !== k; this.shown = k; this.root.dataset.view = k; }

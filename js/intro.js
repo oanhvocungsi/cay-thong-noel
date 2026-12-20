@@ -11,15 +11,33 @@ export class Intro {
     Object.assign(this, { movie, canvas, back, onForm, onLamp, mode: 'wait', clock: 0, town: 0, last: -1, veil: 0.5 }); this.x = canvas.getContext('2d'); this.v = back.getContext('2d');
     movie.onerror = () => { if (this.mode === 'play') this.jump(); }; movie.onended = () => this.street();
   }
-  resize(w, h, d) { this.w = w; this.h = h; this.canvas.width = w * d; this.canvas.height = h * d; this.x.setTransform(d, 0, 0, d, 0, 0); this.back.width = w * d; this.back.height = h * d; this.v.setTransform(d, 0, 0, d, 0, 0); this.village = new Village(w, h, d); }
+  resize(w, h, d) {
+    this.w = w; this.h = h; this.d = d;
+    this.village = null;
+  }
+  prepare() {
+    if (this.village) return;
+    const { w, h, d } = this;
+    for (const c of [this.canvas, this.back]) {
+      c.width = Math.floor(w * d); c.height = Math.floor(h * d);
+      c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+    }
+    this.village = new Village(w, h, d);
+  }
+  release() {
+    this.village = null;
+    this.canvas.width = this.back.width = 1;
+  }
   play() { this.mode = 'play'; this.clock = 0; this.movie.style.opacity = 1; this.movie.volume = 0.8; this.movie.play().catch(() => { if (this.mode === 'play') this.jump(); }); }
   jump() { this.movie.pause(); this.movie.style.opacity = 0; this.clock = 9; this.town = 99; this.form(); } // bỏ qua, hoặc máy không phát được video
   street() { if (this.mode !== 'play') return; this.mode = 'town'; this.town = 0; this.last = -1; } // hiện làng, đèn sáng dần từ nhà gần về cuối phố
   form() { if (this.mode === 'form') return; this.mode = 'form'; this.movie.style.opacity = 0; this.onForm(); }
   snow(t, a) { const { x, w, h } = this; for (const [p, c, s, ph] of FL) dot(x, ((p + Math.sin(t * 0.5 + ph) * 0.03 + 1) % 1) * w, ((c + t * 0.045 * s) % 1) * h, s * 2.4, [255, 246, 250], a); x.globalAlpha = 1; }
   draw(t, dt) {
-    const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const wait = this.mode === 'wait', seen = this.clock > BURST;
-    if (wait) return; if (this.mode === 'play') { this.clock = movie.currentTime; if (this.clock >= TOWN) this.street(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);
+    if (this.mode === 'wait') return;
+    this.prepare();
+    const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const seen = this.clock > BURST;
+    if (this.mode === 'play') { this.clock = movie.currentTime; if (this.clock >= TOWN) this.street(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);
     const n = this.village.lights.length; if (this.mode !== 'play') this.town += dt; const age = this.mode === 'play' ? -1 : this.town, on = i => eio(cl((age - DARK - i * STEP) / 0.26));
     if (this.mode === 'town') { const k = Math.min(n - 1, Math.floor((age - DARK) / STEP)); while (this.last < k) this.onLamp(++this.last, n); if (age > DARK + n * STEP + REST) this.form(); }
     if (seen) this.village.draw(this.v, t, on); this.veil += ((this.mode === 'form' ? 0.5 : 0.46 - 0.4 * cl((age - DARK) / (n * STEP))) - this.veil) * (1 - Math.exp(-dt * 5));

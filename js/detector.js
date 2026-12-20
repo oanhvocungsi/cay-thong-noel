@@ -5,10 +5,14 @@ const HERE = new URL('../vendor/mediapipe/', import.meta.url).href, LIB = HERE.s
 export async function createDetector(inWorker, onReady) {
   const { FilesetResolver, GestureRecognizer, FaceLandmarker } = await import(HERE + 'vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(LIB, inWorker);
   const load = async (Task, modelAssetPath, opts) => {
-    for (const delegate of ['GPU', 'CPU']) try {
+    // Khởi động GPU cho hai mô hình cùng lúc với WebGL dễ làm đứng khung hình đầu tiên.
+    const order = inWorker && navigator.hardwareConcurrency >= 6 ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
+    for (const delegate of order) try {
       if (inWorker) self.ModuleFactory = (await import(files.wasmLoaderPath)).default; // thư viện xóa biến này sau mỗi lần nạp, không đặt lại thì bộ thứ hai báo lỗi
       const task = await Task.createFromOptions(files, { baseOptions: { modelAssetPath, delegate }, runningMode: 'VIDEO', ...opts }); task.kind = delegate; return task;
-    } catch (e) { if (delegate === 'CPU') throw e; }
+    } catch (e) {
+      if (delegate === order[order.length - 1]) throw e;
+    }
   };
   const tools = {}, pt = p => ({ x: p.x, y: p.y, z: p.z });
   const run = (what, image) => {

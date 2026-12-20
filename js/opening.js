@@ -1,3 +1,5 @@
+import { paintWelcome } from './welcome.js';
+
 // Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình và tiếng đều tự làm
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
@@ -17,12 +19,38 @@ export class Opening {
   set step(s) { this.box.dataset.step = s; } get step() { return this.box.dataset.step; }
   at(ms, f) { this.timers.push(setTimeout(f, ms)); }
   embers() { // tàn lửa bay lên, dừng hẳn khi màn mở đầu đóng
-    const c = this.q('#embers'), x = c.getContext('2d'), P = Array.from({ length: 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.7 + Math.random() * 2.2, p: Math.random() * 6, hot: i % 4 })); let W = 0, H = 0, last = 0;
+    const c = this.q('#embers'), x = c.getContext('2d'), scenery = this.q('#landscape');
+    const flakes = Array.from({ length: 76 }, () => ({
+      x: Math.random(), y: Math.random(), v: 0.025 + Math.random() * 0.055,
+      r: 0.6 + Math.random() ** 2 * 2.4, p: Math.random() * 6
+    }));
+    let W, H, last = 0;
     const draw = now => {
-      if (this.step === 'gone') return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (W !== innerWidth || H !== innerHeight) { W = c.width = innerWidth; H = c.height = innerHeight; } x.clearRect(0, 0, W, H);
-      for (const e of P) { e.y -= e.v * dt; if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); } const X = e.x * W + Math.sin(now / 1400 + e.p) * 14, Y = e.y * H, a = 0.35 + 0.35 * Math.sin(now / 500 + e.p); x.fillStyle = e.hot ? `rgba(230, 44, 34, ${a})` : `rgba(255, 150, 80, ${a})`; x.beginPath(); x.arc(X, Y, e.r, 0, 7); x.fill(); x.globalAlpha = 0.16; x.beginPath(); x.arc(X, Y, e.r * 3.4, 0, 7); x.fill(); x.globalAlpha = 1; }
+      if (this.step === 'gone') {
+        c.width = scenery.width = 1;
+        return;
+      }
+      const idle = this.step === 'idle';
+      if (W !== innerWidth || H !== innerHeight) {
+        W = c.width = innerWidth; H = c.height = innerHeight;
+        if (idle) paintWelcome(scenery, W, H);
+      }
+      if (!idle && scenery.width > 1) scenery.width = 1;
+      const dt = this.calm ? 0 : Math.min(0.05, (now - last) / 1000);
+      last = now;
+      x.clearRect(0, 0, W, H);
+      for (const e of flakes) {
+        e.y = (e.y + e.v * dt + 1) % 1;
+        x.globalAlpha = 0.5 + 0.28 * Math.sin(now / 1100 + e.p);
+        x.fillStyle = idle ? '#ecfbff' : '#ff4132';
+        x.beginPath();
+        x.arc(e.x * W + Math.sin(now / 1600 + e.p) * 16, (idle ? e.y : 1 - e.y) * H, e.r, 0, 7);
+        x.fill();
+      }
       if (!this.calm) requestAnimationFrame(draw);
-    }; requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+    if (this.calm) addEventListener('resize', () => requestAnimationFrame(draw));
   }
   say(text, icons) { // từng chữ ập vào, nặng dần về nét
     const p = this.q('#quiz-text'); p.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.animationDelay = `${i * 65}ms`; return [s, ' ']; })); p.className = icons ? 'in gold' : text.endsWith('?') ? 'in' : 'in gold';

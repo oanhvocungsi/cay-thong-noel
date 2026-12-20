@@ -38,9 +38,24 @@ function paintSky(w, h, d, sky, horizon) {
   return c;
 }
 
-function Tree(opts) { Object.assign(this, { hat: HATS[0], name: 'Noel', wish: '', w: 390, h: 780, d: 2, scale: 1, foot: 0 }, opts); this.build(); }
+function Tree(opts) {
+  Object.assign(this, { hat: HATS[0], name: 'Noel', wish: '', w: 390, h: 780, d: 2, scale: 1, foot: 0 }, opts);
+  this.buildSteps = this.build();
+  if (!opts?.progressive) this.prepare();
+}
 
-Tree.prototype.build = function () {
+// Chia việc vẽ hàng nghìn lá thông thành các lượt ngắn xen kẽ khung hình.
+// Khi cần vẽ ngay (xoay máy), gọi prepare() để hoàn thành phần còn lại.
+Tree.prototype.prepare = function (budget = Infinity) {
+  const deadline = performance.now() + budget;
+  while (this.buildSteps) {
+    if (this.buildSteps.next().done) this.buildSteps = null;
+    else if (performance.now() >= deadline) return false;
+  }
+  return true;
+};
+
+Tree.prototype.build = function* () {
   const { w, h, d } = this, H = h - this.foot, rows = buildRows(this.name), R = rng(77);
   const mx = canvas(1, 1).getContext('2d'); mx.font = `400 100px ${FONT}`;
   rows.forEach(r => { r.em = mx.measureText(r.text).width / 100; r.full = r.em + r.hearts * 1.06; });
@@ -59,9 +74,13 @@ Tree.prototype.build = function () {
     return rows[a].hw + (rows[b].hw - rows[a].hw) * (i - a);
   };
   this.skyImg = paintSky(w, h, d, SKY, this.horizon); this.aurora = new Aurora(w, this.horizon);
-  this.paintTree(R, half);
+  yield;
+  yield* this.paintTree(R, half);
+  yield;
   this.paintName();
+  yield;
   this.paintExtras();
+  yield;
 
   const k = Math.min(1, this.scale + 0.2);
   this.crownPts = make(this.hat.top || this.hat.id, Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
@@ -74,8 +93,14 @@ Tree.prototype.build = function () {
   T.nameEnd = T.name + n * T.step + 0.35; T.crown = T.nameEnd; T.land = T.crown + 1.1; T.icons = T.land + 0.1; T.greet = T.land + 1.9; T.end = T.greet + 1;
 };
 
-Tree.prototype.paintTree = function (R, half) {
-  const { w, h, d, fs, line, cx } = this, tc = canvas(w * d, h * d), x = tc.getContext('2d'); x.scale(d, d); x.lineCap = 'round';
+Tree.prototype.paintTree = function* (R, half) {
+  // Chỉ lưu vùng có tán cây. Trên màn hình ngang, hai bên gần như trong suốt.
+  const { w, h, d, fs, line, cx } = this;
+  const margin = Math.max(0, Math.floor((cx - this.maxHW * 1.1 - fs - 12) * d));
+  const tc = canvas(Math.round(w * d) - margin * 2, h * d), x = tc.getContext('2d');
+  this.treeLeft = margin / d;
+  x.setTransform(d, 0, 0, d, -margin, 0);
+  x.lineCap = 'round';
   const tw = fs * 0.5, tg = x.createLinearGradient(cx - tw / 2, 0, cx + tw / 2, 0); tg.addColorStop(0, '#38211c'); tg.addColorStop(0.5, '#6d4430'); tg.addColorStop(1, '#2c1916');
   x.fillStyle = tg; x.fillRect(cx - tw / 2, this.baseY - line * 0.6, tw, this.groundY - this.baseY + line * 0.6 + 2);
   const hT = this.baseY - this.topY, n = Math.round(Math.min(15000, this.maxHW * hT / 3.4)), len = Math.max(5, fs * 0.2);
@@ -84,7 +109,10 @@ Tree.prototype.paintTree = function (R, half) {
   for (let y = this.baseY; y >= this.topY; y -= 4) x.lineTo(cx - half(y) * 0.86, y);
   x.fill();
   const strokes = Array.from({ length: n }, () => [this.topY + Math.sqrt(R()) * hT, R() * 2 - 1, R(), R()]).sort((a, b) => b[0] - a[0]), tier = line * 1.5;
+  yield;
+  let index = 0;
   for (const [y, s, r1, r2] of strokes) {
+    if (++index % 400 === 0) yield;
     const ph = ((y - this.topY) % tier) / tier, hw = half(y) * (0.84 + 0.24 * ph), px = cx + s * hw, a = Math.PI / 2 - s * (0.95 + r1 * 0.35), l = len * (0.7 + r2 * 0.8);
     const c = pick([14, 44, 40], [70, 138, 96], 0.25 + 0.5 * ph * r1 + 0.25 * Math.abs(s) * r2);
     x.strokeStyle = `rgb(${c.map(Math.round)})`; x.lineWidth = 0.8 + r2 * 0.9; x.beginPath(); x.moveTo(px, y); x.lineTo(px + Math.cos(a) * l, y + Math.sin(a) * l); x.stroke();
@@ -123,13 +151,24 @@ Tree.prototype.paintName = function () {
 
 // Má hồng và lời chúc: vẽ sẵn một lần
 Tree.prototype.paintExtras = function () {
-  const { w, h, d, fs, cx } = this, layer = () => { const c = canvas(w * d, h * d), x = c.getContext('2d'); x.scale(d, d); return [c, x]; };
-  const [b, x] = layer(), r = this.rows[Math.floor(this.rows.length * 0.46)], s = fs * 0.2; x.lineCap = 'round'; x.strokeStyle = x.shadowColor = '#ff5b63'; x.lineWidth = s; x.shadowBlur = s * 1.6 * d; x.globalAlpha = 0.72;
+  const { w, h, d, fs, cx } = this;
+  // Má và lời chúc chỉ cần hai dải ngang, kể cả trên thiệp PNG.
+  const strip = (cy, radius) => {
+    const y = Math.floor((cy - radius) * d);
+    const img = canvas(w * d, Math.ceil(radius * 2 * d) + 2);
+    const ctx = img.getContext('2d');
+    ctx.setTransform(d, 0, 0, d, 0, -y);
+    return { img, ctx, y: y / d };
+  };
+  const r = this.rows[Math.floor(this.rows.length * 0.46)], s = fs * 0.2;
+  this.blush = strip(r.y, fs + 2);
+  const x = this.blush.ctx; x.lineCap = 'round'; x.strokeStyle = x.shadowColor = '#ff5b63'; x.lineWidth = s; x.shadowBlur = s * 1.6 * d; x.globalAlpha = 0.72;
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const bx = cx + sd * (r.hw * 1.1 + fs * 0.2 + i * s * 1.75); x.beginPath(); x.moveTo(bx + s * 0.75, r.y - s * 1.15); x.lineTo(bx - s * 0.75, r.y + s * 1.15); x.stroke(); }
-  const [g, y] = layer(); y.textAlign = 'center'; y.fillStyle = '#fff'; y.shadowColor = 'rgba(20,16,48,.8)'; y.shadowBlur = 10 * d; let px = Math.min(w * 0.056, h * 0.04); y.font = `700 ${px}px "Baloo 2"`; // câu dài thì thu chữ lại cho vừa một dòng
-const room = w * 0.9 / y.measureText(this.wish).width; if (room < 1) y.font = `700 ${px *= room}px "Baloo 2"`;
-y.fillText(this.wish, cx, this.groundY + (this.floor - this.groundY) * (this.foot ? 0.62 : 0.46) + px * 0.2);
-  this.blushImg = b; this.greetImg = g;
+  const base = this.groundY + (this.floor - this.groundY) * (this.foot ? 0.62 : 0.46);
+  this.greeting = strip(base, h * 0.05 + 24);
+  const y = this.greeting.ctx; y.textAlign = 'center'; y.fillStyle = '#fff'; y.shadowColor = 'rgba(20,16,48,.8)'; y.shadowBlur = 10 * d; let px = Math.min(w * 0.056, h * 0.04); y.font = `700 ${px}px "Baloo 2"`; // câu dài thì thu chữ lại cho vừa một dòng
+  const room = w * 0.9 / y.measureText(this.wish).width; if (room < 1) y.font = `700 ${px *= room}px "Baloo 2"`;
+  y.fillText(this.wish, cx, base + px * 0.2);
 };
 
 // Hai vòng nghiêng bắt chéo nhau
@@ -180,7 +219,7 @@ Tree.prototype.draw = function (ctx, t, from) {
   if (grow > 0) { // tán mọc dần từ gốc
     const cut = this.baseY - grow * (hT + 14); ctx.save();
     if (grow < 1) { ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, cut); for (let i = 0; i <= 24; i++) ctx.lineTo(w * i / 24, cut + Math.sin(i * 1.7 + t * 9) * 7 * (1 - grow)); ctx.lineTo(w, h); ctx.clip(); }
-    ctx.drawImage(this.treeImg, 0, 0, w, h); ctx.restore();
+    ctx.drawImage(this.treeImg, this.treeLeft, 0, this.treeImg.width / this.d, h); ctx.restore();
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (t < T.grown + 0.7) for (const [a, b, c, e] of this.swirl) { // hạt xoắn từ gốc lên ngọn
@@ -203,7 +242,7 @@ Tree.prototype.draw = function (ctx, t, from) {
   this.drawIcons(ctx, t, true);
 
   const bl = cl((t - T.nameEnd + 0.2) / 0.5); // má hồng
-  if (bl) { ctx.globalAlpha = bl; ctx.drawImage(this.blushImg, 0, 0, w, h); ctx.globalAlpha = 1; }
+  if (bl) { ctx.globalAlpha = bl; ctx.drawImage(this.blush.img, 0, this.blush.y, w, this.blush.img.height / this.d); ctx.globalAlpha = 1; }
 
   this.rows.forEach((r, i) => {
     const u = (t - T.name - i * T.step) / 0.42; if (u <= 0) return;
@@ -216,7 +255,7 @@ Tree.prototype.draw = function (ctx, t, from) {
 
   for (const [a, b, s, ph] of this.flakes) dot(ctx, ((a + Math.sin(t * 0.5 + ph) * 0.02 + 1) % 1) * w, ((b + t * 0.035 * s) % 1.05) * h, s * 1.25 * k, [244, 247, 255], 0.75);
   const g = cl((t - T.greet) / 0.8);
-  if (g) { ctx.globalAlpha = g; ctx.drawImage(this.greetImg, 0, (1 - eo(g)) * 6, w, h); }
+  if (g) { ctx.globalAlpha = g; ctx.drawImage(this.greeting.img, 0, this.greeting.y + (1 - eo(g)) * 6, w, this.greeting.img.height / this.d); }
   ctx.globalAlpha = 1;
 };
 export { Tree };

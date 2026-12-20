@@ -6,10 +6,10 @@ const FRAG = /* glsl */ `
   varying vec4 vColor;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
-    float a = smoothstep(1.0, 0.1, d) * 0.45 + smoothstep(0.5, 0.18, d);
+    float a = (1.0 - smoothstep(0.1, 1.0, d)) * 0.45 + 1.0 - smoothstep(0.18, 0.5, d);
     a = min(a, 1.0) * vColor.a;
     if (a < 0.01) discard;
-    vec3 c = mix(vColor.rgb, vec3(1.0), smoothstep(0.35, 0.0, d) * 0.45);
+    vec3 c = mix(vColor.rgb, vec3(1.0), (1.0 - smoothstep(0.0, 0.35, d)) * 0.45);
     gl_FragColor = vec4(c * a, a * 0.78); // nửa cộng sáng, nửa phủ: rực trên nền tối mà vẫn rõ trên áo trắng
   }`;
 const material = (uniforms, vertexShader) => new THREE.ShaderMaterial({
@@ -46,7 +46,8 @@ const MORPH = /* glsl */ `
   void main() {
     float u = clamp((m - seed.y * 0.34) / 0.66, 0.0, 1.0);
     float e = u < 0.5 ? 4.0 * u * u * u : 1.0 - pow(-2.0 * u + 2.0, 3.0) / 2.0, mid = sin(3.14159 * u);
-    vec4 A = place(position, nA, mA, rotA, atA, 0.0), B = place(posB, nB, mB, rotB, atB, open), P = mix(A, B, e);
+    vec4 P = place(posB, nB, mB, rotB, atB, open);
+    if (m < 1.0) P = mix(place(position, nA, mA, rotA, atA, 0.0), P, e);
     vec2 xy = P.xy + seed.zw * mid * spread;
     gl_Position = vec4(xy.x / res.x * 2.0 - 1.0, 1.0 - xy.y / res.y * 2.0, 0.0, 1.0);
     gl_PointSize = size * P.w * (1.0 + mid * 0.25) * dpr;
@@ -72,6 +73,8 @@ export class Cloud {
     Object.assign(this.u, res); this.mesh = new THREE.Points(g, material(this.u, MORPH)); this.mesh.frustumCulled = false; scene.add(this.mesh);
   }
   shape(side, name) {
+    if (this[side] === name) return;
+    this[side] = name;
     const pts = make(name, this.n, this.seed), A = side === 'A', at = k => this.g.attributes[k], [P, N, C, M] = A ? ['position', 'nA', 'cA', 'mA'] : ['posB', 'nB', 'cB', 'mB'];
     pts.forEach((p, i) => { at(P).setXYZ(i, p.x, p.y, p.z); at(N).setXYZ(i, p.nx, p.ny, p.nz); at(C).setXYZ(i, p.c[0] / 255, p.c[1] / 255, p.c[2] / 255); at(M).setXYZW(i, p.lid || 0, p.fres || 0, p.flake || 0, p.s); });
     for (const k of [P, N, C, M]) at(k).needsUpdate = true;
@@ -101,14 +104,15 @@ const GOLD = /* glsl */ `
   }`;
 
 export class Stage {
-  constructor(canvas) {
-    this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
+  constructor(canvas, context) {
+    this.r = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); this.res = { res: { value: new THREE.Vector2(1, 1) }, dpr: { value: 1 } };
     const small = Math.min(screen.width, screen.height) < 600;
     this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 7600 : 9600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
     this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
     this.extra = [0, 1].map(() => ({ crown: this.crown.twin(this.scene), beard: this.beard.twin(this.scene), main: this.main.twin(this.scene) }));
-    this.gold.visible = this.snow.visible = false; this.resize();
+    this.gold.visible = this.snow.visible = false;
+    this.clouds = [this.main, this.beard, this.crown];
   }
   field(shader, n, u) {
     const R = rng(n), g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), s = new Float32Array(n * 4);
@@ -116,9 +120,17 @@ export class Stage {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(s, 4));
     const mesh = new THREE.Points(g, material({ ...this.res, hub: { value: new THREE.Vector3() }, size: { value: 8 }, ...u }, shader)); mesh.frustumCulled = false; mesh.u = mesh.material.uniforms; this.scene.add(mesh); return mesh;
   }
-  resize(cap = 2) {
-    const c = this.r.domElement; this.w = c.clientWidth || innerWidth; this.h = c.clientHeight || innerHeight; const d = Math.min(cap, devicePixelRatio || 1);
-    this.r.setPixelRatio(d); this.r.setSize(this.w, this.h, false); this.res.res.value.set(this.w, this.h); this.res.dpr.value = d;
+  resize(d) {
+    const c = this.r.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
+    if (this.w === w && this.h === h && this.res.dpr.value === d) return;
+    this.w = w; this.h = h;
+    this.r.setDrawingBufferSize(w, h, d);
+    this.res.res.value.set(w, h);
+    this.res.dpr.value = d;
   }
-  render() { this.r.render(this.scene, this.cam); }
+  render() {
+    // Hạt trong suốt vẫn tốn lượt xử lý đỉnh và tô điểm ảnh nếu chỉ đặt alpha = 0.
+    for (const c of this.clouds) c.mesh.visible = c.u.alpha.value > 0.01;
+    this.r.render(this.scene, this.cam);
+  }
 }

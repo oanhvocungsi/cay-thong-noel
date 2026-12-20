@@ -1,6 +1,7 @@
 // Bàn tay hướng dẫn: hạt tụ lại thành nét sáng, làm cử chỉ, rồi vỡ ra
 import { rng, dot, cl } from './shapes.js';
-const GOLD = '#ffd98a', S = 340, LW = 7;
+const small = globalThis.navigator?.deviceMemory <= 4 || globalThis.navigator?.hardwareConcurrency <= 4;
+const GOLD = '#ffd98a', S = small ? 240 : 340, LW = small ? 5 : 7;
 // gốc x, y, góc, dài, dày: cái, trỏ, giữa, áp út, út
 const FING = [[-0.36, 0.5, -0.82, 0.74, 0.24], [-0.32, 0, -0.13, 0.92, 0.215], [-0.1, -0.07, -0.02, 1.04, 0.225], [0.125, -0.03, 0.09, 0.95, 0.215], [0.335, 0.1, 0.24, 0.74, 0.185]];
 const UP = { open: [1, 1, 1, 1, 1], v: [0, 1, 1, 0, 0], point: [0, 1, 0, 0, 0] };
@@ -99,4 +100,8 @@ export function drawGuide(ctx, kind, cx, cy, size, { gather, fold, burst, alpha 
   ctx.restore();
 }
 // Vẽ sẵn để lần hiện đầu không khựng
-export const warmGuide = kind => { dustOf(kind); for (let i = 0; i <= 16; i++) glowing(kind, i / 16); };
+export function* warmGuide(kind) {
+  yield () => dustOf(kind);
+  const steps = ['palms', 'palm', 'ok'].includes(kind) ? 0 : 16;
+  for (let i = 0; i <= steps; i++) yield () => glowing(kind, i / 16);
+}
