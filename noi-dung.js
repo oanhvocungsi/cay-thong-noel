@@ -38,3 +38,19 @@ export const NGUOI_TUYET = [
 // Mở camera và khôi phục quyền truy cập
 export const ASK = 'Mình sẽ xin bật camera để bạn đội mũ Noel. Sẽ có vài tấm ảnh chụp bất ngờ, ảnh chỉ nằm trên máy bạn.';
 export const WHY = { NotAllowedError: 'Trang này cần camera mới chơi được. Bạn bấm biểu tượng cạnh địa chỉ web, cho phép camera, rồi bấm Thử lại.', NotReadableError: 'Camera đang được ứng dụng khác dùng. Bạn tắt ứng dụng đó rồi bấm Thử lại.', NotFoundError: 'Máy này không có camera. Bạn sao chép link rồi mở trên điện thoại nhé.' };
+
+// Từ ưu tiên cao đến thấp, dòng cuối dùng khi không có tình huống nào khớp.
+export const GHI_CHU = [
+  "👿 Lêu lêu, không có kẹo kìaaa!",
+  "🤖 chít chình chình nhaa!! cùiii bắp nè",
+  "🐌 bất ngờ chưa nào!",
+  "🔴 cái tay cái tay, bấm bậy bạ he",
+  "👻 Quỷ đi ngang còn không thấy, hèn gì crush nhìn cũng không hay",
+  "⛄ Không ai chụp chung hả? Liên hệ chủ web để được tấm ảnh đôi nhaa!!",
+  "😏 \"Chưa\" tận 3 lần, rồi cũng vào chơi thôi hà",
+  "🍬 Ôm {số kẹo} viên kẹo mà không chia ai. Ghi sổ rồi nha!",
+  "😎 Không dính bẫy nào luôn? Nghi là có người nhắc bài!"
+];
+export const DAY_ANH = {
+  nhan: 'Bấm vào để nhận yêu thương', cuon: 'Cuộn xuống', cay: 'Cây thông tên bạn'
+};
