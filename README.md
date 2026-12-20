@@ -15,7 +15,11 @@ Trang dùng HTML, CSS và mô-đun JavaScript. Không cần cài gói npm hoặc
 - Chọn **Chạm để bắt đầu** rồi trả lời câu hỏi mở màn. Sau video, nhập tên tối đa 12 chữ cái, không tính dấu cách.
 - **Chơi với camera** nhận diện khuôn mặt và cử chỉ. Mô hình được nạp khi camera đã mở. Ảnh chụp trong lúc chơi nằm trong bộ nhớ của trang. Nếu camera bị ngắt, bật lại để tiếp tục. Khi máy khó nhận diện cử chỉ, dùng nút **Chạm để tiếp tục**.
 - **Lưu ảnh** tạo thiệp PNG 1080 × 1920. Trên điện thoại có thể dùng bảng chia sẻ hoặc nhấn giữ ảnh xem trước. Ảnh thiệp không có hình camera.
-- Chạm hộp quà để vào ngôi nhà sáu trò chơi. Riêng trò **Rủ người chụp chung** cần camera. Đổi lời chúc và nhạc ở [noi-dung.js](noi-dung.js).
+- Chạm hộp quà để vào sáu trò chơi. Thắng ba trò hoặc chơi đủ sáu để mở cửa xem dây ảnh. Chạm tấm người tuyết tặng kẹo để đọc thư rồi gấp điều ước. Dùng các nút góc trái để xem lại ảnh, cây thông và thư.
+- Mở [hũ yêu thương](http://127.0.0.1:4187/?hu) trực tiếp trên máy. Mỗi ngày theo lịch máy, từ 24/12/2026 đến hết 01/01/2027, mở thêm một ngôi sao. Sau đó vẫn đọc được cả chín.
+- Điều ước lưu trong trình duyệt theo tên người chơi. Người dùng chung trình duyệt với cùng tên có thể đọc lại. Trình duyệt bị chặn lưu trữ chỉ giữ điều ước trong lượt chơi. Ảnh chụp ở trong bộ nhớ của trang tới khi chơi lại hoặc tải lại.
+- Link lời nhắn chứa dữ liệu sau dấu #. Bất kỳ ai có link đều đọc được. Link tạo trên localhost chỉ dùng trên chính máy thử. Khi đổi tên miền, cập nhật đường dẫn ảnh xem trước trong index.html.
+- Đổi lời chúc, lá thư, note và nhạc ở [noi-dung.js](noi-dung.js).
 
 ## Hiệu năng và kiểm thử
 

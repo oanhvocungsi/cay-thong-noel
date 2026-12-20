@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
-  '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.task': 'application/octet-stream'
+  '.png': 'image/png', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.task': 'application/octet-stream'
 };
 
 const server = createServer(async (req, res) => {

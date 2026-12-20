@@ -1,3 +1,22 @@
+# Bản xem thử trên nhánh codex/hanh-trinh-bi-mat
+
+Chạy tại máy bằng Node.js và Chrome, chưa phát hành. Dùng `node --test kiem-tra/*.test.mjs` để chạy lại 50 bài kiểm thử. Bảy bài mới kiểm tra thứ tự note, dữ liệu trò chưa chơi, chữ và emoji trong link, dữ liệu hỏng, lịch mở sao và cấu trúc sáu thư.
+
+| Đợt | Đã thử tại máy |
+|---|---|
+| Mở đầu | Khôi phục từ 258d45a. Kiểm tra nhánh đồng ý, ba lần từ chối, video, tắt tiếng và cấp lại quyền camera. Đã thử ngắt luồng camera trong lúc chọn mũ rồi bật lại. |
+| Dây ảnh | Chụp bốn ảnh giả lập, chơi thắng và thua, xem note, tải ảnh kỷ niệm, bấm tấm cuối. |
+| Lò sưởi | Mở sáu lá thư ở ba kích thước. Kiểm tra nội dung, xuống dòng, dấu, hai con dấu và gợi ý. |
+| Sau thư | Thử tạo điều ước, mở lại cây, bỏ qua từng bước, tạo link và đọc trong phiên trình duyệt riêng. Lời nhắn có thẻ HTML hiện dưới dạng văn bản. Kiểm tra cả chín ngôi sao bằng đồng hồ mô phỏng. |
+
+Kịch bản chạy ở 360 × 640, 390 × 844 và 1280 × 720, có lượt giảm chuyển động. Dùng camera mô phỏng và tăng tốc một số đoạn chờ bằng chế độ thử. Đã thử thắng và thua trò nút đỏ, thắng trò đọc suy nghĩ và túi mù. Cả sáu đường dẫn vào thẳng trò chơi mở được. Chưa chơi mọi kết quả của sáu trò.
+
+Axe không báo lỗi trong nhóm WCAG 2.0/2.1 A và AA ở tám trạng thái đã thử. Đã thử bằng bàn phím tại dây ảnh và phòng đọc. Chưa dùng trình đọc màn hình. Đã giả lập API sao chép và chia sẻ, không gửi tin nhắn thật. Khi mở link thử trong một phiên riêng, các yêu cầu nạp tài nguyên đều là GET tới máy cục bộ, không chứa phần mã lời nhắn.
+
+Trên điện thoại thật nên thử Safari và Chrome qua HTTPS, chú ý camera trước, âm lượng lúc chuyển sang video, bàn phím khi viết thư, chia sẻ qua ứng dụng và mở lại hũ. Ảnh xem trước đã tạo từ màn cảnh báo. Chưa kiểm tra bộ nhớ đệm của ứng dụng chat. Địa chỉ GitHub Pages hiện có thể gợi chủ đề. Chưa đo lại FPS cho cả hành trình mới.
+
+---
+
 # Kết quả kiểm tra bản dbab438 trước khi đổi màn chào
 
 ## Độ mượt

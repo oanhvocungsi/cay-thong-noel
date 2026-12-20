@@ -1,3 +1,4 @@
+import { incoming } from './postcard.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -504,7 +505,14 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now();
   quality.reset();
 });
-const only = new URLSearchParams(location.search).get('tro'); if (only && world.has(only)) { name = 'bạn'; opening.stop(); $('#intro').hidden = true; enter(only); } // link gửi bạn bè mở thẳng một trò
+// Các đường dẫn vào trò chơi vẫn mở độc lập với thư và hũ.
+const only = new URLSearchParams(location.search).get('tro');
+if (only && world.has(only)) {
+  name = 'bạn';
+  opening.stop();
+  $('#intro').hidden = true;
+  enter(only);
+} else incoming(opening);
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });
 
 // Mỗi lượt rảnh chỉ chuẩn bị một phần nhỏ để thao tác và video vẫn được ưu tiên.

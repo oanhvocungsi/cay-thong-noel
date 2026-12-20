@@ -94,3 +94,27 @@ export const THU = [
     "poem": "Hạt mầm nằm dưới tuyết sâu\nVẫn đang lặng lẽ bắt đầu nảy xanh\nĐường xa đâu phải đi nhanh\nĐi cùng hy vọng là thành mùa xuân"
   }
 ];
+
+export const HEN = {
+  hoiUoc: 'Bạn muốn ước điều gì?', uoc: 'Điều ước', gap: 'Gấp điều ước', xem: 'Đọc lại điều ước',
+  hoiOm: 'Bạn muốn ôm ai một cái?', nhan: 'Tên người nhận', gui: 'Tên người gửi', thu: 'Lời nhắn',
+  rieng: 'Ai có link cũng đọc được nhé', tao: 'Tạo link riêng', chep: 'Sao chép link',
+  chia: 'Chia sẻ', daChep: 'Đã sao chép link', thuChep: 'Chọn và sao chép đường dẫn bên dưới nhé.',
+  thieu: 'Bạn điền đủ các ô nhé.', sua: 'Sửa lời nhắn', mo: 'Mở thư', vao: 'Vào chơi thử',
+  hen: 'Hẹn bạn ngày 24/12 nha', hu: 'Hũ yêu thương', lai: 'Mở lại chiếc hũ', ngay: 'Chọn một ngôi sao để mở nhé.',
+  sau: 'Để sau', tiep: 'Tiếp tục', xong: 'Về dây ảnh', batDau: 'Về màn đầu',
+  anh: 'Ảnh', cay: 'Cây thông', laThu: 'Lá thư', dong: 'Đóng', duongDan: 'Link lời nhắn',
+  tam: 'Trình duyệt chặn lưu dữ liệu. Điều ước chỉ còn trong lần chơi này.'
+};
+
+export const SAO_GIAY = [
+  "Đêm nay ai cũng xứng đáng được ôm một cái. Phần của bạn đây! 🤗",
+  "Giáng sinh an lành. Bạn là món quà của ai đó, có khi họ ngại chưa nói thôi.",
+  "Hôm nay thử nhắn cho một người lâu rồi chưa nói chuyện nha.",
+  "Ăn cơm chưa? Ăn rồi thì giỏi, chưa thì đi ăn liền nha.",
+  "Nếu crush không nhắn, nhớ là vẫn có người mong tin bạn.",
+  "Chuyện chưa xong năm nay thì sang năm làm tiếp. Không ai phạt đâu.",
+  "Cảm ơn bạn vì những lần muốn bỏ cuộc mà vẫn ở lại.",
+  "Bỏ xuống một chuyện buồn trước 0 giờ nha. Năm mới không cần mang theo nó.",
+  "Chúc mừng năm mới 2027! Năm nay nhớ thương mình nhiều hơn năm ngoái một chút."
+];

@@ -62,6 +62,14 @@ export class Story {
       if (alpha === 1) {
         this.w.root.querySelector('.dust').hidden = true;
         this.album.box.querySelector('.scroll').hidden = true;
+        this.soundBar = document.querySelector('#sound');
+        this.wasHidden = this.soundBar.hidden;
+        this.soundBar.hidden = true;
+        const music = this.w.sound;
+        if (music.ctx) {
+          music.bus.gain.cancelScheduledValues(music.ctx.currentTime);
+          music.bus.gain.setValueAtTime(0, music.ctx.currentTime);
+        }
         this.view = 'dark';
       }
       return true;
@@ -69,6 +77,7 @@ export class Story {
     const age = this.time - 3.9;
     if (age < 0) return true;
     if (this.view === 'dark') {
+      this.soundBar.hidden = this.wasHidden;
       this.root.classList.add('lit');
       this.view = 'flame';
     }
@@ -159,6 +168,7 @@ export class Story {
   }
 
   stop() {
+    if (this.view === 'dark') this.soundBar.hidden = this.wasHidden;
     this.w.sound.quiet(false);
     document.querySelector('#tune').hidden = this.w.sound.list.length < 2;
     this.root.remove();

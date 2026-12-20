@@ -37,7 +37,7 @@
 .envelope span { z-index: 3; position: absolute; left: 50%; top: 53%; translate: -50% -50%; animation: light-in .15s .75s reverse forwards; }
 @keyframes flap { to { transform: rotateX(176deg); } }
 @keyframes unfold { to { transform: translateY(-60%); } }
-.letter-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; padding: calc(var(--top) + 52px) 14px calc(var(--bottom) + 24px); display: flex; background: #1b080887; animation: light-in .65s both; }
+.letter-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 14px calc(var(--bottom) + 24px); display: flex; background: #1b080887; animation: light-in .65s both; }
 .page-letter { position: relative; margin: auto; width: min(100%, 610px); padding: clamp(24px,5vw,44px) clamp(22px,5vw,44px); border-radius: 3px; background: radial-gradient(ellipse at center, #fffaec 30%, #ffefcc 87%, #efcd9b); color: #4d2a20; box-shadow: 0 24px 64px #1005009c, inset 0 0 38px #c7904e36; font: 400 clamp(20px,2.95vh,25px)/1.38 "Patrick Hand",cursive; animation: open-paper .55s var(--ease) both; }
 .page-letter::before { content: ""; position: absolute; inset: 9px; border: 1px solid #bf845851; pointer-events: none; }
 .page-letter p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -57,4 +57,83 @@
 .finish-letter { display: block; position: sticky; bottom: 0; margin: 0 auto; background: #743425; color: #fff4db; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .fireside *, .fireside ::before, .fireside ::after { animation: none !important; }
+}
+
+.return-tabs { position: fixed; display: flex; gap: 4px; left: max(8px,env(safe-area-inset-left)); top: var(--top); z-index: 3; padding: 2px; border-radius: 28px; background: #220e1ee8; box-shadow: inset 0 0 0 1px #ffe0c359; }
+.return-tabs button { min-width: 44px; min-height: 44px; font-size: 16px; background: transparent; color: #fff0ce; padding: 6px 12px; box-shadow: none; }
+.return-tabs button[aria-pressed="true"] { background: #ffe2a2; color: #542219; }
+@media (max-width: 420px) {
+  .return-tabs button { font-size: 15px; padding: 6px 9px; }
+}
+@media (max-width: 350px) {
+  .return-tabs { gap: 0; left: 4px; }
+  .return-tabs button { font-size: 14px; padding: 4px 7px; }
+  body.in-box #sound { right: 4px; gap: 4px; }
+}
+.kept-tree { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(#43234f,#160e24); padding: calc(var(--top) + 56px) 8px var(--bottom); z-index: 2; }
+.kept-frame { position: relative; height: min(100%, 172vw); aspect-ratio: 9/16; flex-shrink: 1; min-height: 0; }
+.kept-frame canvas { display: block; height: 100%; width: auto; max-width: 100%; border-radius: 12px; box-shadow: 0 6px 32px #0c051999; }
+.next-post { margin-top: 8px; }
+.wish-star,.flying-star { position: absolute; left: 32%; top: 48%; width: 56px; height: 56px; translate: -50% -50%; padding: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 10px #ffb323); }
+.wish-star::before,.flying-star::before,.paper-star::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0,65% 32%,100% 39%,75% 65%,80% 100%,50% 82%,20% 100%,25% 65%,0 39%,35% 32%); background: conic-gradient(from 0deg,#fff5b1 36deg,#ffb626 36deg 72deg,#ffdd57 72deg 108deg,#ffae24 108deg 144deg,#ffdc5b 144deg 180deg,#ee961c 180deg 216deg,#ffd34c 216deg 252deg,#fbae22 252deg 288deg,#ffe873 288deg 324deg,#ffca2c 324deg); }
+.flying-star { left: 50%; top: 50%; pointer-events: none; }
+.wish-star.landing { animation: land 1s var(--ease) both; }
+@keyframes land { from { transform: translate(-28vw,-28vh) rotate(-140deg) scale(.3); } }
+.wish-note { position: absolute; width: min(92%,340px); left: 50%; top: 57%; translate: -50% 0; padding: 14px; border-radius: 12px; background: #fff3cf; color: #622220; font: 20px/1.25 "Patrick Hand", cursive; overflow-wrap: anywhere; white-space: pre-wrap; text-align: center; max-height: 41%; overflow: auto; box-shadow: 0 10px 30px #31132866; }
+.post-wrap, .direct-post { position: absolute; inset: 0; display: flex; overflow: auto; overscroll-behavior: contain; background: #180d11a8; padding: 10px 14px var(--bottom); }
+.direct-post { position: fixed; z-index: 4; padding-top: var(--top); background: radial-gradient(ellipse at 48% 42%,#75402b 0%,#341b21 52%,#140d16 92%); }
+.post-panel { width: min(100%,445px); grid-template-columns: minmax(0,1fr); margin: auto; display: grid; gap: 14px; padding: clamp(20px,4vw,32px); border-radius: 20px; box-shadow: 0 20px 72px #15070988,inset 0 0 0 1px #e0a45866; background: linear-gradient(145deg,#532a23f5,#2e161bf7); color: #fff3d8; }
+#world .post-panel h2, .direct-post h2 { font: 400 clamp(27px,4.5vh,36px)/1.2 "Patrick Hand",cursive; text-align: center; color: #ffdda1; outline: 0; }
+.post-field { display: grid; gap: 3px; font-size: 17px; }
+.post-field small { text-align: right; color: #ffd4a8; font-variant-numeric: tabular-nums; }
+.post-panel input, .post-panel textarea { font: 500 17px/1.3 "Baloo 2",sans-serif; width: 100%; min-width: 0; min-height: 46px; padding: 10px 14px; color: #44201e; background: #fff4de; border: none; border-radius: 10px; }
+.post-panel textarea { resize: vertical; min-height: 100px; }
+.post-actions { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.post-actions button { font-size: 17px; padding: 9px 18px; }
+.later,.reopen { background: none; color: #ffe2bf; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
+.mail-warning,.post-status { font-size: 16px; text-align: center; }
+.post-status:empty { display: none; }
+.reopen { position: absolute; bottom: calc(var(--bottom) + 22px); left: 50%; translate: -50% 0; font-size: 16px; z-index: 2; }
+#opening:not([data-step="idle"]) .reopen { display: none; }
+.incoming { display: grid; grid-template-columns: minmax(0,1fr); width: min(100%, 600px); margin: auto; justify-items: center; text-align: center; gap: 20px; }
+.incoming .envelope { position: relative; inset: auto; translate: none; }
+.incoming .envelope * { animation: none !important; }
+.addressee { max-width: 82vw; color: #ffe7bf; font: 32px/1.25 "Patrick Hand",cursive; overflow-wrap: anywhere; }
+.incoming .received { width: 100%; text-align: left; overflow-wrap: anywhere; display: grid; gap: 18px; }
+.direct-post .received h2 { text-align: left; color: #832e22; }
+.received .sender { text-align: right; color: #832e22; }
+.received button { justify-self: center; color: #fff8e9; background: #642319; }
+.jar-panel { background: radial-gradient(ellipse at 50% 40%,#603626,#2b1319); text-align: center; justify-items: center; }
+.glass-jar { position: relative; display: grid; grid-template-columns: repeat(3,1fr); margin: 32px auto 0; padding: 20px 10px 16px; gap: 4px; width: min(100%, 267px, 48vh); min-width: 214px; border-radius: 28% 28% 17% 17% / 19% 19% 12% 12%; border: 2px solid #fff0caaf; background: linear-gradient(95deg,#fff4d351,#ffffff06 18%,#fff0bd14 68%,#ffecb44d 89%,#d9eaff36); box-shadow: inset 0 -7px 5px #ffefcb5e, inset 6px 1px 11px #fff8c937,0 13px 25px #0c000988; }
+.glass-jar::before,.glass-jar::after { content: ""; position:absolute; left: 50%; translate: -50% 0; }
+.glass-jar::before { z-index: 1; width: 77%; height: 23px; border-radius: 7px; background: repeating-linear-gradient(#c78244 0 3px,#df9e5d 3px 7px,#b75a31 7px 9px); top: -29px; box-shadow: inset 0 0 0 2px #f5ba76,0 4px 4px #2101096b; }
+.glass-jar::after { width: 69%; top: -10px; height: 16px; border-radius: 8px; background: linear-gradient(#f04c38,#a52726 65%,#7b1818); }
+.paper-star { position: relative; padding: 0; background: transparent; box-shadow: none; aspect-ratio: 1; min-height: 50px; width: 100%; filter: drop-shadow(0 3px 3px #1e01069c); }
+.paper-star span { position: relative; display: block; padding-top: 10%; font: 800 clamp(13px,2.2vh,16px) "Baloo 2",sans-serif; color: #4f1f0a; }
+.paper-star:nth-child(2n)::before { rotate: 8deg; }
+.paper-star:nth-child(3n)::before { rotate: -8deg; }
+.paper-star:disabled { opacity: .76; filter: grayscale(1) sepia(.4); }
+.paper-star:disabled::after { content: ""; position: absolute; width: 6px; height: 7px; left: calc(50% - 5px); top: 14%; border: 2px solid #5c2b22; border-radius: 6px 6px 2px 2px; box-shadow: 0 4px #5c2b22; }
+.paper-star[aria-pressed="true"] { filter: drop-shadow(0 0 9px #ffd458); }
+.daily { min-height: 4.1em; display: grid; align-items: center; line-height: 1.32; font-size: 18px; text-wrap: balance; }
+@media (max-height: 700px) {
+  .post-panel { padding: 16px; gap: 8px; }
+  .glass-jar { width: 218px; }
+  .post-panel textarea { min-height: 78px; }
+}
+@media (max-height: 460px) {
+  #opening .reopen { top: var(--top); bottom: auto; left: 12px; translate: 0; }
+}
+
+/* Cuộn bên dưới thanh điều hướng để các nút không phủ lên ảnh hay thư. */
+.line .scroll, .post-wrap, .letter-scroll { top: calc(var(--top) + 56px); }
+.line header { padding-top: 10px; }
+.line .scroll:focus-visible, .letter-scroll:focus-visible { outline: 2px solid #ffdfa8; outline-offset: -3px; }
+.kept-frame { max-width: 100%; }
+@media (max-width: 390px) {
+  .hang .king { left: -14px; width: 56px; }
+}
+@media (max-height: 480px) {
+  .wish-star { width: 44px; height: 44px; min-height: 44px; }
+  .wish-note { font-size: 16px; padding: 6px; }
 }
