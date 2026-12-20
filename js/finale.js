@@ -2,6 +2,7 @@
 import { drawFolk } from './snowfolk.js';
 import { Village } from './village.js';
 import { notesFor } from './notes.js';
+import { Story } from './story.js';
 import { basket } from './basket.js';
 import { score } from './people.js';
 import { cl, dot } from './shapes.js';
@@ -19,7 +20,7 @@ const today = () => { const d = new Date(); return `${d.getDate()}/${d.getMonth(
 const still = (id, opt) => { const c = document.createElement('canvas'); c.width = 260; c.height = 280; drawFolk(c.getContext('2d'), id, 130, 262, 220, opt); return c; };
 export class Finale {
   constructor(world) { this.w = world; this.cards = []; }
-  stop() { this.cards = []; this.box = null; this.tree?.close?.(); this.tree = this.best = null; }
+  stop() { this.story?.stop(); this.story = null; this.cards = []; this.box = null; this.tree?.close?.(); this.tree = this.best = null; }
   async open(box) {
     const { w } = this; this.box = box; this.notes = notesFor(w.stats); box.innerHTML = '<canvas class="town" aria-hidden="true"></canvas><div class="scroll" tabindex="0"><header><h2></h2><p></p></header><div class="ropes"></div><footer></footer></div>';
     box.querySelector('h2').textContent = `Giáng sinh của ${w.name}`; box.querySelector('header p').textContent = LOI_CHUC; this.cards = [];
@@ -36,7 +37,7 @@ export class Finale {
       const card = add(icon, note.slice(icon.textContent.length + 1), 'memo');
       card.style.backgroundColor = ['#fff1a6', '#ffc9cd', '#bcebdc'][i];
     });
-    const surprise = add(basket(), DAY_ANH.nhan, 'surprise', () => this.onGift?.());
+    const surprise = add(basket(), DAY_ANH.nhan, 'surprise', () => this.story.start());
     surprise.setAttribute('aria-label', DAY_ANH.nhan);
     const scroll = box.querySelector('.scroll'), hint = document.createElement('button');
     hint.className = 'more-below'; hint.type = 'button'; hint.textContent = DAY_ANH.cuon + ' ↓';
@@ -48,6 +49,7 @@ export class Finale {
     scroll.onscroll = this.checkHint;
     const foot = box.querySelector('footer'), b = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.textContent = text; k.className = cls; k.onclick = f; foot.append(k); return k; };
     const save = b('Lưu ảnh kỷ niệm', async () => { save.disabled = true; try { await w.save(await this.poster(), w.name); } catch (e) { console.warn(e); w.toast('Chưa tạo được ảnh. Bạn chụp màn hình giúp mình nhé.'); } save.disabled = false; }); b('Chia sẻ', () => document.querySelector('#share').click(), 'quiet'); b('Chơi lại', () => w.again(), 'quiet');
+    this.story = new Story(this);
     this.layout();
     try {
       const bitmap = await createImageBitmap(await w.card());
@@ -88,6 +90,7 @@ export class Finale {
     this.checkHint();
   }
   update(dt, t) { // tuyết rơi nhẹ trước phố
+    if (this.story?.update(dt)) return;
     const { x, W, H, flakes, calm } = this.w; x.clearRect(0, 0, W, H); for (const f of flakes) { if (!calm) f.y += f.v * dt * 1.6; if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); } dot(x, f.x * W + Math.sin(t * 0.6 + f.p) * 14, f.y * H, f.r * 1.1, [255, 250, 255], 0.5); }
   }
   // Ảnh dọc 1080x1920 để đăng story: bốn ảnh, cây tên và ghi chú

@@ -15,7 +15,7 @@ const types = {
 const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1) || 'index.html';
-    if (!/^(index\.html|style\.css|world\.css|noi-dung\.js|(?:media|fonts|vendor|js|tro-choi)\/[\w./-]+)$/.test(path) || path.includes('..')) throw Error();
+    if (!/^(index\.html|style\.css|world\.css|story\.css|noi-dung\.js|(?:media|fonts|vendor|js|tro-choi)\/[\w./-]+)$/.test(path) || path.includes('..')) throw Error();
     const file = resolve(root, path);
     const { size } = await stat(file);
     const type = types[extname(file)];

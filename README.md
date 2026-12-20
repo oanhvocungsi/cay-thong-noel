@@ -27,3 +27,5 @@ Vào [trang kèm thông số](http://127.0.0.1:4187/?thongso) để xem FPS khi 
 - Phông chữ chính, mô hình, Three.js và media đi kèm mã nguồn. Phông Anton và Chakra Petch lấy từ google/fonts, kèm giấy phép OFL trong thư mục fonts. Âm thanh mở đầu được tổng hợp bằng Web Audio.
 
 Xem [kết quả đo và giới hạn thử nghiệm](KIEM-TRA.md).
+
+Chữ viết tay dùng [Patrick Hand](https://github.com/google/fonts/tree/main/ofl/patrickhand), lưu tại máy cùng [giấy phép OFL](fonts/PatrickHand-Regular-OFL.txt).

@@ -54,3 +54,43 @@ export const GHI_CHU = [
 export const DAY_ANH = {
   nhan: 'Bấm vào để nhận yêu thương', cuon: 'Cuộn xuống', cay: 'Cây thông tên bạn'
 };
+
+export const LO_SUOI = {
+  hoi: 'Năm nay của bạn thế nào?',
+  ky: 'Hai người thương bạn',
+  goiY: 'Một người thì trọn vẹn, không sứt mẻ miếng nào. Một người thì chẳng bao giờ đi về hướng Bắc. Đoán xem là ai?',
+  trang: 'Trăng tròn', laBan: 'La bàn', xem: 'Chạm để hiện hết', tiep: 'Tiếp tục'
+};
+
+export const THU = [
+  {
+    "mood": "Vui lắm",
+    "text": "{tên} ơi, nhìn mặt là biết năm nay có chuyện vui rồi. Khai mau, ai làm bạn cười hoài vậy?\nGiữ niềm vui này kỹ nha. Mai mốt có ngày trời âm u thì lấy ra sưởi lại. Nhớ chia cho người bên cạnh một ít, vì niềm vui càng chia càng nhiều.",
+    "poem": "Chúc cho mắt biếc còn cười\nChúc cho đôi má hồng tươi quanh năm\nGặp người mình quý, ôm chầm\nĐể yêu thương ấy âm thầm nở hoa"
+  },
+  {
+    "mood": "Hơi mệt",
+    "text": "{tên} ơi, cảm ơn bạn vì đã đi được tới tận hôm nay. Có những ngày chẳng ai biết bạn đã cố nhiều thế nào.\nTối nay không cần giỏi giang gì cả. Ngồi đây một chút thôi, chuyện ngày mai để mai tính.",
+    "poem": "Năm nay bạn mệt nhiều không\nNgồi đây sưởi chút lửa hồng đã nha\nTuyết rơi trắng cả mái nhà\nCó người thương bạn thật thà, biết không"
+  },
+  {
+    "mood": "Cô đơn chút",
+    "text": "{tên} ơi, Noel mà ngồi một mình hả? Crush chưa nhắn thì để tụi mình nhắn trước nè.\nMột mình không có nghĩa là không ai thương. Có khi người thương bạn đang ngại, chưa biết mở lời sao thôi. Tối nay ghế bên cạnh có tụi mình ngồi rồi, không còn trống nữa đâu.",
+    "poem": "Đêm nay gió lạnh ngoài hiên\nTrong này có chiếc ghế liền bên nhau\nAi rồi cũng gặp mai sau\nMột người nắm chặt tay, đau cũng cười"
+  },
+  {
+    "mood": "Crush lơ mình",
+    "text": "{tên} ơi, crush xem tin nhắn rồi không trả lời hả? Đau nhẹ ha. Thôi, không ghẹo nữa.\nThương một người mà không được thương lại, không phải vì bạn chưa đủ tốt. Chỉ là chuyến xe đó không đi về nhà bạn thôi. Bạn đã dám thương thật lòng, mà người dám như vậy không nhiều đâu. Cứ buồn hết tối nay đi, mai tụi mình vẫn ở phe bạn.",
+    "poem": "Người ta lỡ hẹn chiều xưa\nMình về kẻo ướt cơn mưa cuối mùa\nThương mình trước đã, cho vừa\nRồi mai có kẻ đón đưa tận nhà"
+  },
+  {
+    "mood": "Đang yêu",
+    "text": "{tên} ơi, đang yêu hả? Hèn gì nãy giờ cười miết, tụi mình ghen tị ghê.\nNói nhỏ nè: tối nay bỏ điện thoại xuống mười phút, nhìn người ta cho kỹ, rồi nói câu bạn hay định nói mà ngại. Hạnh phúc không cần lớn. Có người hỏi \"ăn cơm chưa\" mỗi ngày là giàu lắm rồi.",
+    "poem": "Nắm tay đi hết mùa đông\nRồi qua xuân tới, mình trồng chung cây\nMỗi ngày góp một chút đầy\nTrăm năm vẫn ngỡ mới ngày vừa quen"
+  },
+  {
+    "mood": "Đang cố gắng",
+    "text": "{tên} ơi, đường còn dài mà bạn vẫn đang đi, vậy là giỏi rồi.\nĐừng so mình với người ta trên mạng. Họ đăng lúc tới nơi, đâu ai đăng lúc ngồi khóc giữa đường. Nghỉ một chút rồi đi tiếp nha. Chậm cũng được, miễn là đừng bỏ rơi chính mình.",
+    "poem": "Hạt mầm nằm dưới tuyết sâu\nVẫn đang lặng lẽ bắt đầu nảy xanh\nĐường xa đâu phải đi nhanh\nĐi cùng hy vọng là thành mùa xuân"
+  }
+];
