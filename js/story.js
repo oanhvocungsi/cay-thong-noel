@@ -1,5 +1,5 @@
 import { LO_SUOI as COPY, THU } from '../noi-dung.js';
-import { Hearth } from './hearth.js';
+import { Hearth, ROOM_LIT_AT } from './hearth.js';
 
 export function el(tag, cls = '', text = '') {
   const node = document.createElement(tag);
@@ -49,7 +49,7 @@ export class Story {
     this.nextCrackle = 0;
     this.view = 'fade';
     document.fonts.load('24px "Patrick Hand"', 'Để yêu thương').catch(() => {});
-    this.fire = new Hearth(this.canvas, this.album.best?.c, this.w.calm);
+    this.fire = new Hearth(this.canvas, this.album.shots, this.w.calm);
   }
 
   update(dt) {
@@ -83,7 +83,11 @@ export class Story {
     }
     this.fire.draw(age);
     if (this.time >= this.nextCrackle) this.crackle();
-    if (this.view === 'flame' && age > 3.45) this.ask();
+    if (this.view === 'flame' && age >= ROOM_LIT_AT) {
+      this.w.sound.byFire({ restart: true });
+      this.view = 'warm';
+    }
+    if (this.view === 'warm' && age > 3.45) this.ask();
     if (this.view === 'envelope' && this.time >= this.openAt) this.showLetter();
     if (this.view === 'writing') this.write(this.time - this.writeAt);
     return true;
@@ -107,6 +111,7 @@ export class Story {
     const title = el('h2', '', COPY.hoi);
     choices.append(...THU.map(letter => button(letter.mood, () => {
       this.letter = letter;
+      this.w.sound.byFire({ reading: true });
       this.view = 'envelope';
       this.openAt = this.time + (this.w.calm ? .05 : 1.8);
       this.content.replaceChildren(envelope());
@@ -120,21 +125,16 @@ export class Story {
 
   showLetter(instant = false) {
     const paper = el('article', 'page-letter'), prose = el('p'), verse = el('p','verse');
-    const signature = el('div', 'signature'), seals = el('div', 'wax');
-    const hint = el('p', 'riddle', COPY.goiY);
-    hint.hidden = true;
+    const signature = el('div', 'signature');
+    const names = el('div', 'signers');
+    names.append(el('span', 'sign-moon', COPY.trang), el('span', 'sign-compass', COPY.laBan));
+    signature.append(
+      el('p', 'sign-off', COPY.ky),
+      el('p', 'byline', COPY.kiDanh),
+      names,
+      el('p', 'riddle', COPY.goiY)
+    );
     const finish = button(COPY.xem, () => this.write(Infinity), 'finish-letter');
-    for (const [icon, label] of [['moon', COPY.trang], ['compass', COPY.laBan]]) {
-      const seal = button('', () => {
-        hint.hidden = !hint.hidden;
-        for (const b of seals.children) b.setAttribute('aria-expanded', String(!hint.hidden));
-        if (!hint.hidden) hint.scrollIntoView({ block: 'nearest' });
-      }, 'seal ' + icon);
-      seal.setAttribute('aria-label', label);
-      seal.setAttribute('aria-expanded', 'false');
-      seals.append(seal);
-    }
-    signature.append(el('p', '', COPY.ky), seals, hint);
     this.decorate?.(signature);
     signature.hidden = true;
     paper.append(prose, verse, finish, signature);

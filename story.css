@@ -16,7 +16,7 @@
 @media (max-width: 580px) {
   .mood-choices { grid-template-columns: repeat(2, 1fr); }
   .mood-choices button { font-size: 17px; padding: 9px 5px; }
-  .hearth { top: 34%; width: min(117vw, 86vh); }
+  .hearth { top: 35%; width: min(133vw, 82vh); }
   .moods { padding-bottom: max(var(--bottom), 6vh); }
 }
 @media (max-height: 550px) {
@@ -42,18 +42,19 @@
 .page-letter::before { content: ""; position: absolute; inset: 9px; border: 1px solid #bf845851; pointer-events: none; }
 .page-letter p { white-space: pre-wrap; overflow-wrap: anywhere; }
 @keyframes open-paper { from { opacity: .5; scale: .82; translate: 0 28px; } }
-.page-letter .verse { text-align: center; margin: 1.05em -.5em; color: #823c2c; transform: rotate(-1.4deg); font-size: min(1.04em,5.35vw); }
-.signature { display: grid; justify-items: center; gap: 12px; text-align: center; }
-.signature > p:first-child { color: #68231b; font-size: 1.14em; }
-.wax { display: flex; gap: 24px; }
-.seal, .envelope span { width: 61px; height: 61px; border: 4px solid #93201d; border-radius: 49% 51% 53% 46%; padding: 0; box-shadow: inset 0 2px 3px #ffb5a6, inset 0 -5px 8px #69120e, 1px 3px 4px #3c0d116e; background: radial-gradient(ellipse at 32% 28%,#e34e3e,#9e1e19 66%); }
-.seal { position: relative; display: grid; place-items: center; }
-.seal::before,.seal::after { content: ""; position: absolute; border-radius: 50%; }
-.seal::before { width: 42px; height: 42px; border: 2px solid #7c120e; box-shadow: 0 1px #f58062, inset 0 2px 4px #721512; }
-.moon::after { width: 26px; height: 26px; background: radial-gradient(circle at 45% 34%,#fff3bd,#e49847); box-shadow: 0 2px 3px #701b0c; }
-.compass::after { width: 22px; height: 35px; background: linear-gradient(#b25938 47%,#ffe5a1 48%); clip-path: polygon(50% 0,86% 46%,100% 46%,50% 100%,0 46%,14% 46%); }
-.seal:focus-visible { outline-color: #60261b; }
-.riddle { font-size: .94em; color: #792e21; }
+.page-letter .verse { text-align: center; margin: 1.05em -.5em; color: #823c2c; transform: rotate(-1.4deg); font-size: min(1.04em,5.15vw); }
+.envelope span { width: 61px; height: 61px; border: 4px solid #93201d; border-radius: 49% 51% 53% 46%; padding: 0; box-shadow: inset 0 2px 3px #ffb5a6, inset 0 -5px 8px #69120e, 1px 3px 4px #3c0d116e; background: radial-gradient(ellipse at 32% 28%,#e34e3e,#9e1e19 66%); }
+.signature { display: grid; justify-items: center; gap: 9px; text-align: center; }
+.sign-off { color: #68231b; font-size: 1.09em; }
+.byline { display: flex; align-items: center; gap: .85em; font: 600 13px/1.4 "Baloo 2", sans-serif; letter-spacing: .075em; color: #8d4c29; text-transform: uppercase; }
+.byline::before, .byline::after { content: ""; width: clamp(24px, 7vw, 54px); height: 1px; background: #bd804f8c; }
+.signers { display: flex; justify-content: center; gap: clamp(18px, 6vw, 42px); margin-bottom: 5px; color: #7f291c; }
+.signers span { display: flex; align-items: center; gap: 4px; font: 400 clamp(20px, 5.5vw, 27px)/1.2 "Patrick Hand", cursive; transform: rotate(-4deg) skewX(-8deg); white-space: nowrap; }
+.signers span::before { content: ""; width: 1.6em; aspect-ratio: 1; background: center / contain no-repeat; transform: skewX(8deg) rotate(4deg); }
+.signers .sign-moon::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2222%22%20r%3D%2212.8%22%20fill%3D%22%23ffdc88%22%20stroke%3D%22%23bb7132%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M12%2023a11%2011%200%200%201%2011-11%22%20stroke%3D%22%23fff7ce%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M34%203l1.4%205.5L41%2010l-5.6%201.4L34%2017l-1.5-5.6L27%2010l5.5-1.5zM7%2025l1.2%204.8L13%2031l-4.8%201.2L7%2037l-1.2-4.8L1%2031l4.8-1.2z%22%20fill%3D%22%23ad5226%22%2F%3E%3C%2Fsvg%3E"); }
+.signers .sign-compass::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a5642f%22%20stroke-width%3D%221.5%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2213.5%22%20stroke-dasharray%3D%221%204.3%22%2F%3E%3Cpath%20d%3D%22M22%202v6m0%2028v6M2%2022h6m28%200h6%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M22%2010l5%2012-5%2013-5-13z%22%20fill%3D%22%238f4434%22%2F%3E%3Cpath%20d%3D%22M22%2010l5%2012H17z%22%20fill%3D%22%23dfb577%22%2F%3E%3Cpath%20d%3D%22M22%2035l5-13h-5z%22%20fill%3D%22%23df4228%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%222.5%22%20fill%3D%22%23ffdf96%22%20stroke%3D%22%23703623%22%2F%3E%3C%2Fsvg%3E"); }
+.signers span::after { content: ""; position: absolute; bottom: -.08em; left: 1.55em; width: 75%; height: .26em; border-top: 1.5px solid currentColor; border-radius: 55%; transform: rotate(-2deg); }
+#world .riddle { font-size: .91em; line-height: 1.32; color: #73402b; text-wrap: balance; max-width: 40ch; margin-bottom: .2em; }
 .finish-letter { display: block; position: sticky; bottom: 0; margin: 0 auto; background: #743425; color: #fff4db; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .fireside *, .fireside ::before, .fireside ::after { animation: none !important; }

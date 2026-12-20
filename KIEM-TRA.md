@@ -1,6 +1,15 @@
-# Bản xem thử trên nhánh codex/hanh-trinh-bi-mat
+# Kiểm tra hành trình Giáng sinh
 
-Chạy tại máy bằng Node.js và Chrome, chưa phát hành. Dùng `node --test kiem-tra/*.test.mjs` để chạy lại 50 bài kiểm thử. Bảy bài mới kiểm tra thứ tự note, dữ liệu trò chưa chơi, chữ và emoji trong link, dữ liệu hỏng, lịch mở sao và cấu trúc sáu thư.
+Dùng `node --test kiem-tra/*.test.mjs` để chạy 51 bài kiểm thử, bao gồm nhịp thơ và chuyển nhạc khi đọc thư.
+
+## Dây ảnh bên lò sưởi
+
+- Đã thử trên Chrome với các kích thước 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 844 × 390, 1280 × 720 và 1834 × 965. Dùng ảnh giả lập, gồm cả ảnh dọc và ảnh ngang.
+- Kiểm tra dây treo với 0, 1, 3, 4 và 8 ảnh. Mỗi ảnh được ghép vào nền một lần, giữ tỉ lệ và đủ khung hình. Những chỗ trống có sao giấy.
+- Khi phòng sáng, nhạc chuyển sang điệp khúc Jingle Bells. Đã kiểm tra khoảng lặng trước đó, nút tắt tiếng và nhạc nền khi quay lại thư.
+- Cả sáu khổ thơ đều hiển thị bốn dòng. Kiểm tra hai chữ ký và gợi ý hiện cùng lúc ở cuối thư, sau đó bấm Tiếp tục. Axe không báo lỗi WCAG 2.0/2.1 A và AA trong lá thư Đang yêu ở 390 × 844.
+
+## Hành trình trước khi chỉnh lò sưởi
 
 | Đợt | Đã thử tại máy |
 |---|---|

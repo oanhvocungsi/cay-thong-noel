@@ -4,7 +4,7 @@ const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = s => 12 * (+s.at
 const line = s => s.trim().split(/\s+/).map(q => { const [n, l] = q.split(':'); return [n === '-' ? 0 : midi(n), +l]; }); // "E5:1" là nốt và số phách
 export const SONGS = {
   jingle: {
-    bpm: 196, bar: 4, dance: true,
+    bpm: 196, bar: 4, dance: true, chorus: 64,
     tune: line(`G4:1 E5:1 D5:1 C5:1 G4:3 G4:1 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4
       G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:3 A4:1 A4:1 F5:1 E5:1 D5:1 G5:1 G5:1 G5:1 G5:1 A5:1 G5:1 F5:1 D5:1 C5:2 G5:2
       E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:1 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2
@@ -33,13 +33,45 @@ export class Music {
     this.ctx.resume().catch(() => {});
   }
   start() { if (this.playing || !this.list.length) return; this.unlock(); this.playing = true; this.load(); }
-  load() {
+  load({ beat = 0, volume = .8, fadeTime = .25 } = {}) {
     clearInterval(this.timer); for (const a of Object.values(this.audio)) a.pause(); const src = this.list[this.i].tep;
     if (!src.startsWith('tu-choi:')) { const a = (this.audio[src] ||= Object.assign(new Audio(src), { loop: true, volume: 0.6 })); a.muted = this.muted; a.currentTime = 0; a.play().catch(() => {}); this.fade(0); return; }
-    const song = SONGS[src.slice(8)]; if (!song || !this.ctx) return; this.song = song; this.at = this.ctx.currentTime + 0.12; this.beat = 0; this.fade(0.8); this.timer = setInterval(() => this.plan(), 90); this.plan();
-    let b = 0; this.notes = song.tune.map(([n, l]) => { const e = [b, n, l]; b += l; return e; }); this.len = b;
+    const song = SONGS[src.slice(8)];
+    if (!song || !this.ctx) return;
+    this.song = song;
+    this.at = this.ctx.currentTime + .12;
+    this.beat = beat;
+    let b = 0;
+    this.notes = song.tune.map(([n, l]) => {
+      const entry = [b, n, l];
+      b += l;
+      return entry;
+    });
+    this.len = b;
+    this.fade(volume, fadeTime);
+    this.timer = setInterval(() => this.plan(), 90);
+    this.plan();
   }
-  fade(v) { if (!this.ctx) return; const g = this.bus.gain, n = this.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(v, n, 0.25); }
+
+  // Vào điệp khúc sau khoảng lặng. Khi xem lại thư, tiếp tục nhạc đang phát.
+  byFire({ restart = false, reading = false } = {}) {
+    if (!this.playing) return;
+    const index = this.list.findIndex(track => track.tep === 'tu-choi:jingle');
+    if (index < 0) return this.quiet(false);
+    const volume = reading ? .32 : .58;
+    if (!restart && this.i === index) return this.fade(volume, .55);
+    this.i = index;
+    this.load({ beat: SONGS.jingle.chorus, volume, fadeTime: .72 });
+  }
+
+  fade(v, seconds = .25) {
+    if (!this.ctx) return;
+    // Ngừng xếp nốt khi màn hình tối để nhạc cũ không chồng lên điệp khúc.
+    this.paused = v === 0;
+    const g = this.bus.gain, n = this.ctx.currentTime;
+    g.cancelScheduledValues(n);
+    g.setTargetAtTime(v, n, seconds);
+  }
   next() { if (this.list.length < 2) return; this.i = (this.i + 1) % this.list.length; if (this.playing) this.load(); }
   toggle() { this.muted = !this.muted; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.04); for (const a of Object.values(this.audio)) a.muted = this.muted; return this.muted; }
   hush(hidden) { // trang bị ẩn thì ngừng, mở lại thì chơi tiếp
@@ -47,7 +79,7 @@ export class Music {
   }
   // Xếp lịch trước nửa phách một, để nhạc không vấp khi máy bận vẽ
   plan() {
-    if (!this.notes || this.ctx.state !== 'running') return; const { song, ctx } = this, sec = 60 / song.bpm; if (this.at < ctx.currentTime - 0.3) this.at = ctx.currentTime + 0.05;
+    if (this.paused || !this.notes || this.ctx.state !== 'running') return; const { song, ctx } = this, sec = 60 / song.bpm; if (this.at < ctx.currentTime - 0.3) this.at = ctx.currentTime + 0.05;
     while (this.at < ctx.currentTime + 0.35) {
       const b = this.beat % this.len, t = this.at, ch = CHORD[song.chords[Math.floor(b / song.bar) % song.chords.length]], inBar = b % song.bar, whole = b % 1 === 0;
       for (const [s, n, l] of this.notes) if (s >= b && s < b + 0.5 && n) this.bell(n + (song.dance ? 0 : 12), t + (s - b) * sec, Math.max(0.5, l * sec * 1.5), song.dance ? 0.16 : 0.13);

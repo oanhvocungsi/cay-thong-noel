@@ -50,7 +50,8 @@ export class Journey extends Story {
     this.treeView.hidden = page !== 'tree';
     this.treeView.replaceChildren();
     this.hint.hidden = true;
-    this.w.sound.quiet(story);
+    if (story) this.w.sound.byFire({ reading: !!this.letter });
+    else this.w.sound.quiet(false);
     document.querySelector('#tune').hidden = story || this.w.sound.list.length < 2;
     this.tabs.hidden = false;
     this.mark(album ? 0 : story && this.letter ? 2 : story ? -1 : 1);

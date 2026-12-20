@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { encodeMail, decodeMail, unlocked } from '../js/keepsakes.js';
-import { THU, SAO_GIAY } from '../noi-dung.js';
+import { Music, SONGS } from '../js/music.js';
+import { THU, SAO_GIAY, NHAC } from '../noi-dung.js';
 
 test('Liên kết chỉ chứa fragment base64url, bảo toàn dấu, emoji và xuống dòng', () => {
   const to = 'Bạn 💕', message = 'Chúc bạn an lành!\n🎄 <b>Thương</b> #&?%', from = 'Người gửi';
@@ -32,10 +33,30 @@ test('Hũ mở theo ngày địa phương từ 24/12/2026 tới 01/01/2027', () 
   assert.equal(unlocked(new Date(2028, 0, 1)), 9);
 });
 
-test('Sáu lá thư có tên và bốn dòng thơ riêng', () => {
+test('Sáu lá thư có tên và bốn dòng thơ lục bát riêng', () => {
   assert.equal(new Set(THU.map(l => l.mood)).size, 6);
+  assert.equal(new Set(THU.map(l => l.poem)).size, 6);
   for (const l of THU) {
     assert.equal(l.text.split('{tên}').length, 2);
-    assert.equal(l.poem.split('\n').length, 4);
+    assert.deepEqual(l.poem.split('\n').map(line => line.trim().split(/\s+/).length), [6, 8, 6, 8], l.mood);
   }
+});
+
+test('Lửa sáng vào điệp khúc, đọc thư chỉ giảm âm lượng và giữ chế độ tắt tiếng', () => {
+  const music = new Music(NHAC);
+  const starts = [], fades = [];
+  music.load = opts => starts.push(opts);
+  music.fade = volume => fades.push(volume);
+  music.byFire({ restart: true });
+  assert.equal(starts.length, 0);
+  music.next();
+  music.playing = true;
+  music.toggle();
+  music.byFire({ restart: true });
+  assert.equal(music.list[music.i].tep, 'tu-choi:jingle');
+  assert.equal(starts[0].beat, SONGS.jingle.chorus);
+  music.byFire({ reading: true });
+  assert.equal(starts.length, 1);
+  assert.ok(fades[0] > 0 && fades[0] < starts[0].volume);
+  assert.ok(music.muted);
 });

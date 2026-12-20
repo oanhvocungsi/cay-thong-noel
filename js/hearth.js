@@ -1,5 +1,77 @@
-// Phông gỗ, khung ảnh, cửa sổ và ghế chỉ vẽ một lần ở hệ tọa độ 960 × 600.
-function room(c, photo) {
+// Ảnh và dây đèn được ghép một lần vào nền phòng, không vẽ lại từng ảnh theo nhịp lửa.
+function hangMemories(c, shots) {
+  const slots = Math.max(4, shots.length);
+  const step = 448 / slots;
+  const cordY = x => 52 + 28 * (1 - ((x - 480) / 238) ** 2);
+  c.save();
+  c.imageSmoothingQuality = 'high';
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(242, 52);
+  c.quadraticCurveTo(480, 108, 718, 52);
+  c.lineWidth = 5;
+  c.strokeStyle = '#3b1915';
+  c.stroke();
+  c.lineWidth = 2;
+  c.strokeStyle = '#f0b363';
+  c.stroke();
+
+  // Các khoảng chưa có ảnh được lấp bằng sao giấy, kể cả khi máy không chụp được.
+  const positions = shots.length < 4 ? [1, 3, 0].slice(0, shots.length).sort() : null;
+  for (let i = 0; i < slots; i++) {
+    const x = 480 + (i - (slots - 1) / 2) * step;
+    const photo = shots[positions ? positions.indexOf(i) : i]?.c;
+    c.save();
+    c.translate(x, cordY(x));
+    if (photo?.width && photo.height) {
+      const maxWidth = Math.min(89, step * .79);
+      const maxHeight = Math.min(99, maxWidth * 1.4);
+      const edge = maxWidth * .052;
+      // Giữ đủ khuôn hình, kể cả ảnh dọc chụp từ màn hình điện thoại.
+      const scale = Math.min((maxWidth - 2 * edge) / photo.width, (maxHeight - 3.6 * edge) / photo.height);
+      const w = photo.width * scale, h = photo.height * scale;
+      const width = w + 2 * edge, height = h + 3.6 * edge;
+      c.rotate([-.115, .072, -.065, .105][i % 4]);
+      c.shadowColor = '#1b0909b0';
+      c.shadowBlur = 8;
+      c.shadowOffsetY = 5;
+      c.fillStyle = ['#fff5da', '#f8eadb', '#f8f1e5', '#fbeed2'][i % 4];
+      c.fillRect(-width / 2, 1, width, height);
+      c.shadowColor = 'transparent';
+      c.drawImage(photo, -w / 2, edge + 1, w, h);
+      c.rotate(i % 2 ? -.13 : .12);
+      const peg = Math.min(1, width / 70);
+      c.scale(peg, peg);
+      c.fillStyle = '#713516'; c.fillRect(-4, -7, 9, 22);
+      c.fillStyle = '#f9bf72'; c.fillRect(-4, -8, 7, 21);
+      c.fillStyle = '#a75220'; c.fillRect(-4, 0, 7, 3);
+    } else {
+      const drop = i % 2 ? 37 : 54;
+      c.fillStyle = '#ffdf98'; c.fillRect(-1, 0, 2, drop);
+      c.translate(0, drop);
+      glow(c, 0, 0, 44, '#ffb83394');
+      c.beginPath();
+      for (let j = 0; j < 10; j++) {
+        const angle = j * Math.PI / 5, r = j % 2 ? 11 : 24;
+        c.lineTo(Math.sin(angle) * r, -Math.cos(angle) * r);
+      }
+      c.fillStyle = '#ffda65'; c.fill();
+      c.strokeStyle = '#fff2b7'; c.stroke();
+    }
+    c.restore();
+  }
+  for (let i = 0; i <= slots; i++) {
+    const x = 256 + i * step, y = cordY(x);
+    c.fillStyle = '#55301e'; c.fillRect(x-2, y, 4, 9);
+    glow(c, x, y+10, 23, '#ffba39cd');
+    c.fillStyle = '#fff7b5';
+    c.beginPath(); c.ellipse(x, y+10, 4, 5.5, 0, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
+// Phông gỗ, cửa sổ và ghế ở hệ tọa độ 960 × 600.
+function room(c, shots) {
   const rect = (a,b,w,h,color,r=0) => {
     c.fillStyle = color;
     c.beginPath(); c.roundRect(a,b,w,h,r); c.fill();
@@ -68,19 +140,10 @@ function room(c, photo) {
   wood(254,189,454,34); wood(271,219,413,14);
   wood(271,451,413,32);wood(258,477,439,19);
   garland(277,209,195,24);garland(474,209,197,24);
-  for(const x of [325,361,592,628]){
-    const y=x%5?158:144;
-    rect(x,y,15,189-y,'#ffe2aa',4);oval(x+7,y-8,4,9,'#fff2b1');
-    glow(c,x+7,y-7,48,'#ffc343a6');
-  }
-  rect(410,36,134,152,'#351615',5); rect(415,40,124,143,'#d1944a',4);
-  rect(420,45,114,133,'#632a1d');rect(424,49,106,125,'#f9d99a');
-  if(photo){
-    const z=Math.max(92/photo.width,111/photo.height), w=92/z,h=111/z;
-    c.drawImage(photo,(photo.width-w)/2,(photo.height-h)/2,w,h,431,56,92,111);
-  }else{
-    c.save(); rect(431,56,92,111,'#224656'); c.clip();
-    oval(492,88,17,17,'#ffd896'); oval(476,165,68,38,'#e4edf8'); c.restore();
+  hangMemories(c, shots);
+  for (const x of [242, 718]) {
+    for (const dir of [-1, 1]) oval(x + dir*10, 50, 13, 8, '#d83132', dir * .32);
+    oval(x, 52, 5, 6, '#ffbd65');
   }
   // Đèn đọc sách và ghế bành
   rect(831,118,8,287,'#46211d');oval(835,436,48,11,'#45231c');
@@ -116,13 +179,15 @@ function glow(c,x,y,r,color) {
   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
 }
 
+export const ROOM_LIT_AT = 2.35;
+
 export class Hearth {
-  constructor(canvas, photo, calm) {
+  constructor(canvas, shots, calm) {
     this.calm = calm;
     const k = Math.min(1.75, (innerWidth * devicePixelRatio) / 960 + .35);
     const base = this.base = document.createElement('canvas');
     canvas.width = base.width = 960*k; canvas.height = base.height = 600*k;
-    const bg = base.getContext('2d'); bg.scale(k,k); room(bg,photo);
+    const bg = base.getContext('2d'); bg.scale(k,k); room(bg,shots);
     this.c=canvas.getContext('2d'); this.c.scale(k,k);
   }
 
@@ -130,7 +195,7 @@ export class Hearth {
     if (this.done || time < (this.next || 0)) return;
     this.next = time + .035;
     const c=this.c, t=this.calm ? 1 : time;
-    const power=Math.min(1, .035+time*time*1.4), light=Math.min(1,Math.max(0,(time-.5)/1.85));
+    const power=Math.min(1, .035+time*time*1.4), light=Math.min(1,Math.max(0,(time-.5)/(ROOM_LIT_AT-.5)));
     c.clearRect(0,0,960,600);c.globalAlpha=light;
     c.drawImage(this.base,0,0,960,600);
     for(let i=0;i<60;i++){

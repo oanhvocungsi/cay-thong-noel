@@ -25,11 +25,14 @@ export class Finale {
     this.tree?.close?.();
     this.story = this.box = this.tree = this.best = this.checkHint = null;
     this.cards = [];
+    this.shots = [];
   }
   async open(box) {
     const { w } = this; this.box = box; this.notes = notesFor(w.stats); box.innerHTML = '<canvas class="town" aria-hidden="true"></canvas><div class="scroll" tabindex="0"><header><h2></h2><p></p></header><div class="ropes"></div><footer></footer></div>';
     box.querySelector('h2').textContent = `Giáng sinh của ${w.name}`; box.querySelector('header p').textContent = LOI_CHUC; this.cards = [];
-    const shots = w.photos.shots.slice(0, 8), add = (node, label, cls = '', big = null) => { const f = document.createElement('figure'); f.className = `hang ${cls}`; f.innerHTML = '<s></s>'; const k = document.createElement('figcaption'); k.textContent = label; f.append(node, k); if (big) { f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', `Phóng to ảnh: ${label}`); f.onclick = big; f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(); } }; } f.ratio = node.width && node.height ? node.width / node.height : 0.75; this.cards.push(f); return f; };
+    this.shots = w.photos.shots.slice(0, 8);
+    const { shots } = this;
+    const add = (node, label, cls = '', big = null) => { const f = document.createElement('figure'); f.className = `hang ${cls}`; f.innerHTML = '<s></s>'; const k = document.createElement('figcaption'); k.textContent = label; f.append(node, k); if (big) { f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', `Phóng to ảnh: ${label}`); f.onclick = big; f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(); } }; } f.ratio = node.width && node.height ? node.width / node.height : 0.75; this.cards.push(f); return f; };
     const copy = c => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); return n; }, zoom = c => c.toBlob(b => b && w.big(b), 'image/jpeg', 0.92);
     this.best = shots.reduce((a, s) => !a || s.smile > a.smile ? s : a, null); box.querySelector('header p').innerHTML = this.best ? `Ai cười tươi nhất? Tấm đội vương miện nè: <b>${score(this.best.smile)}% tươi</b>` : LOI_CHUC;
     shots.forEach(s => { const f = add(copy(s.c), s.label, s === this.best ? 'best' : '', () => zoom(s.c)), e = document.createElement('em'); e.textContent = `${score(s.smile)}% tươi`; f.append(e); if (s === this.best) f.insertAdjacentHTML('beforeend', CROWN); });
