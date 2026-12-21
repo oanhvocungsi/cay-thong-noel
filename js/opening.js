@@ -12,7 +12,7 @@ const EYE = '<svg viewBox="0 0 120 70"><path d="M4 12Q58 22 116 52 84 74 48 60 1
 export class Opening {
   constructor(box, sound, onDone, calm) {
     Object.assign(this, { box, sound, onDone, calm, times: 0, timers: [] }); const q = (this.q = s => box.querySelector(s));
-    q('#begin').onclick = () => this.start(); q('#yes').onclick = () => this.end(); q('#no').onclick = () => this.refuse(); this.embers();
+    q('#begin').onclick = () => this.start(); q('#yes').onclick = () => this.end(); q('#no').onclick = () => this.refuse(); addEventListener('resize', () => { if (this.times && this.step === 'pick') this.flee(); }); this.embers();
   }
   set step(s) { this.box.dataset.step = s; } get step() { return this.box.dataset.step; }
   at(ms, f) { this.timers.push(setTimeout(f, ms)); }
@@ -59,7 +59,13 @@ export class Opening {
     } else { // lần 2: tối om, đôi mắt mở ra, màn hình nứt toác
       f.innerHTML = `<img class="crack-full crack-eyes" src="media/art/kintsugi-crack.webp" alt=""><i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.cracked(2); this.sound.slam(0.02); this.shake(20, 700); });
     }
-    this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; no.style.setProperty('--k', 1 + this.times * .045); this.q('#no').focus({ preventScroll: true }); });
+    this.at(one ? 2300 : 3000, () => { f.className = ''; f.innerHTML = ''; this.step = 'pick'; no.textContent = NO[this.times]; this.q('#yes').style.setProperty('--k', 1 + this.times * 0.18); no.style.setProperty('--k', 1 - this.times * 0.08); this.flee(); this.q('#no').focus({ preventScroll: true }); });
+  }
+  flee() { // nút "Chưa" nhỏ đi rồi chạy tới chỗ trống, không đè lên chữ, nút "Sẵn sàng", nút bỏ qua hay nút nhạc
+    const no = this.q('#no'), W = innerWidth, H = innerHeight, w = no.offsetWidth, h = no.offsetHeight, yes = this.q('#yes'), b = yes.offsetParent.getBoundingClientRect(), k = 1 + this.times * 0.18, Y = { x: b.left + yes.offsetLeft + yes.offsetWidth / 2, y: b.top + yes.offsetTop + yes.offsetHeight / 2, w: yes.offsetWidth * k, h: yes.offsetHeight * k }, F = this.q('#quiz-text').getBoundingClientRect(), O = { x: b.left + no.offsetLeft + w / 2, y: b.top + no.offsetTop + h / 2 };
+    const spots = this.times % 2 ? [[0.28, 0.86], [0.72, 0.88], [0.25, 0.2], [0.75, 0.22]] : [[0.72, 0.16], [0.3, 0.18], [0.74, 0.88], [0.26, 0.88]], hit = (x, y, c) => Math.abs(x - c.x) < (w + c.w) / 2 + 12 && Math.abs(y - c.y) < (h + c.h) / 2 + 12, frame = { x: F.left + F.width / 2, y: F.top + F.height / 2, w: F.width, h: F.height }, skip = { x: 60, y: 36, w: 110, h: 60 }, nhac = { x: W - 40, y: 36, w: 70, h: 60 };
+    const [x, y] = spots.map(([a, c]) => [Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, a * W)), Math.max(h / 2 + 10, Math.min(H - h / 2 - 10, c * H))]).find(([x, y]) => ![Y, frame, skip, nhac].some(c => hit(x, y, c))) || [W / 2, H - h / 2 - 10];
+    no.style.setProperty('--x', `${x - O.x}px`); no.style.setProperty('--y', `${y - O.y}px`);
   }
   punish() { // lần 3: tắt hết, từng chữ nện xuống, màn hình nứt toác rồi cả bầy quỷ vây quanh
     this.step = 'dark2'; this.sound.tense(false); const box = this.q('#scold'), words = [['Ai', 0], ['cho', 250], ['từ chối', 520], ['KHÔNG', 1080], ['SẴN SÀNG?!', 1500]]; box.replaceChildren(); this.q('#fury').className = ''; this.q('#fury').innerHTML = '';
