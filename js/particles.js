@@ -66,7 +66,9 @@ function setRot(mat, { frame = IDENT, rx = 0, ry = 0 }) {
 export class Cloud {
   constructor(n, seed, res, scene) {
     this.n = n; this.seed = seed; const g = (this.g = new THREE.BufferGeometry()), R = rng(seed * 31), sd = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) sd.set([R() * 6.283, R(), R() * 2 - 1, R() * 2 - 1], i * 4);
+    for (let i = 0; i < sd.length; i += 4) {
+      sd[i] = R() * 6.283; sd[i + 1] = R(); sd[i + 2] = R() * 2 - 1; sd[i + 3] = R() * 2 - 1;
+    }
     for (const [k, w] of [['position', 3], ['nA', 3], ['cA', 3], ['mA', 4], ['posB', 3], ['nB', 3], ['cB', 3], ['mB', 4]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * w), w));
     g.setAttribute('seed', new THREE.BufferAttribute(sd, 4));
     this.u = Object.fromEntries(Object.entries({ rotA: new THREE.Matrix3(), rotB: new THREE.Matrix3(), atA: new THREE.Vector3(), atB: new THREE.Vector3(), t: 0, m: 0, open: 0, spread: 0, size: 6, alpha: 1, white: 0, ft: 0, stir: 0 }).map(([k, value]) => [k, { value }]));
@@ -120,8 +122,7 @@ export class Stage {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(s, 4));
     const mesh = new THREE.Points(g, material({ ...this.res, hub: { value: new THREE.Vector3() }, size: { value: 8 }, ...u }, shader)); mesh.frustumCulled = false; mesh.u = mesh.material.uniforms; this.scene.add(mesh); return mesh;
   }
-  resize(d) {
-    const c = this.r.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
+  resize(d, w = innerWidth, h = innerHeight) {
     if (this.w === w && this.h === h && this.res.dpr.value === d) return;
     this.w = w; this.h = h;
     this.r.setDrawingBufferSize(w, h, d);

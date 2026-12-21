@@ -63,6 +63,8 @@ async function createStage() {
     const context = canvas.getContext('webgl2', { alpha: true, depth: false, powerPreference: 'high-performance' });
     if (!context) throw Error('Máy không hỗ trợ WebGL 2');
     const { Stage } = await import('./particles.js');
+    // Tách lúc nạp Three.js khỏi lượt cấp phát bộ đệm hạt.
+    if (mode === 'intro') await new Promise(schedule);
     loaded = new Stage(canvas, context);
     canvas.addEventListener('webglcontextlost', () => switchToCanvas(canvas), { once: true });
   } catch (error) {
@@ -89,10 +91,10 @@ function switchToCanvas(old) {
   fitLayers();
 }
 
-function fitLayers() {
+function fitLayers(renderer = stage) {
   const d = ratio();
   fx.lite = quality.level === 0;
-  stage?.resize(d);
+  renderer?.resize(d, W, H);
   if (hc.width !== Math.floor(W * d) || hc.height !== Math.floor(H * d)) {
     hc.width = W * d; hc.height = H * d;
     hx.setTransform(d, 0, 0, d, 0, 0);
@@ -150,7 +152,7 @@ note(ASK);
 const opening = new Opening($('#opening'), music, () => intro.play(), calm);
 $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
   tracker.start(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ, trong lúc xem màn dọa và video, để tới bước chọn mũ là dùng được
-  prepareStage();
+  schedule(prepareStage);
   $('#sound').hidden = false; $('#tune').hidden = true;
   music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
 }); $('#pass').onclick = () => intro.jump();
@@ -247,7 +249,7 @@ async function play() {
   // Bỏ qua mở đầu hoặc chơi lại có thể cần nạp nốt vài hình.
   for (const job of firstShapes(stage)) job();
   stage.main.set({ m: 0, alpha: 0, open: 0 }); stage.beard.set({ alpha: 0 });
-  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; veMu.splice(0).forEach(f => f()); $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; schedule(() => { fx.setName(name); letter.reset(name, calm); }); heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
+  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; veMu.splice(0).forEach(f => f()); $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
 }
 function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children].forEach((li, i) => (li.className = i < step ? 'done' : i === step ? 'now' : '')); }
 function hatTip() {
@@ -256,7 +258,12 @@ function hatTip() {
   if ($('#hat-ok').hidden !== hide) { $('#hat-ok').hidden = hide; guideDirty = true; }
   $('#hat-tip').style.setProperty('--p', Math.min(1, okHold.value / okHold.need).toFixed(2));
 }
-function chooseHat() { if (phase !== 'hat' || mode !== 'play') return; $('#hats').hidden = true; fx.tip = tipAt = null; card = null; log.push(`mũ: ${HATS[hat].name}`); music.chime(1); snap('Chiếc mũ định mệnh', next); }
+function chooseHat() {
+  if (phase !== 'hat' || mode !== 'play') return;
+  $('#hats').hidden = true; fx.tip = tipAt = null; card = null; log.push(`mũ: ${HATS[hat].name}`); music.chime(1); snap('Chiếc mũ định mệnh', next);
+  // Chữ chỉ xuất hiện sau khi chọn mũ, trong lúc đếm ngược còn nhiều lượt rảnh.
+  schedule(() => { fx.setName(name); schedule(() => letter.reset(name, calm)); });
+}
 // Chụp ảnh: khung hình quanh mặt, nhiều người thì lấy rộng hơn, rồi ghép camera, hạt và hiệu ứng thành một tấm
 function snap(label, then) { // chụp trọn màn hình, không khung ngắm
   const P = { x: 0, y: 0, w: W, h: H };
@@ -642,7 +649,7 @@ function warmUp(renderer) {
     () => {
       if (mode !== 'intro' || !renderer.r) return;
       // Lượt vẽ ẩn đầu tiên nạp bộ đệm WebGL trước khi bật camera.
-      renderer.resize(ratio());
+      fitLayers(renderer);
       renderer.render();
       renderer.r.clear();
     },

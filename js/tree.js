@@ -1,4 +1,5 @@
 // Cảnh 7: cây thông mang tên, vẽ trên canvas 2D
+import { quality } from './quality.js';
 import { Aurora } from './aurora.js';
 import { rng, make, cloudStill, dot, pick, cl, eio, TAU, HATS } from './shapes.js';
 import { buildRows } from './names.js';
@@ -186,15 +187,17 @@ Tree.prototype.drawIcons = function (ctx, t, front) {
     const a = ic.a + (t / ic.per) * TAU * (ic.ring ? -1 : 1), dir = ic.ring ? 1 : -1;
     // Hai lượt vẽ sau và trước cây dùng chung tọa độ trong một khung.
     const trail = ic.trail ||= Array.from({ length: 21 }, () => ({}));
-    for (let k = trail.length - 1; k >= 0; k--) {
-      const o = trail[k];
+    const count = quality.count(trail.length - 1);
+    for (let j = count; j >= 0; j--) {
+      const k = Math.round(j * (trail.length - 1) / count), o = trail[k];
       if (!front) this.orbit(ic, a + dir * (k * 0.03 + (k ? 0.1 : 0)), o);
       if ((o.z >= 0) !== front) continue;
       const px = tip.x + (o.x - tip.x) * born, py = tip.y + (o.y - tip.y) * born, dep = 0.86 + o.z * 0.24, al = o.z < 0 ? 0.62 + 0.2 * (1 + o.z) : 1;
       if (k) dot(ctx, px + Math.sin(k * 7.3 + i) * 3 * this.scale, py + Math.cos(k * 5.1 + i) * 3 * this.scale, (6 - k * 0.2) * dep * dk, [255, 232, 170], al * born * (1 - k * 0.042) * (0.75 + 0.25 * Math.sin(t * 6 + k)));
       else { // quầng sáng nhẹ để hạt nổi trên nền trời sáng
         dot(ctx, px, py, size * 1.5 * dep, [255, 214, 140], 0.3 * al * born);
-        cloudStill(ctx, ic.pts, { x: px, y: py, scale: size * dep, ry: Math.sin(t * 0.9 + i) * 0.7, rx: -0.2, t, d: this.d }, 2.9 * dk * dep, al * born);
+        // Chỉ đổi cỡ khi ghép hình, tránh tạo lại ảnh hạt mỗi lần đổi độ sâu.
+        cloudStill(ctx, ic.pts, { x: px, y: py, scale: size * dep, cacheScale: size * 1.1, ry: Math.sin(t * 0.9 + i) * 0.7, rx: -0.2, t, d: this.d }, 2.9 * dk * dep, al * born);
       }
     }
   });

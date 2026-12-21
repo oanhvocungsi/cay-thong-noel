@@ -11,8 +11,10 @@ function curtain([low, high], seed) { // một dải màn sáng có các tia d�
   }
   return c;
 }
+// Ba dải có kích thước và hạt giống cố định, dùng chung qua các cảnh.
+let curtains;
 export class Aurora {
-  constructor(w, h) { this.w = w; this.h = h; this.c = document.createElement('canvas'); this.W = this.c.width = Math.max(90, Math.min(150, Math.round(w / 3.2))); this.H = this.c.height = Math.max(60, Math.round(h / 4)); this.x = this.c.getContext('2d'); this.img = BAND.map((b, i) => curtain(b, 17 + i * 9)); }
+  constructor(w, h) { this.w = w; this.h = h; this.c = document.createElement('canvas'); this.W = this.c.width = Math.max(90, Math.min(150, Math.round(w / 3.2))); this.H = this.c.height = Math.max(60, Math.round(h / 4)); this.x = this.c.getContext('2d'); this.img = curtains ??= BAND.map((b, i) => curtain(b, 17 + i * 9)); }
   draw(ctx, t, a) { // h là độ cao đường chân trời
     if (a <= 0.01) return; const { x, W, H } = this, fresh = Math.abs(t - (this.at ?? -9)) > 0.045; if (fresh) { this.at = t; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
     const columns = quality.count(W), step = W / columns;

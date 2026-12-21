@@ -261,7 +261,7 @@ function slot(n, pts, key) { // chỗ trống n x n trên tấm hiện tại, x�
 }
 function cloudStill(ctx, pts, v, size, alpha) {
   if (alpha <= 0.01) return;
-  const st = v.steps || 14, q = Math.round((v.ry || 0) * st), sc = Math.max(4, Math.round(v.scale * 1.08 / 4) * 4), d = v.d || Math.min(2, window.devicePixelRatio || 1), R = sc * 1.75;
+  const st = v.steps || 14, q = Math.round((v.ry || 0) * st), sc = Math.max(4, Math.round((v.cacheScale ?? v.scale) * 1.08 / 4) * 4), d = v.d || Math.min(2, window.devicePixelRatio || 1), R = sc * 1.75;
   const key = `${q}_${sc}_${v.rx}_${Math.round(size / v.scale * 60)}_${st}_${d}`; let im = stills.get(pts)?.get(key);
   if (!im) {
     const n = Math.ceil(R * 2 * d); if (n > SHEET / 2) return cloud(ctx, pts, v, size, alpha); im = slot(n, pts, key); if (!stills.has(pts)) stills.set(pts, new Map()); stills.get(pts).set(key, im);
