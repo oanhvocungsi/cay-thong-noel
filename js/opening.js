@@ -1,17 +1,21 @@
-// Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình và tiếng đều tự làm
+// Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình tự vẽ, nhạc nền lấy từ media/doa.mp3
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
+// Nhạc nền màn dọa: "Suspense background music" của Alec_Koff (Pixabay, dùng miễn phí). File đã cắt để giây 0 rơi đúng lúc vòng tròn hiện,
+// nhạc chuyển đoạn đúng lúc hiện từng câu hỏi; từ câu "Bạn đã sẵn sàng chưa?" lặp mãi đoạn 8 giây (4 ô nhịp) trong lúc chờ chọn
+const TRACK = 'media/doa.mp3', LOOP = [14.31, 22.31];
 const NO = ['Chưa (nghi ngờ)', 'Vẫn chưa...', 'Chưa thật mà'];
 const DEVIL = `<svg viewBox="0 0 100 100"><path d="M22 40C8 34 4 18 9 5c6 13 15 17 27 19zM78 40C92 34 96 18 91 5c-6 13-15 17-27 19z" fill="#8e0d17"/><circle cx="50" cy="56" r="37" fill="#dc1e28"/><ellipse cx="50" cy="31" rx="21" ry="7" fill="#ff7a55" opacity=".5"/><path d="M22 40l22 11M78 40L56 51" stroke="#25030a" stroke-width="6" stroke-linecap="round"/><path d="M26 51q8 12 18 4zM74 51q-8 12-18 4z" fill="#ffe27a"/><circle cx="36" cy="54" r="2.6" fill="#25030a"/><circle cx="64" cy="54" r="2.6" fill="#25030a"/>MOUTH</svg>`;
 export const GRIN = DEVIL.replace('MOUTH', '<path d="M26 68q24 10 48 0-4 19-24 19T26 68z" fill="#25030a"/><path d="M31 70l5 8 4-6zM69 70l-5 8-4-6z" fill="#fff3dc"/>');
 export const RAGE = DEVIL.replace('MOUTH', '<path d="M29 84q3-19 21-19t21 19q-21-9-42 0z" fill="#25030a"/><path d="M36 74l3 7 5-11zM64 74l-3 7-5-11zM46 68l4 8 4-8z" fill="#fff3dc"/>');
 const WARN = '<svg viewBox="0 0 100 100"><path d="M50 10L94 86H6z" fill="#ffc21f" stroke="#ffc21f" stroke-width="9" stroke-linejoin="round"/><path d="M50 22L84 80H16z" fill="#16060a"/><path d="M50 37v22" stroke="#ffc21f" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="71" r="4.6" fill="#ffc21f"/></svg>';
 const POINT = '<svg viewBox="0 0 100 100"><g stroke="#7a3a12" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M27 52C14 44 10 30 18 25c7-4 13 4 20 12z" fill="#f7a744"/><path d="M26 46q0-14 14-14h26q16 0 16 16v28q0 18-18 18H44q-18 0-18-18z" fill="#ffb655"/><rect x="42" y="78" width="36" height="15" rx="7.5" fill="#f7a744"/><rect x="44" y="65" width="40" height="15" rx="7.5" fill="#ffb655"/><rect x="46" y="52" width="41" height="15" rx="7.5" fill="#ffc46e"/><circle cx="47" cy="36" r="24" fill="#f7a744"/></g><circle cx="47" cy="33" r="18.5" fill="#ffd79a"/><path d="M36 31a11 11 0 0 1 22 0M40.500 35a6.500 6.500 0 0 1 13 0" stroke="#d98a3c" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>';
-const EYE = '<svg viewBox="0 0 120 70"><path d="M4 12Q58 22 116 52 84 74 48 60 16 46 4 12z" fill="#ff2a1c"/><path d="M18 22Q60 32 102 52 78 62 52 52 28 42 18 22z" fill="#ffd24a"/><ellipse cx="62" cy="45" rx="5" ry="13" transform="rotate(8 62 45)" fill="#120207"/></svg>';
 
 export class Opening {
   constructor(box, sound, onDone, calm) {
-    Object.assign(this, { box, sound, onDone, calm, times: 0, timers: [] }); const q = (this.q = s => box.querySelector(s));
+    Object.assign(this, { box, sound, onDone, calm, times: 0, timers: [] }); this.track = fetch(TRACK).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)); this.track.catch(() => {});
+    // Video mắt đỏ cho lần từ chối thứ hai (2,4 giây, không tiếng). Tạo sẵn để kịp tải trước khi cần
+    this.eye = Object.assign(document.createElement('video'), { src: 'media/mat-do.mp4', muted: true, playsInline: true, preload: 'auto', className: 'eye-vid' }); this.eye.setAttribute('muted', ''); this.eye.setAttribute('playsinline', ''); const q = (this.q = s => box.querySelector(s));
     q('#begin').onclick = () => this.start(); q('#yes').onclick = () => this.end(); q('#no').onclick = () => this.refuse(); this.embers();
   }
   set step(s) { this.box.dataset.step = s; } get step() { return this.box.dataset.step; }
@@ -89,8 +93,6 @@ export class Opening {
     const b = this.q('#signs');
     b.innerHTML = icons ? [GRIN, WARN, POINT].map((s, i) => `<i style="animation-delay:${650 + i * 260}ms">${s}</i>`).join('') : '';
     b.className = 'in';
-    this.sound.sting(icons ? -3 : -5);
-    if (icons) [0, 1, 2].forEach(i => this.at(650 + i * 260, () => this.sound.thud()));
   }
   hush() { this.q('#quiz-text').classList.replace('in', 'out'); this.q('#signs').className = 'out'; }
   shake(px, ms) {
@@ -104,9 +106,9 @@ export class Opening {
   start() {
     if (this.step !== 'idle') return; this.step = 'dark';
     this.sound.unlock();
-    if (this.sound.ctx) this.sound = score(this.sound); const at = this.at.bind(this);
-    at(WAITS.disc, () => { this.step = 'disc'; this.sound.slam(0.12); this.sound.tense(true); }); at(WAITS.disc + 130, () => this.shake(7, 300));
-    at(WAITS.spin, () => { this.step = 'spin'; this.sound.whirl((WAITS.still - WAITS.spin) / 1000); }); at(WAITS.still, () => { this.step = 'still'; this.sound.thud(); this.shake(8, 320); }); at(WAITS.hide, () => { this.step = 'text'; });
+    if (this.sound.ctx) this.sound = score(this.sound, this.track); const at = this.at.bind(this);
+    at(WAITS.disc, () => { this.step = 'disc'; this.sound.tense(true); }); at(WAITS.disc + 130, () => this.shake(7, 300));
+    at(WAITS.spin, () => { this.step = 'spin'; }); at(WAITS.still, () => { this.step = 'still'; this.shake(8, 320); }); at(WAITS.hide, () => { this.step = 'text'; });
     at(WAITS.ask, () => this.say('Bạn cần trả lời câu hỏi đặc biệt')); at(WAITS.askOff, () => this.hush()); at(WAITS.worth, () => this.say('Giá trị sẽ tùy vào sự hợp tác của bạn', true)); at(WAITS.worthOff, () => this.hush());
     at(WAITS.ask + 1200, () => { // Giải mã trước lúc chạm, không chặn nhịp hiện chữ nếu mạng chậm.
       this.box.querySelectorAll('.crack-img[data-src]').forEach(img => {
@@ -124,8 +126,9 @@ export class Opening {
     if (one) { // lần 1: mặt quỷ lao thẳng ra màn hình, gầm và phun khói, kính nứt nhẹ
       this.cracked(1);
       f.innerHTML = `<p class="top">Này!! Bấm cái gì đó?</p><i class="big">${RAGE}</i>${Array.from({ length: 10 }, (_, i) => `<b style="--a:${i * 36 + 10}deg;animation-delay:${220 + i % 3 * 60}ms"></b>`).join('')}`; this.sound.growl(1); this.at(240, () => this.shake(8, 620));
-    } else { // lần 2: tối om, đôi mắt mở ra, màn hình nứt toác
-      f.innerHTML = `<i class="eye">${EYE}</i><i class="eye r">${EYE}</i><p class="low">Bấm nhầm đúng không bạn iu?</p>`; this.sound.growl(0); this.at(1120, () => { this.cracked(2); this.sound.slam(0.02); this.shake(9, 700); });
+    } else { // lần 2: tối om, video mắt đỏ mở ra, kính nứt toác đúng lúc video chớp trắng (giây 1,6)
+      f.innerHTML = '<p class="low">Bấm nhầm đúng không bạn iu?</p>'; const v = this.eye; f.prepend(v); v.currentTime = this.calm ? 2.2 : 0; if (!this.calm) v.play().catch(() => {});
+      this.sound.growl(0); this.at(1600, () => { this.cracked(2); this.sound.slam(0.02); this.shake(9, 700); });
     }
     this.at(one ? 2300 : 3000, () => {
       f.className = ''; f.replaceChildren();
@@ -184,55 +187,31 @@ export class Opening {
   end() { if (this.step === 'gone') return; this.stop(); this.onDone(); }
 }
 
-// Riêng một đường âm thanh cho đoạn mở đầu, đi qua nút tắt tiếng và bộ nén chung.
-function score(music) {
-  const c = music.ctx, out = c.createGain(), fx = Object.create(music);
+// Riêng một đường âm thanh cho đoạn mở đầu, đi qua nút tắt tiếng và bộ nén chung. Tiếng gầm, tiếng nện khi bấm "Chưa" vẫn tự tổng hợp
+function score(music, track) {
+  const c = music.ctx, out = c.createGain(), bed = c.createGain(), fx = Object.create(music);
   fx.master = out;
   out.gain.value = .55;
   out.connect(music.master);
-  let timer, beat = 0, level = 0, stopped = false;
-  function hit(t, force) {
-    fx.thump(t, .42 * force, 68);
-    fx.tone(38, t, .68, .16 * force, 'triangle', 400, out);
-    fx.noise(t, .18, 1250, .085 * force, out);
-  }
-  function pulse() {
-    if (stopped) return;
-    const gap = Math.max(.35, .86 - .012 * beat - .075 * level);
-    if (c.state === 'running') {
-      const t = c.currentTime + .025;
-      if (beat % 4 === 0) {
-        for (const n of [38, 45, 50, 51]) fx.tone(n, t, gap * 5, .043 + .005 * level, 'sawtooth', 220 + 70 * level, out);
-      }
-      hit(t, .56 + level * .09);
-      fx.thump(t + gap * .29, .21, 58);
-      if (level) fx.tone([62, 63, 69, 66][beat % 4], t + gap * .5, .24, .034 * level, 'triangle', 1200, out);
-      beat++;
-    }
-    timer = setTimeout(pulse, gap * 1000);
-  }
-  fx.tense = on => { clearTimeout(timer); if (on) pulse(); };
-  fx.whirl = d => {
-    level = 1;
-    const t = c.currentTime;
-    for (let i = 0; i < 22; i++) {
-      const u = i / 22, at = t + d * (1 - (1 - u) ** 1.6);
-      fx.noise(at, .18, 500 + 3000 * u, .07 + u * .22, out);
-      fx.tone(41 + 19 * u, at, .23, .09, 'triangle', 1500, out);
-    }
-    hit(t + d, 1.2);
-  };
-  fx.sting = k => {
-    level = Math.min(4, level + 1);
-    const t = c.currentTime;
-    hit(t, 1.25);
-    for (const n of [40, 47, 52, 59, 65]) fx.tone(n + k, t, 1.9, .115, 'sawtooth', 520 + level * 140, out);
+  bed.gain.value = 0;
+  bed.connect(out);
+  const song = track.then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))); // giải mã ngay lúc chạm, kịp trước khi vòng tròn hiện
+  song.catch(() => {});
+  let src = null, off = false;
+  fx.tense = on => {
+    const t0 = c.currentTime;
+    if (!on) { off = true; bed.gain.cancelScheduledValues(t0); bed.gain.setTargetAtTime(0, t0, .12); if (src) { src.stop(t0 + .8); src = null; } return; }
+    song.then(buf => {
+      if (off || src) return;
+      const now = c.currentTime; // giải mã chậm thì bắt đầu muộn đúng chừng ấy để nhạc vẫn khớp hình
+      src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP[0]; src.loopEnd = LOOP[1]; src.connect(bed); src.start(now, Math.min(now - t0, LOOP[0]));
+      bed.gain.setValueAtTime(0, now); bed.gain.linearRampToValueAtTime(1, now + .25);
+    }, () => {});
   };
   fx.cut = () => {
-    stopped = true;
-    clearTimeout(timer);
+    off = true;
     out.gain.setTargetAtTime(0, c.currentTime, .009);
-    setTimeout(() => out.disconnect(), 90);
+    setTimeout(() => { src?.stop(); out.disconnect(); }, 90);
   };
   return fx;
 }

@@ -168,10 +168,8 @@ main, #intro { height: 100%; }
 #quiz:has(.eyes), :is([data-step="dark2"], [data-step="why"]) #quiz { background: #020102; }
 #fury.eyes { animation: shut 3s both; }
 @keyframes shut { 0%, 100% { opacity: 0; } 8%, 92% { opacity: 1; } }
-#fury .eye { position: absolute; left: 50%; top: 40%; width: min(30vw, 41dvh, 300px); translate: -118% -60%; filter: drop-shadow(0 0 20px #ff2a1c); animation: open 3s both; }
-#fury .eye.r { translate: 18% -60%; }
-#fury .eye.r svg { transform: scaleX(-1); }
-@keyframes open { 0%, 14% { transform: scaleY(0); } 26%, 36% { transform: none; } 40% { transform: scale(1.25); } 100% { transform: scale(1.32); } }
+/* video mắt đỏ nền đen: hòa nền đen vào màn hình, mép mờ dần để không lộ khung */
+#fury .eye-vid { position: absolute; left: 50%; top: 40%; width: min(130vw, 110dvh); translate: -50% -50%; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent); mask-image: radial-gradient(closest-side, #000 82%, transparent); }
 #fury p { position: relative; z-index: 1; padding: 0 5vw; text-align: center; font: 400 min(9.4vw, 9dvh, 66px)/1.38 var(--big); text-transform: uppercase; text-wrap: balance; color: #ffd24a; text-shadow: 0 3px 0 #4a0508, 0 0 12px #230307; animation: shout .4s .22s var(--ease) backwards; }
 #fury .low { position: absolute; top: calc(40% + min(30vw, 21dvh, 194px)); width: 100%; animation-delay: 1.15s; }
 @keyframes shout { from { opacity: 0; transform: scale(.78); } }
