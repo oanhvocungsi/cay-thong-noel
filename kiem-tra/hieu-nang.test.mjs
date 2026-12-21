@@ -22,6 +22,19 @@ test('Độ nét tuân theo màn hình và ngân sách điểm ảnh, cả ở 4
   }
 });
 
+test('Số chi tiết đổi theo mức hiện tại, không tắt hẳn hiệu ứng', () => {
+  const q = new Quality();
+  assert.equal(q.count(80), 80);
+  run(q, 20, 1);
+  assert.equal(q.count(80), 70);
+  run(q, 20, 1);
+  assert.equal(q.count(80), 60);
+  assert.equal(q.count(1), 1);
+  assert.equal(q.count(0), 0);
+  run(q, 60, 8);
+  assert.equal(q.count(80), 70);
+});
+
 test('Khởi động nhẹ trên máy ít RAM hoặc ít luồng xử lý', () => {
   assert.equal(new Quality({ deviceMemory: 4 }).level, 1);
   assert.equal(new Quality({ hardwareConcurrency: 2 }).level, 1);

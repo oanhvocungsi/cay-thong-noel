@@ -1,3 +1,4 @@
+import { quality } from './quality.js';
 import { Aurora } from './aurora.js';
 // Cảnh 0: làng tuyết lên đèn, video người chạy, vỡ thành hạt rồi thành tuyết trên làng
 import { dot, cl, eio } from './shapes.js';
@@ -33,7 +34,14 @@ export class Intro {
   jump() { this.movie.pause(); this.movie.style.opacity = 0; this.clock = 9; this.town = 99; this.form(); } // bỏ qua, hoặc máy không phát được video
   street() { if (this.mode !== 'play') return; this.mode = 'town'; this.town = 0; this.last = -1; } // hiện làng, đèn sáng dần từ nhà gần về cuối phố
   form() { if (this.mode === 'form') return; this.mode = 'form'; this.movie.style.opacity = 0; this.onForm(); }
-  snow(t, a) { const { x, w, h } = this; for (const [p, c, s, ph] of FL) dot(x, ((p + Math.sin(t * 0.5 + ph) * 0.03 + 1) % 1) * w, ((c + t * 0.045 * s) % 1) * h, s * 2.4, [255, 246, 250], a); x.globalAlpha = 1; }
+  snow(t, a) {
+    const { x, w, h } = this;
+    for (let i = 0, n = quality.count(FL.length); i < n; i++) {
+      const [p, c, s, ph] = FL[i];
+      dot(x, ((p + Math.sin(t * 0.5 + ph) * 0.03 + 1) % 1) * w, ((c + t * 0.045 * s) % 1) * h, s * 2.4, [255, 246, 250], a);
+    }
+    x.globalAlpha = 1;
+  }
   draw(t, dt) {
     if (this.mode === 'wait') return;
     if (this.mode === 'form') { this.acc = (this.acc || 0) + dt; if (this.acc < 1 / 31) return; dt = this.acc; this.acc = 0; } // lúc nhập tên chỉ vẽ nền 30 lần/giây, máy yếu đỡ nửa phần việc

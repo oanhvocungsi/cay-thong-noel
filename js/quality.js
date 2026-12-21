@@ -1,8 +1,8 @@
 // Giữ nguyên bố cục và độ nét chữ. Giảm lớp hạt trước khi phải bớt chi tiết nền.
 const levels = [
-  { ratio: 1, pixels: 1_200_000 },
-  { ratio: 1.5, pixels: 2_000_000 },
-  { ratio: 2, pixels: 3_200_000 }
+  { ratio: 1, density: 0.75, pixels: 1_200_000 },
+  { ratio: 1.5, density: 0.875, pixels: 2_000_000 },
+  { ratio: 2, density: 1, pixels: 3_200_000 }
 ];
 
 export function pixelRatio(w, h, dpr, level = 2) {
@@ -14,6 +14,13 @@ export class Quality {
   constructor({ deviceMemory, hardwareConcurrency } = {}) {
     this.level = deviceMemory <= 4 || hardwareConcurrency <= 4 ? 1 : 2;
     this.reset();
+  }
+
+  // Chỉ bớt chi tiết trang trí, giữ nguyên thời gian và các mốc tương tác.
+  get density() { return levels[this.level].density; }
+
+  count(total) {
+    return Math.ceil(total * this.density);
   }
 
   reset() {
@@ -39,3 +46,5 @@ export class Quality {
     return true;
   }
 }
+
+export const quality = new Quality(globalThis.navigator);

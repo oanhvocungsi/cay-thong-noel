@@ -25,7 +25,7 @@ import { People, MOST } from './people.js';
 import { Pile, drawDive, DIVE } from './gifts.js';
 import { World } from './world.js';
 import { CanvasStage } from './canvas-stage.js';
-import { Quality, pixelRatio } from './quality.js';
+import { quality, pixelRatio } from './quality.js';
 
 const $ = s => document.querySelector(s), cam = $('#cam'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DEBUG = new URLSearchParams(location.search).has('thongso');
 // look: giây ngắm hình trước khi hiện cử chỉ kế tiếp
@@ -39,7 +39,6 @@ const STEPS = [
   { id: 'gift', hand: 'thumb', how: 'Giơ một ngón cái', look: GIFT.look }
 ];
 const SIZE = { globe: 0.25, heart: 0.2, gift: 0.27 }, RX = { gift: -0.42, globe: -0.16 }, WAIT = 3, MORPH = 0.7;
-const quality = new Quality(navigator);
 const ratio = () => pixelRatio(W, H, devicePixelRatio, quality.level);
 
 
@@ -573,9 +572,7 @@ function loop(now) {
   const dt = Math.max(0, (now - last) / 1000);
   last = now;
   if (!document.hidden && $('#lost').hidden && !$('#photo').open) {
-    if (mode === 'play' || mode === 'tree' || booth.on) {
-      if (quality.sample(dt)) fitLayers();
-    }
+    if (quality.sample(dt) && (mode === 'play' || mode === 'tree' || booth.on)) fitLayers();
     update(Math.min(0.05, dt));
   }
   requestAnimationFrame(loop);

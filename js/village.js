@@ -1,3 +1,4 @@
+import { quality } from './quality.js';
 // Làng tuyết lúc chạng vạng, tông Hồng tuyết. Vẽ hoàn toàn bằng code nên không lo nguồn ảnh.
 // Cảnh nền vẽ sẵn một lần; lớp đèn vẽ riêng để bật sáng dần khi người xem chạm.
 import { rng, dot, pick, cl, TAU } from './shapes.js';
@@ -100,7 +101,12 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
     for (const [[X, Y], s] of this.smoke) if (s > this.u * 0.12) for (let i = 0; i < 9; i++) { const v = (t * 0.09 + i / 9) % 1; dot(ctx, X + Math.sin(v * 5 + i) * s * 0.03 + v * v * s * 0.16, Y - v * s * 0.42, s * (0.04 + v * 0.1), [255, 226, 226], alpha * 0.2 * Math.sin(Math.PI * v)); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     this.lights.forEach((g, i) => { const a = lv(i); if (a <= 0.01) return; ctx.globalAlpha = Math.min(1, alpha * a * (0.94 + 0.06 * Math.sin(t * 2.3 + i))); ctx.drawImage(g.c, g.X, g.Y, g.w, g.h); });
-    for (const [X, Y, s, c, ph, k, g] of this.lamps) { const a = alpha * cl(lv(g) * 2 - k) * (0.6 + 0.4 * Math.sin(t * 2.2 + ph * 3)); if (a < 0.02) continue; dot(ctx, X, Y, s * 4.5, c, a * 0.4); dot(ctx, X, Y, s * 1.6, c, a); }
+    // Bớt đều dọc dây đèn để mọi nhà vẫn sáng đúng lượt.
+    const n = quality.count(this.lamps.length);
+    for (let i = 0; i < n; i++) {
+      const [X, Y, s, c, ph, k, g] = this.lamps[Math.floor(i * this.lamps.length / n)];
+      const a = alpha * cl(lv(g) * 2 - k) * (0.6 + 0.4 * Math.sin(t * 2.2 + ph * 3)); if (a < 0.02) continue; dot(ctx, X, Y, s * 4.5, c, a * 0.4); dot(ctx, X, Y, s * 1.6, c, a);
+    }
     if (this.star) { const [X, Y, s] = this.star; dot(ctx, X, Y, s * 2.6, [255, 214, 140], alpha * lv(this.tree) * 0.5); ctx.globalAlpha = alpha * Math.max(0.25, lv(this.tree)); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; ctx.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1;
   }
