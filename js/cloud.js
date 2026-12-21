@@ -13,7 +13,7 @@ async function call(path, init = {}, ms = 9000) {
     return data;
   } finally { clearTimeout(timer); }
 }
-const rpc = (fn, args) => call('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+const rpc = (fn, args, ms) => call('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) }, ms);
 const kind = blob => (blob?.type || '').split(';')[0];
 
 export const taoCay = (to, from, message, audio) => rpc('cay_tao', { p_to: to, p_from: from, p_message: message, p_audio: !!audio, p_type: kind(audio) });
@@ -21,7 +21,7 @@ export const vietThem = (viet, from, message, audio) => rpc('cay_viet', { p_viet
 export const tenCay = viet => rpc('cay_ten', { p_viet: viet });
 // Cây thư riêng theo mã tự đặt
 export const coCay = ma => rpc('cay_co', { p_ma: ma });
-export const datCay = (ma, ten) => rpc('cay_dat', { p_ma: ma, p_ten: ten });
+export const datCay = (ma, ten) => rpc('cay_dat', { p_ma: ma, p_ten: ten }, 5000); // người xem đang chờ ở nút bấm, không bắt chờ lâu
 export const guiThu = (ma, from, message, audio) => rpc('cay_gui', { p_ma: ma, p_from: from, p_message: message, p_audio: !!audio, p_type: kind(audio) });
 export const xemCay = chu => rpc('cay_xem', { p_chu: chu });
 export const docCay = doc => rpc('cay_doc', { p_doc: doc });

@@ -36,6 +36,7 @@ export class Intro {
   snow(t, a) { const { x, w, h } = this; for (const [p, c, s, ph] of FL) dot(x, ((p + Math.sin(t * 0.5 + ph) * 0.03 + 1) % 1) * w, ((c + t * 0.045 * s) % 1) * h, s * 2.4, [255, 246, 250], a); x.globalAlpha = 1; }
   draw(t, dt) {
     if (this.mode === 'wait') return;
+    if (this.mode === 'form') { this.acc = (this.acc || 0) + dt; if (this.acc < 1 / 31) return; dt = this.acc; this.acc = 0; } // lúc nhập tên chỉ vẽ nền 30 lần/giây, máy yếu đỡ nửa phần việc
     this.prepare();
     const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const seen = this.clock > BURST;
     if (this.mode === 'play') { this.clock = movie.currentTime; if (this.clock >= TOWN) this.street(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);

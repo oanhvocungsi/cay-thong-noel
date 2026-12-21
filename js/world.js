@@ -34,7 +34,7 @@ export class World {
   }
   has(id) { return GAMES.some(g => g.id === id); }
   q(s) { return this.root.querySelector(s); }
-  open({ name, refused, solo, hat }) {
+  open({ name, refused, solo, hat }) { this.hadCam = false;
     this.name = name; this.hat = hat; this.single = solo; this.replay = false; this.stats = { chua: refused || 0 }; this.lit = {}; this.fresh = ''; this.root.hidden = false;
     this.root.innerHTML = '<canvas class="dust" aria-hidden="true"></canvas><div class="home"></div><div class="play" hidden></div><div class="result" hidden></div><div class="line" hidden></div>';
     document.body.classList.add('in-box'); this.sky(); this.sound.lamp(0, 2); solo ? this.start(solo) : this.home();
@@ -58,7 +58,9 @@ export class World {
       if (done) { const c = document.createElement('canvas'); c.width = c.height = 168; drawFolk(c.getContext('2d'), i * 5 + 1, 84, 158, 138, done === 'thang' ? { arms: [0.5, 1.5] } : { arms: [-0.3, -0.3], turn: -0.12 }); b.append(c); b.append(done === 'thang' ? el('★', 'star') : el('Thử lại', 'retry')); } H.append(b);
     }); this.fresh = '';
     const d = button('', () => open ? this.finish() : (this.sound.boing(0), this.toast(`Cửa đang khóa. Thắng ${NEED} ô hoặc chơi đủ 6 ô nhé.`, 2.5)), `door${open ? ' open' : ''}`); d.innerHTML = open ? '<span>Vào<br>xem</span>' : `<span>${n}/${NEED}</span>`; d.setAttribute('aria-label', open ? 'Vào xem món quà cuối' : `Cửa chính, đã thắng ${n} trên ${NEED} ô`); H.append(d);
-    if (this.cam.on) { const b = button('Camera đang bật. Tắt', () => { this.cam.stop(); b.remove(); this.toast('Đã tắt camera. Các trò vẫn chơi được.', 3); }, 'camoff quiet'); box.append(b); }
+    this.hadCam ||= this.cam.on; // nút bật/tắt camera hai chiều, chỉ hiện khi người xem đã dùng camera trong lượt này
+    const camBtn = () => { const b = button(this.cam.on ? 'Camera đang bật. Tắt' : 'Bật lại camera', async () => { if (this.cam.on) { this.cam.stop(); this.toast('Đã tắt camera. Các trò vẫn chơi được.', 3); } else if (!(await this.cam.open())) return this.toast('Chưa bật được camera. Bạn kiểm tra quyền camera nhé.', 3); b.replaceWith(camBtn()); }, 'camoff quiet'); return b; };
+    if (this.hadCam) box.append(camBtn());
   }
 
   // ---- Chạy trò. Mỗi trò là { id, ten, moi, run(g) } và run trả về { thang, tieu, giai }

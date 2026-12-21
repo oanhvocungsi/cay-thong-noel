@@ -198,17 +198,21 @@ function make(name, n, seed) {
 
 // Chấm sáng: mọi màu nằm chung một ảnh để card đồ họa vẽ gộp được
 const LV = 13, CELL = 24, GAP = 26, COLS = 47, atlas = document.createElement('canvas'); atlas.width = COLS * GAP; atlas.height = Math.ceil(LV ** 3 / COLS) * GAP;
-(function () {
-  const x = atlas.getContext('2d');
-  for (let i = 0; i < LV ** 3; i++) {
+// Dựng dần từng phần lúc máy rảnh thay vì chặn trang lúc mở. Cần vẽ chấm mà chưa xong thì dựng nốt ngay
+const ALL = LV ** 3, ax = atlas.getContext('2d'); let built = 0;
+function buildAtlas(until = ALL) {
+  const x = ax;
+  for (let i = built; i < until; i++, built = i) {
     const m = [Math.floor(i / LV / LV), Math.floor(i / LV) % LV, i % LV].map(v => Math.round(v * 255 / (LV - 1))), hi = m.map(v => Math.round(v + (255 - v) * 0.55));
     x.save(); x.translate((i % COLS) * GAP, Math.floor(i / COLS) * GAP); const g = x.createRadialGradient(12, 12, 0, 12, 12, 12);
     g.addColorStop(0, `rgba(${hi},1)`); g.addColorStop(0.22, `rgba(${m},.95)`); g.addColorStop(0.42, `rgba(${m},.26)`); g.addColorStop(1, `rgba(${m},0)`); x.fillStyle = g; x.fillRect(0, 0, CELL, CELL); x.restore();
   }
-})();
+  built = Math.max(built, until);
+}
+{ const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 40), step = () => { buildAtlas(Math.min(ALL, built + 240)); if (built < ALL) idle(step); }; idle(step); }
 const lv = v => v <= 0 ? 0 : v >= 255 ? LV - 1 : (v * (LV - 1) / 255 + 0.5) | 0;
 function dot(ctx, x, y, size, c, a) {
-  if (a <= 0.01) return; const i = (lv(c[0]) * LV + lv(c[1])) * LV + lv(c[2]), d = size * 2.4;
+  if (a <= 0.01) return; if (built < ALL) buildAtlas(); const i = (lv(c[0]) * LV + lv(c[1])) * LV + lv(c[2]), d = size * 2.4;
   ctx.globalAlpha = a > 1 ? 1 : a; ctx.drawImage(atlas, (i % COLS) * GAP, ((i / COLS) | 0) * GAP, CELL, CELL, x - d / 2, y - d / 2, d, d);
 }
 

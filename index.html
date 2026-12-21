@@ -10,8 +10,10 @@
 <meta property="og:description" content="Bạn đã được chọn. Mở ra để bắt đầu.">
 <link rel="preload" href="fonts/CherryBombOne.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Anton-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ChakraPetch-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://oanhvocungsi.github.io/cay-thong-noel/media/hanh-trinh.png">
+<meta property="og:image" content="https://trang-web-nine.vercel.app/media/hanh-trinh.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Một hành trình đặc biệt">
@@ -21,7 +23,59 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="story.css">
+<script>/* nhận lần chạm đầu khi JS chính chưa tải xong: mở khóa tiếng và video ngay trong lúc chạm, báo đang mở, JS tải xong sẽ chạy tiếp */
+addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#begin'); if (!b || window.__san) return; window.__cho = 1; b.classList.add('cho');
+  try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !window.__ctx) window.__ctx = new AC(); if (window.__ctx) window.__ctx.resume(); } catch (_) {}
+  var m = document.getElementById('movie'); if (m) { var p = m.play(); if (p) p.catch(function () {}); m.pause(); }
+}, true);
+</script>
 <script type="module" src="js/main.js"></script>
+<!-- tải song song mọi module ngay từ đầu, khỏi chờ từng tầng import -->
+<link rel="modulepreload" href="js/postcard.js">
+<link rel="modulepreload" href="noi-dung.js">
+<link rel="modulepreload" href="js/cloud.js">
+<link rel="modulepreload" href="js/keepsakes.js">
+<link rel="modulepreload" href="js/loi.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/hearth.js">
+<link rel="modulepreload" href="js/mailbox.js">
+<link rel="modulepreload" href="js/snowfolk.js">
+<link rel="modulepreload" href="js/kyniem.js">
+<link rel="modulepreload" href="js/intro.js">
+<link rel="modulepreload" href="js/aurora.js">
+<link rel="modulepreload" href="js/shapes.js">
+<link rel="modulepreload" href="js/village.js">
+<link rel="modulepreload" href="js/runner-points.js">
+<link rel="modulepreload" href="js/opening.js">
+<link rel="modulepreload" href="js/music.js">
+<link rel="modulepreload" href="js/effects.js">
+<link rel="modulepreload" href="js/stamps.js">
+<link rel="modulepreload" href="js/letter.js">
+<link rel="modulepreload" href="js/names.js">
+<link rel="modulepreload" href="js/tracker.js">
+<link rel="modulepreload" href="js/guide.js">
+<link rel="modulepreload" href="js/head.js">
+<link rel="modulepreload" href="js/gestures.js">
+<link rel="modulepreload" href="js/tree.js">
+<link rel="modulepreload" href="js/card.js">
+<link rel="modulepreload" href="js/photo.js">
+<link rel="modulepreload" href="js/people.js">
+<link rel="modulepreload" href="js/gifts.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/quality.js">
+<link rel="modulepreload" href="js/finale.js">
+<link rel="modulepreload" href="js/notes.js">
+<link rel="modulepreload" href="js/after.js">
+<link rel="modulepreload" href="js/ending.js">
+<link rel="modulepreload" href="js/basket.js">
+<link rel="modulepreload" href="js/tro/ly-bach.js">
+<link rel="modulepreload" href="js/tro/dem-mu.js">
+<link rel="modulepreload" href="js/tro/dung-bam.js">
+<link rel="modulepreload" href="js/tro/doc-nghi.js">
+<link rel="modulepreload" href="js/tro/tui-mu.js">
+<link rel="modulepreload" href="js/tro/chup-chung.js">
+<link rel="modulepreload" href="js/canvas-stage.js">
 </head>
 <body>
 <main>

@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Patrick Hand";
-  src: url("fonts/PatrickHand-Regular.ttf") format("truetype");
+  src: url("fonts/PatrickHand-Regular.woff2") format("woff2");
   font-display: swap;
 }
 .fireside { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 2; overflow: hidden; outline: 0; }

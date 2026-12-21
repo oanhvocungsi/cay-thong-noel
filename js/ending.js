@@ -42,22 +42,23 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
   }
   box.append(row);
 
-  let W, H, x, v, sky, fx, au, start = performance.now(), last = start, skip = 0;
+  let W, H, x, v, sky, fx, au, bigWin, start = performance.now(), last = start, skip = 0;
   const fit = () => {
     W = innerWidth; H = innerHeight; const d = pixelRatio(W, H, devicePixelRatio); c.width = W * d; c.height = H * d;
-    x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true });
+    x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true }); bigWin = Array.from({ length: 6 }, (_, i) => v.wins.filter(q => q.house === i).sort((a, b) => b.w * b.h - a.w * a.h)[0]); /* cửa sổ lớn nhất mỗi nhà, tính một lần */
     const g = x.createLinearGradient(0, 0, 0, v.hz); SKY[scene].forEach((s, i) => g.addColorStop(i / 2, s)); sky = g;
     fx = new Effects(); fx.resize(W, H, Math.min(W, H * 0.56)); fx.calm = calm; au = night ? new Aurora(W, v.hz) : null; readyFolk();
   };
-  fit(); addEventListener('resize', fit);
+  let fitAt = 0; const onResize = () => { cancelAnimationFrame(fitAt); fitAt = requestAnimationFrame(fit); }; // kéo đổi cỡ cửa sổ chỉ dựng lại làng một lần mỗi khung
+  fit(); addEventListener('resize', onResize);
   const raw = () => (performance.now() - start) / 1000, age = () => raw() + skip;
   box.addEventListener('pointerdown', e => { if (!e.target.closest('button')) skip = Math.max(skip, done - raw()); });
   if (calm) skip = done;
 
   const frame = now => {
-    if (!box.isConnected) { removeEventListener('resize', fit); return; }
+    if (!box.isConnected) { removeEventListener('resize', onResize); return; }
     requestAnimationFrame(frame); /* hẹn khung sau trước, lỡ một khung vẽ lỗi thì cảnh vẫn chạy tiếp */
-    const t = age(), dt = Math.min(0.05, (now - last) / 1000); last = now; box.style.setProperty('--t', t.toFixed(2));
+    const t = age(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (skip && !box.classList.contains('fast')) box.classList.add('fast');
     x.clearRect(0, 0, W, H);
     const k = s => eio(cl((t - s) / 1.4)), big = v.big, u = Math.min(W, H * 0.56);
@@ -76,7 +77,7 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
       v.draw(x, calm ? 0 : t, lit);
       // ảnh người chơi trong cửa sổ lớn nhất của mỗi nhà, sáng lên cùng đèn
       photos.slice(0, 6).forEach((p, i) => { if (!p?.width || !p.height) return;
-        const w = v.wins.filter(q => q.house === i).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!w || w.w < 6) return;
+        const w = bigWin[i]; if (!w || w.w < 6) return;
         const a = eio(cl((t - T.lamps - i * 0.14) / 0.6)), s = Math.max(w.w / p.width, w.h / p.height); if (a <= 0) return;
         x.save(); try { x.globalAlpha = a; x.beginPath(); x.rect(w.x, w.y, w.w, w.h); x.clip(); x.drawImage(p, w.x + (w.w - p.width * s) / 2, w.y + (w.h - p.height * s) / 2, p.width * s, p.height * s);
         x.fillStyle = 'rgba(255,190,110,.22)'; x.fillRect(w.x, w.y, w.w, w.h); } finally { x.restore(); }

@@ -166,6 +166,7 @@ export const CAY_TOI = {
 };
 // Mã cây thư ngay ở màn nhập tên
 export const MA_TEN = {
+  dangTao: 'Đang tạo cây thư…',
   nhan: 'Mã cây thư của bạn', goi: 'Bạn bè gõ mã này để gửi thư cho bạn.', trong: '✓ Mã này còn trống, dùng được nè!',
   cuaBan: 'Cây thư của bạn: {mã}', loi: 'Chưa tạo được cây thư vì mạng yếu. Cuối hành trình bạn tạo lại nhé.'
 };
@@ -178,4 +179,12 @@ export const HOP_THU = {
 export const LAN_SAU = {
   hoi: 'Chào {tên}! Bạn muốn đi đâu nè?', choiLai: 'Chơi lại từ đầu', cayThu: 'Cây thư', cayThong: 'Cây thông tên bạn',
   dayAnh: 'Dây ảnh', viet: 'Viết lời chúc', chuaLuu: 'Ảnh lần trước không còn trên máy này. Chơi lại để chụp mới nhé!'
+};
+// Mở link trong Zalo, Messenger, TikTok: camera thường bị chặn, mời mở bằng trình duyệt ngay từ màn đầu
+export const TRINH_DUYET = {
+  tieuDe: 'Mở bằng trình duyệt để chơi nhé',
+  vi: 'Bạn đang xem trong {app}. Hành trình cần bật camera, mà {app} thường chặn camera.',
+  android: 'Bấm nút bên dưới để mở bằng Chrome. Hoặc bấm ⋮ ở góc trên, chọn "Mở bằng trình duyệt".',
+  ios: 'Bấm ••• ở góc trên, chọn "Mở bằng Safari" hoặc "Mở trong trình duyệt". Hoặc sao chép link rồi dán vào Safari.',
+  chrome: 'Mở bằng Chrome', chep: 'Sao chép link', daChep: 'Đã sao chép link, bạn dán vào Safari hoặc Chrome nhé', tiep: 'Vẫn xem ở đây'
 };

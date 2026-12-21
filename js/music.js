@@ -26,7 +26,7 @@ export class Music {
   get name() { return this.list[this.i]?.ten || ''; }
   unlock() { // phải gọi trong lúc người xem chạm
     if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = (this.ctx = new AC()); this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 1;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = (this.ctx = window.__ctx || new AC()); /* có thể đã tạo sẵn ở lần chạm đầu trong index.html */ this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 1;
       const squash = c.createDynamicsCompressor(); this.master.connect(squash); squash.connect(c.destination); this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(this.master);
       const n = c.createBuffer(1, c.sampleRate * 0.4, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noiseBuf = n;
     }

@@ -4,7 +4,7 @@ import { allLetters, coCay, datCay, myTree, setMyTree, inbox } from './cloud.js'
 import { getLocal } from './keepsakes.js';
 import { slug, maHopLe } from './loi.js';
 import { lay } from './kyniem.js';
-import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU } from '../noi-dung.js';
+import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU, TRINH_DUYET } from '../noi-dung.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -166,12 +166,12 @@ async function makeTree() {
   clearTimeout(maTimer); if (myTree()?.ma) return true;
   const m = $('#ma').value.trim().toLowerCase();
   if (!maHopLe(m)) { maNote(CAY_TOI.maSai, 'bad'); $('#ma').focus(); return false; }
-  const go = $('#go'); go.disabled = true;
+  const go = $('#go'); go.disabled = true; const label = go.querySelector('span'), was = label.textContent; label.textContent = MA_TEN.dangTao;
   try { const r = await datCay(m, name); setMyTree({ ma: r.ma, chu: r.chu, ten: name }); fillMa(); return true; }
   catch (err) {
     if (err.code === 'ma_trung' || err.code === 'ma_sai') { maNote(err.code === 'ma_trung' ? trung(m) : CAY_TOI.maSai, 'bad'); $('#ma').focus(); return false; }
     toast(MA_TEN.loi, 5); return true;
-  } finally { go.disabled = false; }
+  } finally { go.disabled = false; label.textContent = was; }
 }
 // Viết thư cho ai đó rồi quay lại chỗ cũ
 function reply(who) { popMail({ to: who }, () => mailbox.box?.querySelector('.mt-title')?.focus()); }
@@ -221,11 +221,11 @@ async function play() {
   document.body.classList.add('playing');
   $('#gl').style.opacity = 1;
   stage.crown.shape('A', 'dust'); stage.crown.shape('B', HATS[0].id); stage.beard.shape('A', 'dust'); stage.beard.shape('B', 'beard'); stage.main.shape('A', 'dust'); stage.main.shape('B', 'globe'); stage.main.set({ m: 0, alpha: 0, open: 0 }); stage.beard.set({ alpha: 0 });
-  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; fx.setName(name); letter.reset(name, calm); heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
+  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; veMu.splice(0).forEach(f => f()); $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; fx.setName(name); letter.reset(name, calm); heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
 }
 function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children].forEach((li, i) => (li.className = i < step ? 'done' : i === step ? 'now' : '')); }
 function hatTip() {
-  $('#hat-tip').hidden = false; const tip = tracker.ready.hand || tracker.failed ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if ($('#hat-tip').textContent !== tip) $('#hat-tip').textContent = tip;
+  $('#hat-tip').hidden = false; const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if ($('#hat-tip').textContent !== tip) $('#hat-tip').textContent = tip; if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
   const hide = clock < WAIT && !tracker.failed;
   if ($('#hat-ok').hidden !== hide) $('#hat-ok').hidden = hide;
   $('#hat-tip').style.setProperty('--p', Math.min(1, okHold.value / okHold.need).toFixed(2));
@@ -250,9 +250,10 @@ function changeHat(d) {
   if (!d || mode !== 'play' || phase !== 'hat') return; stage.crown.shape('A', HATS[hat].id); hat = (hat + d + HATS.length) % HATS.length; stage.crown.shape('B', HATS[hat].id); hatM = 0; swiped++; $('#hat-name').textContent = HATS[hat].name; markHat(); music.tick(); buzz(8);
 }
 // Bốn nút có hình mũ thật, vẽ bằng hạt
+const veMu = []; // vẽ hình 5 nút mũ lúc máy rảnh, tới bước chọn mũ mà chưa xong thì vẽ nốt ngay
 const hatButtons = HATS.map((h, i) => {
   const b = document.createElement('button'), c = document.createElement('canvas'), d = 2; b.type = 'button'; b.className = 'hat'; b.setAttribute('aria-label', h.name); c.width = c.height = 64 * d; b.append(c); b.onclick = () => changeHat(i - hat); $('#hat-row').append(b);
-  const x = c.getContext('2d'); x.scale(d, d); cloud(x, make(h.id, 1500, 3), { x: 32, y: h.id === 'bow' ? 38 : h.id === 'santa' ? 40 : h.id === 'deer' ? 29.500 : 37, scale: h.id === 'santa' ? 19 : h.id === 'deer' ? 14 : 22, ry: 0.25, rx: -0.25, t: 1 }, 1.7, 1); return b;
+  veMu.push(() => { const x = c.getContext('2d'); x.scale(d, d); cloud(x, make(h.id, 1500, 3), { x: 32, y: h.id === 'bow' ? 38 : h.id === 'santa' ? 40 : h.id === 'deer' ? 29.500 : 37, scale: h.id === 'santa' ? 19 : h.id === 'deer' ? 14 : 22, ry: 0.25, rx: -0.25, t: 1 }, 1.7, 1); }); return b;
 });
 function markHat() { hatButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === hat)); } $('#hat-ok').onclick = chooseHat;
 addEventListener('keydown', e => { if (phase === 'hat' && mode === 'play') { if (e.key === 'ArrowLeft') changeHat(-1); if (e.key === 'ArrowRight') changeHat(1); } });
@@ -298,7 +299,10 @@ async function openCamera() {
   go.disabled = false;
 }
 $('#back').onclick = async () => { try { await startStream(); $('#lost').hidden = true; } catch { stopCamera(); toast('Chưa bật được camera. Bạn kiểm tra quyền camera rồi thử lại nhé.', 5); } };
-function stopCamera() { tipAt = null; stream?.getTracks().forEach(k => k.stop()); stream = null; cam.srcObject = null; document.body.classList.remove('live'); face = beardAt = rawFace = want = null; people.clear(); hands = []; fx.tip = null; }
+// Cảnh cây đã che kín hình thì tạm ngắt camera cho đỡ tốn pin, vẫn giữ quyền. Vào ngôi nhà bật lại để chụp lén ảnh cho dây ảnh
+let camNghi = false;
+function tamNgatCam(off) { camNghi = off; stream?.getVideoTracks().forEach(k => (k.enabled = !off)); if (off) cam.pause(); else if (stream) cam.play().catch(() => {}); }
+function stopCamera() { camNghi = false; tipAt = null; stream?.getTracks().forEach(k => k.stop()); stream = null; cam.srcObject = null; document.body.classList.remove('live'); face = beardAt = rawFace = want = null; people.clear(); hands = []; fx.tip = null; }
 const camMap = () => coverMap(cam.videoWidth, cam.videoHeight, W, H);
 tracker.onFace = list => {
   if (!stream) return; people.push(list, camMap(), t); if (mode === 'world') world.onFace(list.length); const p = people.main; if (p && p.at === t) { rawFace = p.raw; face = p.pose; beardAt = p.beard; faceAt = t; }
@@ -407,7 +411,7 @@ const pileU = () => unit() * (wide() ? 0.7 : 0.86); // màn ngang thấp, quà n
 function placeOpen() { if (!tree) return; hot = pile.hot(tree, pileU()); const b = $('#open').style; b.left = `${hot.x}px`; b.top = `${hot.y}px`; b.width = `${Math.max(88, hot.s * 1.5)}px`; b.height = `${Math.max(88, hot.s * 1.5)}px`; }
 function dive() { if (mode !== 'tree' || !ended) return; mode = 'dive'; diveT = 0; placeOpen(); $('#open').hidden = true; $('#end').classList.remove('on'); $('#end').inert = true; $('#gl').style.opacity = 0; music.slam(0.7); buzz(30); }
 function updateDive(dt) { diveT += dt; hx.clearRect(0, 0, W, H); pile.draw(hx, t, 99, tree, pileU(), true, true); drawDive(hx, calm ? Math.min(diveT, 1.4) : diveT, hot, W, H, unit(), t, calm); if (diveT > (calm ? 0.8 : DIVE)) enter(); }
-function enter(solo) { mode = 'world'; tree = null; tc.width = 1; hx.clearRect(0, 0, W, H); tc.hidden = true; world.open({ name, hat: HATS[hat]?.id, refused: opening.times, solo }); }
+function enter(solo) { if (camNghi) tamNgatCam(false); mode = 'world'; tree = null; tc.width = 1; hx.clearRect(0, 0, W, H); tc.hidden = true; world.open({ name, hat: HATS[hat]?.id, refused: opening.times, solo }); }
 const world = new World({ root: $('#world'), sound: music, calm, photos, toast, link: () => link, card: () => getCard(), inApp, save: async (blob, name) => { const r = await saveCard(blob, name); if (r === 'saved') toast('Đã tải ảnh xuống'); if (r === 'show') showPhoto(blob); }, big: blob => showPhoto(blob), again: () => $('#again').click(),
   cam: { get on() { return !!stream; }, video: cam, stop: () => stopCamera(), open: () => startStream().then(() => true, () => { stopCamera(); return false; }), look: () => stream && !tracker.busy && tracker.send('face', cam), faces: n => tracker.faces(n) },
   booth: { start: boothStart, set: boothSet, stop: boothStop, shoot: label => new Promise(ok => snap(label, ok, booth.back === 'men')), smile: () => people.smile, get state() { return booth; } } });
@@ -420,7 +424,7 @@ $('#save').onclick = async () => {
   $('#save').disabled = false;
 };
 function showPhoto(blob) { const img = $('#photo img'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); $('#photo').showModal(); }
-$('#close').onclick = () => $('#photo').close();
+$('#close').onclick = () => $('#photo').close(); $('#photo').addEventListener('close', () => { const img = $('#photo img'); if (img.src) { URL.revokeObjectURL(img.src); img.removeAttribute('src'); } });
 const link = location.origin + location.pathname;
 async function copyLink() { try { await navigator.clipboard.writeText(link); toast('Đã sao chép link'); } catch { toast(`Bạn sao chép link này nhé: ${link}`, 10); } }
 $('#share').onclick = async () => {
@@ -487,7 +491,7 @@ function updatePlay(dt) {
     $('#bar').classList.toggle('on', holding > 0.02);
     $('#bar').style.setProperty('--p', holding.toFixed(2));
   }
-  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed) && !$('#skip').classList.contains('on')) $('#skip').classList.add('on'); }
+  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed) && !$('#skip').classList.contains('on')) { $('#skip').classList.add('on'); if (tracker.failed) $('#skip').textContent = 'Máy chưa nhận diện được tay, chạm để tiếp tục'; } }
   else if (phase === 'show') { if (shown === 'globe' && !shaken) { if (clock > 0.6) ask('shake', 'Lắc quả cầu tuyết'); } else if (clock > S.look && !(shown === 'globe' && shake.power > 0.3 && clock < 4.5)) S.snap ? snap(S.snap, next) : next(); }
   drawOver(dt, U);
 }
@@ -496,7 +500,7 @@ function goldFrom(B, since) { const g = stage.gold; g.visible = true; g.u.since.
 function updateTree(dt) {
   treeT += dt; const T = tree.T, tt = calm ? T.end : treeT, U = unit(), still = tt < 0.9;
   if (treeT < 1.5 + dt) tc.style.opacity = eio(cl(treeT / 1.5));
-  if (still && stream && !tracker.busy) tracker.send('face', cam); if (stream && treeT > 1.6) document.body.classList.remove('live'); // trời đã che kín hình. Camera để chờ cho trò chơi, có nút tắt trong ngôi nhà
+  if (still && stream && !tracker.busy) tracker.send('face', cam); if (stream && treeT > 1.6) { document.body.classList.remove('live'); if (!camNghi) tamNgatCam(true); } // trời đã che kín hình. Camera để chờ cho trò chơi, có nút tắt trong ngôi nhà
   if (stage) {
     for (const E of stage.extra) for (const c of Object.values(E)) c.mesh.visible = false; if (still || !from) from = headPose(dt).pose; const c = tree.crownAt(tt, from), a = -0.16 * c.u, mix = (p, q) => p.map((v, i) => v + (q[i] - v) * c.v);
     const spin = tt > T.land || tt < T.crown ? 0 : c.u * TAU, v = { x: c.x, y: c.y, scale: c.scale, frame: basis(mix(from.ex, [Math.cos(a), Math.sin(a), 0]), mix(from.ey, [-Math.sin(a), Math.cos(a), 0])), rx: -0.2 - 0.08 * c.u, ry: wobble() + spin };
@@ -579,6 +583,19 @@ if (only && world.has(only)) {
     $('#name').value = getLocal('ten'); intro.jump(); if (takeName()) menu();
   }
 }
+function moTrinhDuyet() { // đang ở trong Zalo, Messenger, TikTok: mời mở bằng trình duyệt ngay từ đầu, khỏi xem hết màn dọa rồi mới biết không bật được camera
+  const ua = navigator.userAgent, M = TRINH_DUYET, android = /Android/i.test(ua), app = /Zalo/i.test(ua) ? 'Zalo' : /Instagram/i.test(ua) ? 'Instagram' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok' : /Messenger|FB_IAB|FBAN|FBAV/i.test(ua) ? 'Facebook' : 'ứng dụng này';
+  const box = document.createElement('div'); box.className = 'inapp-card'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'inapp-t');
+  box.innerHTML = `<h2 id="inapp-t"></h2><p></p><p class="cach"></p><div class="nut"></div>`; box.querySelector('h2').textContent = M.tieuDe; box.querySelector('p').textContent = M.vi.replaceAll('{app}', app); box.querySelector('.cach').textContent = android ? M.android : M.ios;
+  const row = box.querySelector('.nut'), url = location.href;
+  if (android) { const a = document.createElement('a'); a.textContent = M.chrome; a.href = `intent://${location.host}${location.pathname}${location.search}${location.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`; row.append(a); }
+  const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = M.chep; copy.className = android ? 'phu' : ''; copy.onclick = () => navigator.clipboard.writeText(url).then(() => toast(M.daChep, 5), () => toast(url, 12)); row.append(copy);
+  const stay = document.createElement('button'); stay.type = 'button'; stay.textContent = M.tiep; stay.className = 'quiet'; stay.onclick = () => { box.remove(); $('#begin').focus({ preventScroll: true }); }; row.append(stay);
+  $('#opening').append(box); (row.firstElementChild).focus?.({ preventScroll: true });
+}
+if (inApp && opening.step === 'idle' && !$('.direct-post') && !$('.ret-menu')) moTrinhDuyet();
+{ const ve = () => { veMu.shift()?.(); if (veMu.length) schedule(ve); }; schedule(ve); }
+window.__san = 1; $('#begin').classList.remove('cho'); if (window.__cho && opening.step === 'idle' && !$('.direct-post')) $('#begin').click(); // người xem đã chạm trước khi JS tải xong
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });
 
 // Mỗi lượt rảnh chỉ chuẩn bị một phần nhỏ để thao tác và video vẫn được ưu tiên.
@@ -596,7 +613,7 @@ function warmUp(renderer) {
   }
   schedule(run);
 }
-const schedule = job => window.requestIdleCallback ? requestIdleCallback(job, { timeout: 160 }) : setTimeout(job, 32);
+function schedule(job) { return window.requestIdleCallback ? requestIdleCallback(job, { timeout: 160 }) : setTimeout(job, 32); }
 function prepareHands() {
   const jobs = [...new Set(['point', 'ok', ...STEPS.slice(1).map(s => s.hand)])].flatMap(k => [...warmGuide(k)]);
   function run() {
@@ -610,5 +627,5 @@ function prepareHands() {
 if (DEBUG) { // mở trang với ?thongso để xem tốc độ; chạm vào bảng để sao chép
   const fps = () => Math.round(quality.fps), text = () => [`${fps()} khung/giây, nét x${(stage?.r?.getPixelRatio() ?? stage?.d)?.toFixed(2) ?? '-'}`, `mặt ${tracker.ms('face') ?? '-'} ms, tay ${tracker.ms('hand') ?? '-'} ms`, `${stage?.d ? 'Canvas 2D' : 'WebGL'}, ${stream ? tracker.kind.hand || 'đang nạp' : 'camera tắt'}${tracker.failed ? ', lỗi ' + tracker.failed : ''}`, `nhận diện ở ${tracker.where}: mặt ${tracker.ready.face ? tracker.kind.face : 'chưa nạp'}, tay ${tracker.ready.hand ? tracker.kind.hand : 'chưa nạp'}, thấy ${people.list.length} mặt${tracker.error ? ', lỗi khung: ' + tracker.error.slice(0, 80) : ''}`, `tay: ${hands.map(h => `${h.label || '-'} ${h.score.toFixed(1)}`).join(', ') || '-'}`, ...log, `mũ: ${HATS[hat].name}`].join('\n');
   const box = $('#stats'); box.hidden = false; setInterval(() => (box.textContent = text()), 300); box.onclick = () => navigator.clipboard.writeText(`${text()}\nMàn hình ${W}x${H}\n${navigator.userAgent}`).then(() => toast('Đã sao chép thông số'), () => toast('Bạn chụp màn hình giúp mình nhé.'));
-  window.__thu = { update, tracker, intro, world, photos, get stage() { return stage; }, get s() { return { mode, step, phase, clock, treeT, people: people.list, shower: fx.shower, ended, name, hat, shown, swiped, shaken, power: shake.power, spot, want, beardM, tree, log, seen: t - faceAt, stream: !!stream, hands, hold: hold.value }; } };
+  window.__thu = { trongApp: moTrinhDuyet, update, tracker, intro, world, photos, get stage() { return stage; }, get s() { return { mode, step, phase, clock, treeT, people: people.list, shower: fx.shower, ended, name, hat, shown, swiped, shaken, power: shake.power, spot, want, beardM, tree, log, seen: t - faceAt, stream: !!stream, hands, hold: hold.value }; } };
 }
