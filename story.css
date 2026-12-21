@@ -220,3 +220,5 @@
 .ending { grid-template-rows: 1fr auto auto; align-content: stretch; padding-top: calc(max(var(--top, 0px), 10px) + 46px); }
 #world .ending h2.falling { position: static; align-self: start; margin-top: 3vh; padding: 0 2px; }
 @media (max-height: 700px) { .falling .l1 { font-size: clamp(24px, 6vw, 34px); margin-bottom: 8px; } .falling .l2 { font-size: clamp(18px, 4.4vw, 22px); line-height: 1.35; } .ending { gap: 10px; } }
+.falling .l2 .ln { display: block; }
+.ending:is(.sang, .trua, .chieu) .falling .l2 { text-shadow: 0 1px 3px #1a0a24, 0 0 16px #1a0a24d9; }

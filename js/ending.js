@@ -9,31 +9,33 @@ import { make, cloudStill, dot, cl, eio } from './shapes.js';
 import { greet } from './loi.js';
 import { el, button } from './story.js';
 import { pixelRatio } from './quality.js';
-import { Mailbox } from './mailbox.js';
+import { Mailbox, shareCode } from './mailbox.js';
 import { inbox } from './cloud.js';
 import { HOP_THU as M } from '../noi-dung.js';
 
 const SKY = { sang: ['#2b2a5a', '#ff9e7a', '#ffd9a0'], trua: ['#4ea6f2', '#a9dcff', '#fff1dc'], chieu: ['#43489e', '#ff9468', '#ffd08a'], toi: ['#0b0c2a', '#2a1650', '#5a2a6a'], khuya: ['#05061a', '#120c33', '#2a1848'] };
 const LINE1 = 'Đến đây là phải kết thúc rồi!';
-// Mốc thời gian (giây)
-const T = { sky: 1.9, sun: 2.4, town: 3.4, tree: 5.2, lamps: 5.9, folk: 6.6, line1: 8.6, line2: 10.8 };
+// Mốc thời gian (giây). Lời chúc rơi liền sau câu đầu, không để khoảng lặng kẻo người chơi tưởng hết
+const T = { sky: 1.2, sun: 1.6, town: 2.2, lamps: 4, folk: 4.6, line1: 5.8 }, STEP1 = 0.11, STEP2 = 0.08;
 
-const words = (box, text, at, step = 0.11) => text.split(' ').forEach((w, i) => { const s = el('span', '', w); s.style.setProperty('--d', (at + i * step).toFixed(2) + 's'); box.append(s, ' '); });
+// Chữ rơi từng chữ, mỗi dòng thơ (cách bằng \n) là một hàng. Trả về lúc chữ cuối bắt đầu rơi
+const words = (box, text, at, step) => { let i = 0; for (const line of text.split('\n')) { const row = el('div', 'ln'); for (const w of line.split(' ')) { const s = el('span', '', w); s.style.setProperty('--d', (at + i++ * step).toFixed(2) + 's'); row.append(s, ' '); } box.append(row); } return at + (i - 1) * step; };
 
 // mail: { load, onReply, onShare, ma } để hiện hộp thư dưới lời chúc
 export function ending(name, actions, { photos = [], hat = 'santa', calm = false, hour = new Date().getHours(), mail } = {}) {
   const { scene, text } = greet(hour, name), night = scene === 'toi' || scene === 'khuya';
-  const box = el('section', `ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
-  c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + text);
+  const flat = text.replace(/\n/g, ' '), box = el('section', `ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
+  c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + flat);
   const l1 = el('div', 'l1'), l2 = el('div', 'l2'); l1.setAttribute('aria-hidden', 'true'); l2.setAttribute('aria-hidden', 'true');
-  words(l1, LINE1, T.line1); words(l2, text, T.line2, 0.09); say.append(l1, l2);
-  const done = T.line2 + text.split(' ').length * 0.09 + 1.2; row.style.setProperty('--d', done + 's');
+  const line2 = words(l1, LINE1, T.line1, STEP1) + 0.35, done = words(l2, text, line2, STEP2) + 0.7; say.append(l1, l2);
+  row.style.setProperty('--d', done + 's');
   row.append(...actions.map(([label, f, cls]) => button(label, f, cls)));
   box.append(c, say);
   // Hộp thư: bấm vào thì khung hình kéo lại gần cây thông, thư treo lắc lư trên cây
   if (mail) {
     const got = mail.load().catch(() => ({ letters: [], failed: true })), mb = new Mailbox({ get village() { return v; } }, box, calm);
-    const call = button('', async () => { const r = await got; mb.open({ name, letters: r.letters, failed: r.failed, onStart: () => {}, start: M.quay, onReply: mail.onReply, empty: mail.ma && { text: M.chuaCo.replace('{mã}', mail.ma), label: M.chiaSe, go: mail.onShare } }); }, 'mail-call');
+    box.openMail = async () => { const r = await got; mb.open({ name, letters: r.letters, failed: r.failed, onStart: () => {}, start: M.quay, onReply: mail.onReply, ...(mail.ma && { empty: M.chuaCo.replace('{mã}', mail.ma), share: () => shareCode(mail.ma, s => mb.toast(s)), shareLabel: M.chiaSe }) }); };
+    const call = button('', () => box.openMail(), 'mail-call');
     call.append(el('span', 'icon', '📬'), el('span', '', M.goi)); call.style.setProperty('--d', done + 's');
     got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) call.append(el('b', '', M.moi.replace('{số}', n))); });
     box.append(call);
@@ -54,12 +56,13 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
 
   const frame = now => {
     if (!box.isConnected) { removeEventListener('resize', fit); return; }
+    requestAnimationFrame(frame); /* hẹn khung sau trước, lỡ một khung vẽ lỗi thì cảnh vẫn chạy tiếp */
     const t = age(), dt = Math.min(0.05, (now - last) / 1000); last = now; box.style.setProperty('--t', t.toFixed(2));
     if (skip && !box.classList.contains('fast')) box.classList.add('fast');
     x.clearRect(0, 0, W, H);
     const k = s => eio(cl((t - s) / 1.4)), big = v.big, u = Math.min(W, H * 0.56);
     // bầu trời, mặt trời hoặc mặt trăng mọc
-    x.globalAlpha = k(T.sky); x.fillStyle = sky; x.fillRect(0, 0, W, v.hz + 4); x.globalAlpha = 1;
+    x.globalAlpha = k(T.sky); x.fillStyle = sky; x.fillRect(0, 0, W, H); x.globalAlpha = 1; /* trời phủ kín màn hình, làng mọc lên trên nền trời chứ không trên nền đen */
     if (night) for (let i = 0; i < 70; i++) dot(x, (i * 0.618 % 1) * W, (i * 0.377 % 1) * v.hz * 0.9, 1.2 + (i % 3) * 0.6, [255, 246, 230], k(T.sky) * (0.4 + 0.4 * Math.sin(t * 2 + i)));
     const rise = eio(cl((t - T.sun) / 3)), orb = { x: W * 0.78, y: v.hz - rise * (v.hz - H * 0.13), r: u * (night ? 0.06 : 0.075) };
     if (rise > 0) { dot(x, orb.x, orb.y, orb.r * 3.2, night ? [255, 240, 210] : [255, 214, 150], 0.25 * rise); dot(x, orb.x, orb.y, orb.r, night ? [255, 246, 222] : [255, 238, 190], rise); }
@@ -67,17 +70,18 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
     // làng dựng lên từ dưới: nhà gần trước, cây thông sau cùng
     const up = eio(cl((t - T.town) / 2.4)), top = big ? big.by - big.s - u * 0.06 : v.hz - u * 0.3, line = H - up * (H - top);
     if (up > 0) {
-      x.save(); x.beginPath(); x.rect(0, line, W, H - line); x.clip(); x.translate(0, (1 - up) * u * 0.06);
+      x.save(); try { /* luôn trả lại vùng vẽ, kẻo lỗi một khung làm nửa trên màn hình đứng hình */
+      x.beginPath(); x.rect(0, line, W, H - line); x.clip(); x.translate(0, (1 - up) * u * 0.06);
       const lit = i => { const on = eio(cl((t - T.lamps - i * 0.14) / 0.4)); if (scene === 'khuya') { const off = cl((t - done - 1.5 - i * 0.2) / 1.2); return i === 0 ? on : on * (1 - off) + 0.04; } return night ? on : on * 0.35; };
       v.draw(x, calm ? 0 : t, lit);
       // ảnh người chơi trong cửa sổ lớn nhất của mỗi nhà, sáng lên cùng đèn
-      photos.slice(0, 6).forEach((p, i) => {
+      photos.slice(0, 6).forEach((p, i) => { if (!p?.width || !p.height) return;
         const w = v.wins.filter(q => q.house === i).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!w || w.w < 6) return;
         const a = eio(cl((t - T.lamps - i * 0.14) / 0.6)), s = Math.max(w.w / p.width, w.h / p.height); if (a <= 0) return;
-        x.save(); x.globalAlpha = a; x.beginPath(); x.rect(w.x, w.y, w.w, w.h); x.clip(); x.drawImage(p, w.x + (w.w - p.width * s) / 2, w.y + (w.h - p.height * s) / 2, p.width * s, p.height * s);
-        x.fillStyle = 'rgba(255,190,110,.22)'; x.fillRect(w.x, w.y, w.w, w.h); x.restore();
+        x.save(); try { x.globalAlpha = a; x.beginPath(); x.rect(w.x, w.y, w.w, w.h); x.clip(); x.drawImage(p, w.x + (w.w - p.width * s) / 2, w.y + (w.h - p.height * s) / 2, p.width * s, p.height * s);
+        x.fillStyle = 'rgba(255,190,110,.22)'; x.fillRect(w.x, w.y, w.w, w.h); } finally { x.restore(); }
       });
-      x.restore();
+      } finally { x.restore(); }
       if (up < 1) { const g = x.createLinearGradient(0, line - 30, 0, line + 6); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,250,255,.55)'); x.fillStyle = g; x.fillRect(0, line - 30, W, 36); }
     }
     // người tuyết nhảy và vẫy tay chào, một chú đội đúng chiếc mũ bạn chọn
@@ -90,7 +94,6 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
       }
     }
     if (t > T.folk) { fx.fly(x, t - T.folk - 0.5); fx.shower = calm ? 0 : 0.35; fx.drawFire(x, dt); }
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   return box;

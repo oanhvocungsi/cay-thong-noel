@@ -147,12 +147,12 @@ export const TAI_BUT = {
 };
 
 // Cảnh kết theo giờ trên máy người xem: [từ giờ, cảnh, câu chào]
-export const CHAO_GIO = [
-  [5, 'sang', 'Chúc bạn {tên} có một buổi sáng tốt lành nha! Bạn ăn sáng chưa thế? Nhớ ăn cho khỏe mạnh nha, đừng bỏ bữa sáng nhớ. Hôm nay thật hạnh phúc, vui vẻ nha.'],
-  [10, 'trua', 'Chúc bạn {tên} có một ngày mới thật tươi vui nha! Trưa rùi, bạn nhớ ăn uống đầy đủ nha, chớ đừng bỏ bữa nghen. Ngủ nghỉ nạp lại năng lượng tích cực, vui vẻ nha.'],
-  [13, 'chieu', 'Chúc bạn {tên} có một buổi chiều đầy năng lượng tươi vui nha! Nghỉ tay xíu, uống ly nước ấm, ăn miếng bánh cho có sức nghen. Mệt thì cứ nghỉ, tụi mình đứng đây cổ vũ bạn nè.'],
-  [17, 'toi', 'Tối rồi nè {tên}, về nhà ăn cơm ấm bụng với cả nhà nha! Hôm nay bạn vất vả rồi, giờ thả lỏng, cười thật nhiều vào nghen. Giáng sinh an lành, thương bạn nhiều lắm á!'],
-  [22, 'khuya', 'Khuya rồi nè, ngủ ngon nha {tên}. Cùng vào thế giới mộng mơ chơi tiếp nha, cho dev tụi mình vào với nhaa =] hehe']
+export const CHAO_GIO = [ // thơ lục bát, mỗi dòng cách bằng \n
+  [5, 'sang', 'Gửi {tên} của buổi sớm mai,\nNắng hồng chưa đẹp bằng ai mỉm cười.\nĂn sáng cho ấm nghe người,\nĐể ngày hôm nay rạng ngời như sao.'],
+  [10, 'trua', 'Trưa đông nắng ghé hiên nhà,\nBạn ơi nghỉ chút cho qua ưu phiền.\nNụ cười của {tên} dịu hiền,\nNhớ ăn cho ấm, bình yên cả ngày.'],
+  [13, 'chieu', 'Chiều buông vàng cả hàng cây,\nGió mang lời chúc về đây cho người.\n{tên} rạng rỡ, nắng còn cười,\nMệt thì cứ nghỉ, có người cạnh bên.'],
+  [17, 'toi', 'Đèn nhà ai đã sáng rồi,\nVề nhà ăn tối, bạn ơi ấm lòng.\nHôm nay {tên} giỏi vô cùng,\nGiáng sinh ấm áp, vui chung cả nhà.'],
+  [22, 'khuya', 'Khuya rồi, trăng đã lên cao,\nChúc {tên} ngủ ngoan, chiêm bao thật hồng.\nNgoài kia tuyết rắc mênh mông,\nCho tụi mình ghé vào trong mơ cùng.']
 ];
 export const GUI_MA = {
   maNhan: 'Mã cây của người nhận', guiCho: 'Gửi cho: {tên}', khongCo: 'Chưa có cây nào mang mã này.', daGui: 'Thư đã treo lên cây của {tên} rồi!',
@@ -172,7 +172,7 @@ export const MA_TEN = {
 // Hộp thư dưới lời chúc ở cảnh kết
 export const HOP_THU = {
   goi: 'Có những lời yêu thương gửi tới bạn nè', moi: '{số} thư mới', quay: 'Quay lại',
-  chuaCo: 'Chưa có thư từ bạn bè. Gửi mã "{mã}" cho mọi người nhé!', chiaSe: 'Lấy link chia sẻ'
+  chuaCo: 'Chưa có thư từ bạn bè. Gửi mã "{mã}" cho mọi người nhé!', chiaSe: 'Gửi mã cho bạn bè'
 };
 // Mở web lần sau: hỏi muốn đi đâu
 export const LAN_SAU = {

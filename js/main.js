@@ -1,10 +1,10 @@
 import { incoming, popMail } from './postcard.js';
-import { Mailbox } from './mailbox.js';
+import { Mailbox, shareCode } from './mailbox.js';
 import { allLetters, coCay, datCay, myTree, setMyTree, inbox } from './cloud.js';
 import { getLocal } from './keepsakes.js';
 import { slug, maHopLe } from './loi.js';
 import { lay } from './kyniem.js';
-import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU } from '../noi-dung.js';
+import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU } from '../noi-dung.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -182,7 +182,7 @@ function menu() {
   const h = document.createElement('h2'); h.textContent = LAN_SAU.hoi.replace('{tên}', name); h.tabIndex = -1;
   const b = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.textContent = text; k.className = cls; k.onclick = f; return k; };
   const got = allLetters().catch(() => ({ letters: [], failed: true }));
-  const mailBtn = b(LAN_SAU.cayThu, async () => { const r = await got; box.remove(); mailbox.open({ name, letters: r.letters, failed: r.failed, onStart: menu, start: CAY_THU.dong, onReply: reply }); });
+  const mailBtn = b(LAN_SAU.cayThu, async () => { const r = await got; box.remove(); const ma = myTree()?.ma; mailbox.open({ name, letters: r.letters, failed: r.failed, onStart: menu, start: CAY_THU.dong, onReply: reply, ...(ma && { empty: HOP_THU.chuaCo.replace('{mã}', ma), share: () => shareCode(ma, toast), shareLabel: HOP_THU.chiaSe }) }); });
   got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) { const k = document.createElement('b'); k.textContent = n + ' mới'; mailBtn.append(k); } });
   box.append(h, mailBtn, b(LAN_SAU.cayThong, () => keepsake('tree')), b(LAN_SAU.dayAnh, () => keepsake('photos')), b(LAN_SAU.viet, () => popMail({}, () => box.querySelector('h2').focus())),
     b(LAN_SAU.choiLai, () => { location.href = location.pathname + '?dau'; }, 'later'));
@@ -231,9 +231,8 @@ function hatTip() {
 }
 function chooseHat() { if (phase !== 'hat' || mode !== 'play') return; $('#hats').hidden = true; fx.tip = tipAt = null; card = null; log.push(`mũ: ${HATS[hat].name}`); music.chime(1); snap('Chiếc mũ định mệnh', next); }
 // Chụp ảnh: khung hình quanh mặt, nhiều người thì lấy rộng hơn, rồi ghép camera, hạt và hiệu ứng thành một tấm
-function snap(label, then, full = label === STEPS[2].snap) {
-  const many = people.count(t) > 1, tall = W < H, P = full ? { w: W, h: H } : tall ? { w: many ? W : Math.min(W * 0.94, H * 0.62) } : many ? { w: Math.min(W, H * 1.3), h: H } : { w: H * 0.705 }; P.h ||= Math.min(H, P.w * 4 / 3); const L = people.list, cx = many ? L.reduce((a, p) => a + p.pose.x, 0) / L.length : face ? face.x : W / 2, cy = face ? face.y + (face.chin - face.y) * 0.75 : H * 0.42;
-  P.x = Math.max(0, Math.min(W - P.w, cx - P.w / 2)); P.y = Math.max(0, Math.min(H - P.h, cy - P.h * 0.46)); // ảnh người tuyết lấy trọn màn hình để đủ mặt cả đàn
+function snap(label, then) { // chụp trọn màn hình, không khung ngắm
+  const P = { x: 0, y: 0, w: W, h: H };
   phase = 'snap'; clock = 0; snapAt = P; snapped = false; snapThen = then; snapName = label; tracker.faces(MOST); photos.begin(P, mode === 'play' ? STEPS[step].pose : undefined);
 }
 function shoot(r) {

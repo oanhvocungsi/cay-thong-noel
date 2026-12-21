@@ -1,9 +1,9 @@
 import { HEN as C, GUI_THU as G, CAY_THU as CT, GUI_MA as M, CAY_TOI as T } from '../noi-dung.js';
-import { coCay, datCay, guiThu, xemCay, taiGiong, readHash, inbox, myTree, setMyTree } from './cloud.js';
+import { coCay, guiThu, xemCay, taiGiong, readHash, inbox, setMyTree } from './cloud.js';
 import { slug, maHopLe } from './loi.js';
 const fill = (s, name) => s.replaceAll('{tên}', name);
 import { el, button } from './story.js';
-import { limits, decodeMail, encodeMail } from './keepsakes.js';
+import { limits, decodeMail } from './keepsakes.js';
 
 export function field(label, max, long = false) {
   const group = el('label', 'post-field', label);
@@ -63,16 +63,6 @@ function recorder() {
   return api;
 }
 
-function share(url, title, text = '') {
-  const row = el('div', 'link-row'), input = el('input', 'mail-link'), status = el('small');
-  input.value = url; input.readOnly = true; input.setAttribute('aria-label', title);
-  const copy = async () => { try { await navigator.clipboard.writeText(url); status.textContent = G.daChep; } catch { input.focus(); input.select(); } };
-  const send = async () => { if (!navigator.share) return copy(); try { await navigator.share(text ? { url, text } : { url }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
-  const actions = el('div', 'post-actions'); actions.append(button(G.chia, send), button(G.chep, copy, 'warm'));
-  row.append(el('h3', '', title), input, actions, status);
-  return row;
-}
-
 // Gửi thư theo mã cây của người nhận. preset.ma: điền sẵn và khóa (mở từ link #gui=), preset.to: gợi ý mã từ tên người đã gửi mình
 export function sendMail(next, preset = {}) {
   const form = panel(G.tieuDe);
@@ -115,31 +105,6 @@ export function popMail(preset = {}, then = () => {}) {
   box.append(sendMail(() => { box.remove(); then(); }, preset));
   box.querySelector(preset.ma || preset.to ? 'textarea' : 'input')?.focus({ preventScroll: true });
   return box;
-}
-
-// Cây thư của tôi: đặt mã một lần, nhận link để bạn bè viết thư. Mã chủ giữ trên máy này
-export function myTreePanel(name, back) {
-  const form = panel(T.tieuDe), status = el('p', 'post-status'); status.setAttribute('role', 'status');
-  const show = t => {
-    const base = location.origin + location.pathname, count = el('p', 'post-status');
-    xemCay(t.chu).then(r => { if (r) count.textContent = T.soThu.replace('{số}', r.letters.length); }).catch(() => {});
-    const row = el('div', 'post-actions'); row.append(button(T.ve, back));
-    form.replaceChildren(form.firstChild, el('p', 'post-status', T.goiY), el('p', 'tree-code', t.ma), share(base + '#gui=' + t.ma, T.link, T.dang), count, share(base + '#chu=' + t.chu, T.khoa), row);
-  };
-  const mine = myTree();
-  if (mine?.ma) { show(mine); return form; }
-  const code = field(T.dat, 16), submit = el('button', '', T.tao), actions = el('div', 'post-actions');
-  code.input.value = slug(name); code.input.autocapitalize = 'none';
-  actions.append(submit, button(T.ve, back, 'later'));
-  form.append(code.group, el('p', 'mail-warning', T.maSai), actions, status);
-  form.onsubmit = async e => {
-    e.preventDefault(); const m = code.input.value.trim().toLowerCase();
-    if (!maHopLe(m)) { status.textContent = T.maSai; return; }
-    submit.disabled = true;
-    try { const r = await datCay(m, name); const t = { ma: r.ma, chu: r.chu, ten: name }; setMyTree(t); show(t); }
-    catch (err) { submit.disabled = false; status.textContent = err.code === 'ma_trung' ? T.maTrung.replace('{gợi ý}', (m.slice(0, 12) + 'noel').slice(0, 16)) : err.code === 'ma_sai' ? T.maSai : T.loi; }
-  };
-  return form;
 }
 
 // Đọc link lúc mở trang: #cay= lưu cây được tặng, #thu= lưu thư kiểu cũ, #viet= mở ô viết thư chung.

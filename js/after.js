@@ -1,6 +1,6 @@
 import { Story, button, el } from './story.js';
 import { HEN as C, LO_SUOI } from '../noi-dung.js';
-import { field, panel, sendMail, myTreePanel, popMail } from './postcard.js';
+import { field, panel, sendMail, popMail } from './postcard.js';
 import { allLetters, myTree } from './cloud.js';
 import { ending } from './ending.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
@@ -131,9 +131,9 @@ export class Journey extends Story {
   }
   finale() { // cảnh kết, nhạc vẫn chạy. Dưới lời chúc là hộp thư người khác gửi cho bạn
     this.w.sound.quiet(false); this.tabs.hidden = true;
-    const mine = () => this.present('mine', myTreePanel(this.w.name, () => this.finale()));
-    this.present('end', ending(this.w.name, [['Cây thư của tôi', mine, 'warm'], ['Xem lại ảnh', () => this.switchTo('photos')], ['Chơi lại', () => this.w.again?.(), 'later']],
-      { photos: this.w.photos.shots.map(s => s.c), hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), onShare: mine, ma: myTree()?.ma } }));
+    const end = ending(this.w.name, [['Cây thư của tôi', () => end.openMail(), 'warm'], ['Xem lại ảnh', () => this.switchTo('photos')], ['Chơi lại', () => this.w.again?.(), 'later']],
+      { photos: this.w.photos.shots.map(s => s.c), hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
+    this.present('end', end);
   }
 
   tree(arriving = false) {

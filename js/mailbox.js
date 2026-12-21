@@ -1,6 +1,6 @@
 // Cây thư: cả làng hiện ra (ở màn mở lại hoặc cảnh kết), khung hình đẩy lại gần cây thông, thư treo trên cây lắc lắc và sáng lên.
 // Thư người thật có dấu đỏ, thư người tuyết có dấu xanh, lá chưa tới ngày thì niêm phong kèm thẻ ngày
-import { CAY_THU as C, NGUOI_TUYET } from '../noi-dung.js';
+import { CAY_THU as C, NGUOI_TUYET, CAY_TOI, GUI_THU } from '../noi-dung.js';
 import { el, button } from './story.js';
 import { nghe, inbox } from './cloud.js';
 import { snowLetters } from './loi.js';
@@ -9,13 +9,20 @@ import { drawFolk } from './snowfolk.js';
 const SPOTS = 14;
 const fill = (s, o) => s.replace(/\{(tên|số|ngày)\}/g, (_, k) => o[k] ?? '');
 
+// Gửi link viết thư theo mã cây: máy có nút chia sẻ thì mở, không thì sao chép
+export async function shareCode(ma, say) {
+  const url = location.origin + location.pathname + '#gui=' + ma, copy = () => navigator.clipboard.writeText(url).then(() => say(GUI_THU.daChep), () => say(url));
+  if (!navigator.share) return copy();
+  try { await navigator.share({ text: CAY_TOI.dang, url }); } catch (e) { if (e.name !== 'AbortError') copy(); }
+}
+
 export class Mailbox {
   constructor(intro, root, calm) { Object.assign(this, { intro, root, calm }); }
   get isOpen() { return !!this.box; }
 
   // letters: thư người thật; snow: có kèm thư người tuyết không; failed: mạng lỗi
-  // start: chữ trên nút dưới cùng. empty: { text, label, go } khi chưa có thư người thật
-  open({ name, letters, snow = true, failed = false, onStart, onReply, start = C.batDau, empty }) {
+  // start: chữ trên nút dưới cùng. empty: câu nhắc khi chưa có thư người thật. share: nút gửi mã cây cho bạn bè
+  open({ name, letters, snow = true, failed = false, onStart, onReply, start = C.batDau, empty, share, shareLabel }) {
     this.close();
     const seen = inbox.seen(), real = letters.map(l => ({ ...l, fresh: !seen.has(l.id) }));
     const sn = snow ? snowLetters() : [];
@@ -29,7 +36,8 @@ export class Mailbox {
     head.tabIndex = -1;
     const hang = el('div', 'mt-hang'), foot = el('div', 'mt-foot');
     foot.append(button(start, () => { this.close(); onStart(); }, 'mt-start'));
-    if (empty && !real.length) foot.prepend(el('p', 'mt-note', empty.text), button(empty.label, () => { this.close(); empty.go(); }, 'warm'));
+    if (share) foot.prepend(button(shareLabel, share, 'warm'));
+    if (empty && !real.length) foot.prepend(el('p', 'mt-note', empty));
     if (failed) foot.prepend(el('p', 'mt-note', C.mang));
     box.append(head, hang, foot);
     this.root.append(box);
