@@ -190,3 +190,5 @@
 @keyframes drop { from { opacity: 0; transform: translateY(-55vh) rotate(-14deg); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
 .ending .post-actions { opacity: 0; animation: light-in .6s var(--d) forwards; }
 .ending.fast .falling .l1 span, .ending.fast .falling .l2 span, .ending.fast .post-actions { animation-delay: 0s !important; animation-duration: .01s !important; }
+.tree-code { margin: 4px auto 8px; padding: 6px 22px; width: fit-content; border: 2px dashed #ffd27a; border-radius: 14px; color: #ffe08a; font: 400 clamp(30px, 8vw, 42px)/1.2 "Cherry Bomb One", system-ui, sans-serif; letter-spacing: .02em; }
+.post-field .who { display: block; margin-top: 4px; color: #ffe08a; font-size: 15px; }
