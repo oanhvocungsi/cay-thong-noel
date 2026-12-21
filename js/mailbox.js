@@ -61,6 +61,7 @@ export class Mailbox {
       const last = more > 0 && i === n - 1, b = button(last ? '+' + (more + 1) : '', () => this.read(i), `env${l.snow != null ? ' snow' : ''}${l.fresh ? ' new' : ''}${l.locked ? ' locked' : ''}`);
       b.style.cssText = `left:${X}px;top:${Y}px;--w:${size}px;--d:${(i * 0.11).toFixed(2)}s;--r:${(q * 9).toFixed(1)}deg`;
       b.setAttribute('aria-label', l.locked ? fill(C.khoa, { ngày: l.day }) : `Thư của ${l.from}`);
+      b.append(el('span', 'seal'));
       if (l.locked) b.append(el('small', '', l.day));
       return b;
     }));

@@ -149,15 +149,16 @@
 .mt-title { position: absolute; left: 0; right: 0; top: calc(max(var(--top, 0px), 12px) + 58px); padding: 0 18px; text-align: center; font: 400 clamp(26px, 6.4vw, 44px)/1.2 "Cherry Bomb One", system-ui, sans-serif; color: #ffe08a; text-shadow: 0 3px 18px #1d0b2bd9, 0 0 2px #3a1d50; outline: 0; animation: light-in .8s 1.4s both; }
 .mt-hang .env { position: absolute; width: var(--w); aspect-ratio: 1.42; min-height: 0; padding: 0; border: 0; border-radius: 4px; translate: -50% 0; transform-origin: 50% -16px; background: linear-gradient(155deg, #fff4dc 0 49%, transparent 50%) top / 100% 62% no-repeat, linear-gradient(205deg, #fff4dc 0 49%, transparent 50%) top / 100% 62% no-repeat, #f1d4a2; box-shadow: 0 6px 14px #1d0b2b80; animation: env-in .7s calc(1.5s + var(--d)) both, env-swing 2.8s calc(2.2s + var(--d)) ease-in-out infinite; color: #fff; font: 700 15px/1 "Baloo 2", system-ui, sans-serif; }
 .mt-hang .env::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 16px; background: #ffe7b0; }
-.mt-hang .env::after { content: ""; position: absolute; left: 50%; top: 46%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3141c 70%); box-shadow: 0 1px 2px #5a0b0b; }
-.mt-hang .env.snow::after { background: radial-gradient(circle at 35% 35%, #7ee0b0, #1f7a52 70%); }
-.mt-hang .env.new { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 6px #ffd27acc; animation: env-in .7s calc(1.5s + var(--d)) both, env-swing 1.6s calc(2.2s + var(--d)) ease-in-out infinite, env-glow 1.4s 2.4s ease-in-out infinite; }
+.mt-hang .env .seal { pointer-events: none; position: absolute; left: 50%; top: 46%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3141c 70%); box-shadow: 0 1px 2px #5a0b0b; }
+.mt-hang .env.snow .seal { background: radial-gradient(circle at 35% 35%, #7ee0b0, #1f7a52 70%); }
+.mt-hang .env.new { box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 6px #ffd27acc; animation: env-in .7s calc(1.5s + var(--d)) both, env-swing 1.6s calc(2.2s + var(--d)) ease-in-out infinite; }
 .mt-hang .env.locked { filter: saturate(.35) brightness(.78); }
-.mt-hang .env.locked::after { background: radial-gradient(circle at 35% 35%, #c7b9d6, #6a5a80 70%); }
+.mt-hang .env.locked .seal { background: radial-gradient(circle at 35% 35%, #c7b9d6, #6a5a80 70%); }
 .mt-hang .env small { position: absolute; left: 50%; top: 100%; translate: -50% 3px; padding: 1px 6px; border-radius: 6px; background: #2b1838d9; color: #ffe7b0; font-size: 11px; white-space: nowrap; }
 @keyframes env-in { from { opacity: 0; transform: translateY(-40px) scale(.6); } }
 @keyframes env-swing { 0%, 100% { transform: rotate(calc(var(--r) * -1)); } 50% { transform: rotate(var(--r)); } }
-@keyframes env-glow { 50% { box-shadow: 0 0 0 2px #fff3c4, 0 0 34px 12px #ffd27a; } }
+.mt-hang .env.new::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px #fff3c4, 0 0 34px 12px #ffd27a; animation: env-glow 1.4s 2.4s ease-in-out infinite; }
+@keyframes env-glow { 50% { opacity: 1; } }
 .mt-foot { position: absolute; left: 0; right: 0; bottom: max(var(--bottom, 0px), 4vh); display: grid; justify-items: center; gap: 8px; padding: 0 16px; animation: light-in .8s 2.4s both; }
 .mailtree .mt-start { min-height: 58px; padding: 12px 34px; border: 0; background: linear-gradient(#ffe39a, #f0b44c); color: #4a1f14; font-size: 21px; box-shadow: 0 8px 24px #1d0b2b99; }
 .mt-note, .mt-toast { margin: 0; padding: 6px 14px; border-radius: 12px; background: #2b1838d9; color: #ffe7b0; font: 600 15px/1.3 "Baloo 2", system-ui, sans-serif; text-align: center; }

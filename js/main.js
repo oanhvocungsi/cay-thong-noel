@@ -48,6 +48,7 @@ const people = new People(), photos = new Photos(music, calm), pile = new Pile()
 const booth = { on: false, hat: -1, beard: false, scarf: false, b: 0, s: 0, back: '' };
 intro.calm = calm;
 let loaded = null, stage = null, W = 1, H = 1, mode = 'intro', name = '', step = 0, phase = '', clock = 0, t = 0, last = 0, turn = 0, log = [];
+let hatsTop = 0, guideDirty = true;
 let sayTop = 0, face = null, beardAt = null, rawFace = null, faceAt = -9, hands = [], handAt = 0, hatM = 1, hat = 0, swiped = 0, shown = '', spot = null, want = null, wantV = { x: 0, y: 0 }, wantT = 0, mainM = 1, beardM = 0, flakes = 0, shaken = false, burst = 0, flash = null, drag = null, stream = null, toastTimer;
 let tree = null, treeT = 0, from = null, giftAt = null, heartAt = null, gulped = false, ended = false, card = null;
 // Chỉ khởi tạo WebGL sau khi người chơi rời màn chào.
@@ -106,9 +107,12 @@ function resize() {
     fitLayers();
     fx.resize(W, H, unit());
   }
-  face = beardAt = null; sayTop = 0; spot = want = null; filter.p = beardFilter.p = null; if (fx.on.men) lane(fx.lane); if (tree && mode !== 'world') { buildTree(); placeOpen(); } if (mode === 'world') world.resize(); // xoay máy thì tọa độ cũ không còn đúng
+  face = beardAt = null; sayTop = 0; guideDirty = true; spot = want = null; filter.p = beardFilter.p = null; if (fx.on.men) lane(fx.lane); if (tree && mode !== 'world') { buildTree(); placeOpen(); } if (mode === 'world') world.resize(); // xoay máy thì tọa độ cũ không còn đúng
 }
-const lane = px => document.body.style.setProperty('--lane', `${Math.round(px)}px`);
+function lane(px) {
+  document.body.style.setProperty('--lane', `${Math.round(px)}px`);
+  guideDirty = true;
+}
 const wide = () => W > H * 1.1; // màn hình ngang: hướng dẫn nằm bên trái, chừa mặt ở giữa
 function unit() { return Math.min(W, H * 0.56); }
 let resizeFrame;
@@ -118,7 +122,17 @@ addEventListener('resize', () => {
 });
 resize();
 // Bàn tay hướng dẫn luôn nằm trên dòng chữ, kể cả khi màn hình thấp
-const handAtY = U => { const top = $('#ask').hidden ? 0 : $('#say').offsetTop + $('#ask').offsetTop; if (top) sayTop = top; return (sayTop || H * 0.8) - U * 0.46 * 0.5; };
+const handAtY = U => (sayTop || H * 0.8) - U * 0.46 * 0.5;
+function measureGuide() {
+  guideDirty = false;
+  if (!$('#ask').hidden) sayTop = $('#say').offsetTop + $('#ask').offsetTop;
+  if (!$('#hats').hidden) hatsTop = $('#hats').offsetTop;
+}
+// Nhãn đổi dòng khi phông tải xong hoặc hiện thêm nút chọn mũ.
+if (window.ResizeObserver) {
+  const observer = new ResizeObserver(() => { guideDirty = true; });
+  for (const id of ['#ask', '#say', '#hats']) observer.observe($(id));
+}
 function toast(s, time = 4) { $('#toast').textContent = s; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), time * 1000); }
 
 const sway = k => calm ? 0 : Math.sin(t * 0.8) * k;
@@ -239,7 +253,7 @@ function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children
 function hatTip() {
   $('#hat-tip').hidden = false; const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if ($('#hat-tip').textContent !== tip) $('#hat-tip').textContent = tip; if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
   const hide = clock < WAIT && !tracker.failed;
-  if ($('#hat-ok').hidden !== hide) $('#hat-ok').hidden = hide;
+  if ($('#hat-ok').hidden !== hide) { $('#hat-ok').hidden = hide; guideDirty = true; }
   $('#hat-tip').style.setProperty('--p', Math.min(1, okHold.value / okHold.need).toFixed(2));
 }
 function chooseHat() { if (phase !== 'hat' || mode !== 'play') return; $('#hats').hidden = true; fx.tip = tipAt = null; card = null; log.push(`mũ: ${HATS[hat].name}`); music.chime(1); snap('Chiếc mũ định mệnh', next); }
@@ -274,6 +288,7 @@ const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} }; // rung nhẹ 
 function ask(what, text) { phase = what; clock = 0; hold.reset();
   $('#say').textContent = text;
   $('#ask').hidden = false;
+  guideDirty = true;
   $('#skip').classList.remove('on');
 }
 function next() {
@@ -531,8 +546,9 @@ function drawOver(dt, U) { // lớp trên cùng: hiệu ứng quanh màn hình, 
   hx.clearRect(0, 0, W, H); if (phase === 'hat' && tipAt && stream) { const l = fx.tip || tipAt, k = 1 - Math.exp(-dt * 16); fx.finger(l[0] + (tipAt[0] - l[0]) * k, l[1] + (tipAt[1] - l[1]) * k); } else if (phase === 'hat' && !drag) fx.tip = null;
   fx.draw(hx, t, dt); letter.draw(hx, t, dt, { w: W, h: H, u: U, heart: heartAt, gift: giftAt }); if (!stream) return;
   const z = U * 0.46, x = W * (wide() ? 0.23 : 0.5), gather = eio(cl(clock / 0.55));
-  if (phase === 'hat' && !tipAt && (swiped ? hatM >= 1 : clock > 6)) { drawGuide(hx, 'ok', x, $('#hats').offsetTop - U * 0.17, U * 0.34, { gather: 1, fold: 1, burst: 0, alpha: 0.75 + 0.25 * Math.sin(t * 3) }, t); return; }
-  if (phase === 'hat') { if (!swiped && !tipAt && clock > 0.9) { const c = (clock % 1.9) / 1.9, go = calm ? 0 : eio(cl(c * 1.6)) * 2 - 1, a = cl(c * 8) * cl((1 - c) * 5), y = $('#hats').offsetTop - U * 0.34 * 0.5, X = x + go * U * 0.24; drawGuide(hx, 'point', X, y, U * 0.34, { gather: eio(cl((clock - 0.9) / 0.5)), fold: 1, burst: 0, alpha: calm ? 1 : a }, t); if (!calm) for (let i = 0; i < 14; i++) dot(hx, X - i * U * 0.018 * a - U * 0.03, y - U * 0.15 + Math.sin(i * 2 + t * 5) * 3, 5 - i * 0.3, [255, 214, 130], a * (1 - i / 14)); } return; }
+  if (guideDirty && (phase === 'hat' || phase === 'ask' || phase === 'shake')) measureGuide();
+  if (phase === 'hat' && !tipAt && (swiped ? hatM >= 1 : clock > 6)) { drawGuide(hx, 'ok', x, hatsTop - U * 0.17, U * 0.34, { gather: 1, fold: 1, burst: 0, alpha: 0.75 + 0.25 * Math.sin(t * 3) }, t); return; }
+  if (phase === 'hat') { if (!swiped && !tipAt && clock > 0.9) { const c = (clock % 1.9) / 1.9, go = calm ? 0 : eio(cl(c * 1.6)) * 2 - 1, a = cl(c * 8) * cl((1 - c) * 5), y = hatsTop - U * 0.34 * 0.5, X = x + go * U * 0.24; drawGuide(hx, 'point', X, y, U * 0.34, { gather: eio(cl((clock - 0.9) / 0.5)), fold: 1, burst: 0, alpha: calm ? 1 : a }, t); if (!calm) for (let i = 0; i < 14; i++) dot(hx, X - i * U * 0.018 * a - U * 0.03, y - U * 0.15 + Math.sin(i * 2 + t * 5) * 3, 5 - i * 0.3, [255, 214, 130], a * (1 - i / 14)); } return; }
   const y = phase === 'ask' || phase === 'shake' ? handAtY(U) : 0, k = (Math.max(0, clock - 0.6) % 2.6) / 2.6, fold = calm ? 1 : eio(cl(k * 4)) * (1 - eio(cl((k - 0.82) / 0.18)));
   if (phase === 'ask') drawGuide(hx, STEPS[step].hand, x, y, z, { gather, fold, burst: 0 }, t); else if (phase === 'shake') { if (!hands.length || t - handAt > 0.6) drawGuide(hx, 'palm', x + (calm ? 0 : Math.sin(clock * 9) * U * 0.055 * cl(clock)), y, z, { gather, fold: 0, burst: 0 }, t); }
   else if (flash) { burst += dt / 0.5; if (burst >= 1) flash = null; else drawGuide(hx, flash, x, sayTop - z * 0.5, z, { gather: 1, fold: 1, burst }, t); }
