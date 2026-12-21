@@ -8,10 +8,15 @@ export const LOI_CHUP = ['Tạo dáng dễ thương nha!', 'Tạo dáng nào!', 
 // Thêm bài: chép file vào thư mục media rồi thêm một dòng, ví dụ
 //   { ten: 'Tên bài', tep: 'media/ten-bai.mp3' },
 // Chỉ dùng file bạn được phép sử dụng, vì trang này công khai.
+// Chọn ở màn nhập tên. ngan là chữ trên nút chọn. tu-choi: trang tự chơi bằng code, còn lại là file mp3
 export const NHAC = [
-  { ten: 'Jingle Bells', tep: 'tu-choi:jingle' }, // trang tự chơi bằng code
+  { ten: 'Chỉ có thể là giai điệu này', ngan: 'Giai điệu này', tep: 'media/nhac/giai-dieu-nay.mp3' },
+  { ten: 'Giáng sinh rộn ràng', tep: 'media/nhac/giang-sinh.mp3' },
+  { ten: 'Jingle Bells', tep: 'media/nhac/jingle-bells.mp3' },
+  { ten: 'Jingle Bells (hộp nhạc)', ngan: 'Hộp nhạc', tep: 'tu-choi:jingle' },
   { ten: 'Đêm thánh vô cùng', tep: 'tu-choi:silent' }
 ];
+export const CHON_NHAC = { nhan: '🎵 Nhạc nền', tat: 'Tắt nhạc' };
 
 // Lời chúc sau mỗi trò: dung là khi thắng, sai là khi thua
 export const CHUC_TRO = {
@@ -187,4 +192,16 @@ export const TRINH_DUYET = {
   android: 'Bấm nút bên dưới để mở bằng Chrome. Hoặc bấm ⋮ ở góc trên, chọn "Mở bằng trình duyệt".',
   ios: 'Bấm ••• ở góc trên, chọn "Mở bằng Safari" hoặc "Mở trong trình duyệt". Hoặc sao chép link rồi dán vào Safari.',
   chrome: 'Mở bằng Chrome', chep: 'Sao chép link', daChep: 'Đã sao chép link, bạn dán vào Safari hoặc Chrome nhé', tiep: 'Vẫn xem ở đây'
+};
+// Mưa ảnh ở cảnh kết: người chơi chia sẻ một tấm ảnh trong hành trình, rơi xuống cho người chơi sau
+export const MUA_ANH = {
+  moi: '📸 Chia sẻ niềm vui nhé?',
+  moiPhu: 'Gửi một tấm ảnh trong hành trình kèm vài lời, ảnh sẽ rơi xuống cho mọi người chơi sau.',
+  nut: '📸 Chia sẻ ảnh', chon: 'Chọn ảnh', deSau: 'Để sau',
+  tieuDe: 'Chọn tấm ảnh bạn thích nhất', loi: 'Viết vài lời dễ thương…', ten: 'Tên hiện dưới ảnh',
+  luuY: 'Ảnh hiện công khai cho người chơi sau. Bạn xóa được bất cứ lúc nào.',
+  gui: 'Gửi ảnh', dangGui: 'Đang gửi…', xong: 'Ảnh của bạn đã bay vào mưa ảnh! Người chơi sau sẽ thấy nè 💖',
+  loiMang: 'Chưa gửi được vì mạng yếu, bạn thử lại nhé.', nhieu: 'Mưa ảnh đang đông quá, bạn thử lại sau ít phút nhé.',
+  team: 'Từ team làm web 🎄', cuaBan: 'Ảnh của bạn', dong: 'Đóng', xoa: 'Xóa ảnh của tôi', daXoa: 'Đã xóa ảnh của bạn.',
+  daXem: '📸 Ảnh của bạn đã rơi xuống cho {xem} người, nhận {tim} tim 💖'
 };

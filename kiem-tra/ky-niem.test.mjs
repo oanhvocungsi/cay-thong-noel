@@ -49,7 +49,7 @@ test('Lửa sáng vào điệp khúc, đọc thư chỉ giảm âm lượng và 
   music.fade = volume => fades.push(volume);
   music.byFire({ restart: true });
   assert.equal(starts.length, 0);
-  music.next();
+  music.i = NHAC.findIndex(t => t.tep === 'tu-choi:silent');
   music.playing = true;
   music.toggle();
   music.byFire({ restart: true });
@@ -59,4 +59,17 @@ test('Lửa sáng vào điệp khúc, đọc thư chỉ giảm âm lượng và 
   assert.equal(starts.length, 1);
   assert.ok(fades[0] > 0 && fades[0] < starts[0].volume);
   assert.ok(music.muted);
+});
+
+test('Đang phát bài mp3 người xem chọn thì lò sưởi giữ bài đó, chỉ vặn nhỏ khi đọc thư', () => {
+  const music = new Music(NHAC), starts = [];
+  music.load = opts => starts.push(opts);
+  music.i = NHAC.findIndex(t => !t.tep.startsWith('tu-choi:')); music.playing = true;
+  const a = music.audio[NHAC[music.i].tep] = { volume: 0.6 };
+  music.byFire({ reading: true });
+  assert.equal(starts.length, 0);
+  assert.equal(a.volume, 0.3);
+  music.byFire({ restart: true });
+  assert.equal(a.volume, 0.6);
+  assert.equal(music.list[music.i].tep.startsWith('tu-choi:'), false);
 });

@@ -1,12 +1,12 @@
 import { incoming, popMail } from './postcard.js';
 import { Mailbox, shareCode } from './mailbox.js';
-import { allLetters, coCay, datCay, myTree, setMyTree, inbox } from './cloud.js';
-import { getLocal } from './keepsakes.js';
+import { allLetters, coCay, datCay, myTree, setMyTree, inbox, anhCuaToi, anhCuaMinh } from './cloud.js';
+import { getLocal, setLocal } from './keepsakes.js';
 import { slug, maHopLe } from './loi.js';
 import { lay } from './kyniem.js';
-import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU, TRINH_DUYET } from '../noi-dung.js';
+import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU, TRINH_DUYET, MUA_ANH } from '../noi-dung.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
-import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
+import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC, CHON_NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
 import { Opening } from './opening.js';
 import { Music } from './music.js';
@@ -127,7 +127,7 @@ const turnOf = id => ({ ry: id === 'gift' ? -0.55 + sway(0.12) : sway(0.3), rx: 
 
 // ---- Mở đầu và nhập tên
 const mailbox = new Mailbox(intro, $('#intro'), calm);
-function showForm() { fillMa(); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
+function showForm() { fillMa(); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; nhacDau(); music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
 function note(s, bad) { $('#note').textContent = s; $('#note').className = bad ? 'bad' : ''; $('#name').setAttribute('aria-invalid', !!bad); }
 function takeName() {
   const e = checkName($('#name').value); if (e) { note(e, true); $('#name').focus(); return false; }
@@ -145,6 +145,15 @@ $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   if (mode === 'intro' && !$('#go').disabled && takeName()) { tracker.start(); if (await makeTree()) openCamera(); }
 });
+// ---- Chọn nhạc ngay dưới ô nhập tên: chạm là nghe thử, lần sau nhớ bài đã chọn. -1 là tắt nhạc
+const TAT = -1, nhacRow = $('#nhac .nhac-row'); $('#nhac-t').textContent = CHON_NHAC.nhan;
+[...NHAC.map((n, i) => [n.ngan || n.ten, i]), [CHON_NHAC.tat, TAT]].forEach(([ten, i]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.i = i; b.textContent = ten; b.onclick = () => chonNhac(i); nhacRow.append(b); });
+const danhDau = i => [...nhacRow.children].forEach(b => b.setAttribute('aria-checked', +b.dataset.i === i));
+function nhacDau() { const s = +(getLocal('nhac') ?? 0), i = s === TAT || NHAC[s] ? s : 0; if (i === TAT) { if (!music.muted) $('#mute').click(); } else music.i = i; danhDau(i); }
+function chonNhac(i) {
+  if (i === TAT) { if (!music.muted) $('#mute').click(); } else { music.pick(i); if (music.muted) $('#mute').click(); }
+  setLocal('nhac', String(i)); danhDau(i);
+}
 // ---- Mã cây thư ngay lúc nhập tên: gợi ý theo tên, báo mã còn trống không. Máy đã có cây thì khóa lại
 let maTay = false, maTimer = 0;
 const goiMa = n => { const s = slug(n); return s && s.length < 3 ? s + 'noel' : s; }, trung = m => CAY_TOI.maTrung.replace('{gợi ý}', (m.slice(0, 12) + 'noel').slice(0, 16));
@@ -188,6 +197,8 @@ function menu() {
   box.append(h, mailBtn, b(LAN_SAU.cayThong, () => keepsake('tree')), b(LAN_SAU.dayAnh, () => keepsake('photos')), b(LAN_SAU.viet, () => popMail({}, () => box.querySelector('h2').focus())),
     b(LAN_SAU.choiLai, () => { location.href = location.pathname + '?dau'; }, 'later'));
   $('#intro').append(box); h.focus({ preventScroll: true });
+  const anh = anhCuaMinh.list(); // ảnh mình gửi vào mưa ảnh đã được bao nhiêu người thấy
+  if (anh.length) anhCuaToi(anh.map(x => x.chu)).then(rs => { const v = (rs || []).filter(x => !x.hidden), xem = v.reduce((a, x) => a + x.xem, 0), tim = v.reduce((a, x) => a + x.tim, 0); if (!xem && !tim) return; const p = document.createElement('p'); p.className = 'mua-bao'; p.textContent = MUA_ANH.daXem.replace('{xem}', xem).replace('{tim}', tim); h.after(p); }, () => {});
 }
 // Dây ảnh và cây thông lần trước: ảnh lưu trên chính máy này, cây thông dựng lại từ tên và mũ
 async function keepsake(view) {

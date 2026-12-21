@@ -152,6 +152,13 @@ main, #intro { height: 100%; }
 #form input { width: 100%; min-height: 54px; padding: 8px 18px; border: 0; border-radius: 28px; background: var(--ink); color: var(--plum); font: 700 22px/1.2 "Baloo 2", system-ui, sans-serif; text-align: center; }
 #form input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 #form input::placeholder { color: #716283; font-weight: 500; }
+/* Chọn nhạc nền dưới ô mã cây: một hàng nút trượt ngang */
+#nhac { display: grid; gap: 6px; min-width: 0; } #nhac-t { font: 700 15px/1.2 "Baloo 2", system-ui, sans-serif; color: #ffe7a8; }
+.nhac-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent); } .nhac-row::-webkit-scrollbar { display: none; }
+.nhac-row button { flex: none; scroll-snap-align: start; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid #ffecbd59; background: #ffffff14; color: #f4ebff; box-shadow: none; font: 600 15px/1.1 "Baloo 2", system-ui, sans-serif; white-space: nowrap; transition: background .2s, transform 160ms cubic-bezier(.23, 1, .32, 1); }
+.nhac-row button:first-child { margin-left: 8px; } .nhac-row button:last-child { margin-right: 14px; }
+.nhac-row button[aria-checked="true"] { background: linear-gradient(#ffd66b, #f2a93b); color: #3a1d08; border-color: transparent; }
+.nhac-row button[aria-checked="true"]::before { content: "♪ "; } .nhac-row button:active { transform: scale(.96); }
 #note { font-size: 16px; line-height: 1.4; color: #e4d9ee; }
 #note.bad { color: #ffc2b5; font-weight: 700; }
 #inapp { display: grid; gap: 10px; justify-items: center; margin-top: 4px; font-size: 16px; line-height: 1.4; }

@@ -35,7 +35,7 @@ export class Music {
   start() { if (this.playing || !this.list.length) return; this.unlock(); this.playing = true; this.load(); }
   load({ beat = 0, volume = .8, fadeTime = .25 } = {}) {
     clearInterval(this.timer); for (const a of Object.values(this.audio)) a.pause(); const src = this.list[this.i].tep;
-    if (!src.startsWith('tu-choi:')) { const a = (this.audio[src] ||= Object.assign(new Audio(src), { loop: true, volume: 0.6 })); a.muted = this.muted; a.currentTime = 0; a.play().catch(() => {}); this.fade(0); return; }
+    if (!src.startsWith('tu-choi:')) { const a = (this.audio[src] ||= Object.assign(new Audio(src), { loop: true, volume: 0.6 })); a.muted = this.muted; a.currentTime = 0; a.volume = 0.6; a.play().catch(() => addEventListener('pointerdown', () => { if (this.playing && this.list[this.i].tep === src) a.play().catch(() => {}); }, { once: true })); this.fade(0); return; } // máy chặn tự phát thì phát ở lần chạm kế tiếp
     const song = SONGS[src.slice(8)];
     if (!song || !this.ctx) return;
     this.song = song;
@@ -56,6 +56,7 @@ export class Music {
   // Vào điệp khúc sau khoảng lặng. Khi xem lại thư, tiếp tục nhạc đang phát.
   byFire({ restart = false, reading = false } = {}) {
     if (!this.playing) return;
+    const cur = this.list[this.i]?.tep; if (cur && !cur.startsWith('tu-choi:')) { const a = this.audio[cur]; if (a) a.volume = reading ? .3 : .6; return; } // người xem tự chọn bài mp3 thì giữ bài đó, chỉ vặn nhỏ khi đọc thư
     const index = this.list.findIndex(track => track.tep === 'tu-choi:jingle');
     if (index < 0) return this.quiet(false);
     const volume = reading ? .32 : .58;
@@ -72,6 +73,7 @@ export class Music {
     g.cancelScheduledValues(n);
     g.setTargetAtTime(v, n, seconds);
   }
+  pick(i) { if (i === this.i && this.playing) return; this.i = i; if (this.playing) this.load(); }
   next() { if (this.list.length < 2) return; this.i = (this.i + 1) % this.list.length; if (this.playing) this.load(); }
   toggle() { this.muted = !this.muted; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.04); for (const a of Object.values(this.audio)) a.muted = this.muted; return this.muted; }
   hush(hidden) { // trang bị ẩn thì ngừng, mở lại thì chơi tiếp

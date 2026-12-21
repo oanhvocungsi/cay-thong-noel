@@ -76,6 +76,7 @@ addEventListener('click', function (e) {
 <link rel="modulepreload" href="js/tro/tui-mu.js">
 <link rel="modulepreload" href="js/tro/chup-chung.js">
 <link rel="modulepreload" href="js/canvas-stage.js">
+<link rel="modulepreload" href="js/mua-anh.js">
 </head>
 <body>
 <main>
@@ -145,6 +146,7 @@ addEventListener('click', function (e) {
     <label for="ma" class="ma">Mã cây thư của bạn</label>
     <input id="ma" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="16" enterkeyhint="go" placeholder="vd: anthy" aria-describedby="ma-note">
     <p id="ma-note" aria-live="polite">Bạn bè gõ mã này để gửi thư cho bạn.</p>
+    <div id="nhac"><span id="nhac-t"></span><div class="nhac-row" role="radiogroup" aria-labelledby="nhac-t"></div></div>
     <button id="go" type="submit"><span>Chơi với camera</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button>
     <p id="note" aria-live="polite"></p>
     <div id="inapp" hidden>

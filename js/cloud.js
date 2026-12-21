@@ -27,6 +27,23 @@ export const xemCay = chu => rpc('cay_xem', { p_chu: chu });
 export const docCay = doc => rpc('cay_doc', { p_doc: doc });
 export const taiGiong = (path, blob) => call('/storage/v1/object/giong-noi/' + path, { method: 'POST', headers: { 'Content-Type': kind(blob) || 'audio/webm' }, body: blob }, 20000);
 export const nghe = path => `${SUPABASE}/storage/v1/object/public/giong-noi/${path}`;
+// Mưa ảnh: ảnh người chơi chia sẻ, rơi xuống ở cảnh kết cho người sau xem
+export const anhDs = () => rpc('anh_ds', {}, 6000);
+export const anhGui = (ten, loi, blob) => rpc('anh_gui', { p_ten: ten, p_loi: loi, p_type: kind(blob) });
+export const anhTai = (path, blob) => call('/storage/v1/object/mua-anh/' + path, { method: 'POST', headers: { 'Content-Type': kind(blob) }, body: blob }, 20000);
+export const anhTim = id => rpc('anh_tim', { p_id: id });
+export const anhXem = ids => rpc('anh_xem', { p_ids: ids });
+export const anhCuaToi = keys => rpc('anh_cua_toi', { p_chu: keys });
+export const anhXoa = chu => rpc('anh_xoa', { p_chu: chu });
+export const anhUrl = path => `${SUPABASE}/storage/v1/object/public/mua-anh/${path}`;
+// Ảnh mình đã gửi: giữ khóa chủ trên máy để xóa ảnh và xem số người đã thấy
+export const anhCuaMinh = {
+  list: () => list('anh-cua-toi'),
+  add: o => add('anh-cua-toi', o, x => x.id === o.id, 10),
+  drop: id => setLocal('anh-cua-toi', JSON.stringify(list('anh-cua-toi').filter(x => x.id !== id))),
+  timRoi: () => new Set(list('anh-tim')),
+  tha: id => add('anh-tim', id, x => x === id, 200)
+};
 
 // Link sau dấu #, không gửi lên máy chủ GitHub: #cay=mã đọc để tặng, #viet=mã viết để rủ bạn bè viết chung
 export const link = (k, v) => location.origin + location.pathname + '#' + k + '=' + v;
