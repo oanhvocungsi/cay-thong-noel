@@ -1,4 +1,7 @@
-import { incoming } from './postcard.js';
+import { incoming, sendMail } from './postcard.js';
+import { Mailbox } from './mailbox.js';
+import { allLetters } from './cloud.js';
+import { getLocal } from './keepsakes.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -120,7 +123,8 @@ const sway = k => calm ? 0 : Math.sin(t * 0.8) * k;
 const turnOf = id => ({ ry: id === 'gift' ? -0.55 + sway(0.12) : sway(0.3), rx: RX[id] || -0.06 });
 
 // ---- Mở đầu và nhập tên
-function showForm() { prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
+let mail = null; const mailbox = new Mailbox(intro, $('#intro'), calm);
+function showForm() { mail ||= allLetters().catch(() => ({ letters: [], failed: true })); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
 function note(s, bad) { $('#note').textContent = s; $('#note').className = bad ? 'bad' : ''; $('#name').setAttribute('aria-invalid', !!bad); }
 function takeName() {
   const e = checkName($('#name').value); if (e) { note(e, true); $('#name').focus(); return false; }
@@ -135,8 +139,20 @@ $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà c�
 }); $('#pass').onclick = () => intro.jump();
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
-  if (mode === 'intro' && !$('#go').disabled && takeName()) openCamera();
+  if (mode === 'intro' && !$('#go').disabled && takeName()) toTree();
 });
+// Nhập tên xong: có thư thì cả làng hiện ra với thư treo trên cây, đọc xong mới bắt đầu. Không có thư thì vào chơi luôn
+async function toTree(returning = false) {
+  const go = $('#go'); go.disabled = true; const r = await (mail ||= allLetters()); go.disabled = false;
+  if (!r.letters.length && !returning) return openCamera();
+  $('#form').hidden = true;
+  mailbox.open({ name, letters: r.letters, snow: returning || getLocal('xong') === '1', failed: r.failed, onStart: () => openCamera(), onReply: reply });
+}
+function reply(who) { // viết lại cho người đã gửi mình, rồi quay về cây thư
+  const box = document.createElement('section'); box.className = 'direct-post'; $('main').append(box);
+  box.append(sendMail(() => { box.remove(); mailbox.box?.querySelector('.mt-title')?.focus(); }, { to: who }));
+  box.querySelector('textarea')?.focus({ preventScroll: true });
+}
 $('#copy').onclick = () => copyLink(); $('#inapp').hidden = !inApp;
 $('#name').addEventListener('input', () => { if ($('#note').className && !checkName($('#name').value)) note(ASK); });
 
@@ -512,7 +528,13 @@ if (only && world.has(only)) {
   opening.stop();
   $('#intro').hidden = true;
   enter(only);
-} else incoming(opening);
+} else {
+  incoming(opening);
+  // Đã chơi xong trên máy này thì lần sau vào thẳng cây thư. Thêm ?dau vào link để xem lại màn mở đầu
+  if (getLocal('xong') === '1' && getLocal('ten') && !new URLSearchParams(location.search).has('dau') && !$('.direct-post')) {
+    $('#name').value = getLocal('ten'); intro.jump(); if (takeName()) toTree(true);
+  }
+}
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });
 
 // Mỗi lượt rảnh chỉ chuẩn bị một phần nhỏ để thao tác và video vẫn được ưu tiên.

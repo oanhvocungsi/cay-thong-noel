@@ -1,5 +1,6 @@
 import { LO_SUOI as COPY, THU } from '../noi-dung.js';
 import { Hearth, ROOM_LIT_AT } from './hearth.js';
+import { postscript } from './loi.js';
 
 export function el(tag, cls = '', text = '') {
   const node = document.createElement(tag);
@@ -137,7 +138,8 @@ export class Story {
     const finish = button(COPY.xem, () => this.write(Infinity), 'finish-letter');
     this.decorate?.(signature);
     signature.hidden = true;
-    paper.append(prose, verse, finish, signature);
+    const ps = el('p', 'ps', postscript(this.w.stats)); ps.hidden = true; /* tái bút theo lượt chơi, hiện khi viết xong */
+    paper.append(prose, verse, ps, finish, signature);
     const scroll = el('div', 'letter-scroll');
     scroll.tabIndex = 0;
     scroll.append(paper);
@@ -156,7 +158,7 @@ export class Story {
       if (n === count) {
         const focus = document.activeElement === finish;
         finish.remove(); paper.onclick = null;
-        signature.hidden = false;
+        signature.hidden = false; ps.hidden = !ps.textContent;
         this.view = 'letter';
         this.read?.();
         if (focus) scroll.focus({ preventScroll: true });

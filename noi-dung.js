@@ -119,3 +119,38 @@ export const SAO_GIAY = [
   "Bỏ xuống một chuyện buồn trước 0 giờ nha. Năm mới không cần mang theo nó.",
   "Chúc mừng năm mới 2027! Năm nay nhớ thương mình nhiều hơn năm ngoái một chút."
 ];
+
+// ---- Cây thư (máy chủ Supabase). {tên}, {số} được thay khi hiện
+export const CAY_THU = {
+  co: 'Có {số} lá thư gửi bạn nè! Chạm để đọc.', moi: 'Có {số} thư mới!', khong: 'Cây thư của {tên}',
+  batDau: 'Bắt đầu hành trình', choiLai: 'Chơi lại từ đầu', vietLai: 'Viết lại cho {tên}', nghe: 'Nghe giọng', dong: 'Đóng', tiep: 'Thư tiếp',
+  khoa: 'Lá này mở vào ngày {ngày} nha!', mang: 'Chưa tải được thư mới, bạn kiểm tra mạng nhé.', dangMo: 'Đang mở hộp thư...'
+};
+export const GUI_THU = {
+  tieuDe: 'Bạn muốn ôm ai một cái?', nhan: 'Tên người nhận', thu: 'Lời nhắn', gui: 'Tên người gửi', gui1: 'Gửi thư',
+  luuY: 'Thư và giọng nói được lưu trên máy chủ của trang. Ai có link tặng đều đọc được.',
+  thuAm: 'Thu giọng (tối đa 20 giây)', dungThu: 'Dừng thu', thuLai: 'Thu lại', xoaAm: 'Bỏ giọng', dangGui: 'Đang gửi...',
+  tang: 'Gửi cho {tên} nè', ru: 'Rủ bạn bè cùng viết cho {tên}', chia: 'Chia sẻ', chep: 'Sao chép', daChep: 'Đã sao chép link',
+  xongGiong: 'Giọng nói chưa gửi được, thư chữ vẫn gửi rồi nha.', cu: 'Máy chủ đang bận, mình tạo link kiểu cũ (chỉ có chữ) nhé.',
+  day: 'Cây này đủ 30 lá thư rồi.', viet: 'Viết thư cho {tên}', vietXong: 'Thư của bạn đã treo lên cây của {tên} rồi!', choiThu: 'Chơi thử hành trình', saiMa: 'Link này không còn dùng được.'
+};
+
+// Thư người tuyết mỗi ngày từ 24/12 tới 01/01, dùng lại câu trong SAO_GIAY. Tên người ký đúng tên trong NGUOI_TUYET
+export const KY_NGUOI_TUYET = ['Bé Nón Đỏ', 'Tuần Lộc Vàng', 'Hồng Chụp Tai', 'Xanh Len Ấm', 'Tím Mộng Mơ', 'Quý Ông Mũ Cao', 'Cam Nón Noel', 'Nón Ngọc', 'Xanh Huyền Thoại'];
+
+// Tái bút cuối lá thư bên lò sưởi, lấy dòng đầu tiên khớp với lượt chơi
+export const TAI_BUT = {
+  keo: 'Tái bút: Kẹo bạn làm rơi, người tuyết nhặt lại đủ rồi nè.',
+  nut: 'Tái bút: Tò mò cũng được, nhờ vậy bạn mới đi tới tận đây.',
+  chung: 'Tái bút: Hôm nay chụp một mình, nhưng tụi mình đứng ngay sau ống kính đó.',
+  ho: 'Tái bút: Dễ tin người không phải ngốc đâu, là hiền đó.'
+};
+
+// Cảnh kết theo giờ trên máy người xem: [từ giờ, cảnh, câu chào]
+export const CHAO_GIO = [
+  [5, 'sang', 'Chúc bạn {tên} có một buổi sáng tốt lành nha! Bạn ăn sáng chưa thế? Nhớ ăn cho khỏe mạnh nha, đừng bỏ bữa sáng nhớ. Hôm nay thật hạnh phúc, vui vẻ nha.'],
+  [10, 'trua', 'Chúc bạn {tên} có một ngày mới thật tươi vui nha! Trưa rùi, bạn nhớ ăn uống đầy đủ nha, chớ đừng bỏ bữa nghen. Ngủ nghỉ nạp lại năng lượng tích cực, vui vẻ nha.'],
+  [13, 'chieu', 'Chúc bạn {tên} có một buổi chiều đầy năng lượng tươi vui nha! Nghỉ tay xíu, uống ly nước ấm, ăn miếng bánh cho có sức nghen. Mệt thì cứ nghỉ, tụi mình đứng đây cổ vũ bạn nè.'],
+  [17, 'toi', 'Tối rồi nè {tên}, về nhà ăn cơm ấm bụng với cả nhà nha! Hôm nay bạn vất vả rồi, giờ thả lỏng, cười thật nhiều vào nghen. Giáng sinh an lành, thương bạn nhiều lắm á!'],
+  [22, 'khuya', 'Khuya rồi nè, ngủ ngon nha {tên}. Cùng vào thế giới mộng mơ chơi tiếp nha, cho dev tụi mình vào với nhaa =] hehe']
+];

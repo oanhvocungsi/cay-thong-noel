@@ -1,6 +1,7 @@
 import { Story, button, el } from './story.js';
 import { HEN as C, LO_SUOI } from '../noi-dung.js';
-import { field, panel, sendMail, jar } from './postcard.js';
+import { field, panel, sendMail } from './postcard.js';
+import { ending } from './ending.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
 
 export class Journey extends Story {
@@ -8,6 +9,7 @@ export class Journey extends Story {
     super(album);
     this.key = 'wish:' + this.w.name.normalize('NFC').toLocaleLowerCase('vi');
     this.wish = getLocal(this.key);
+    setLocal('xong', '1'); setLocal('ten', this.w.name); /* lần sau mở web vào thẳng cây thư */
     this.scroll = album.box.querySelector('.scroll');
     this.hint = album.box.querySelector('.more-below');
     this.dust = this.w.root.querySelector('.dust');
@@ -124,7 +126,7 @@ export class Journey extends Story {
 
   send() {
     this.switchTo('story');
-    this.present('mail', sendMail(() => this.present('jar', jar(() => this.switchTo('photos')))));
+    this.present('mail', sendMail(() => this.present('end', ending(this.w.name, [[C.cay, () => this.tree()], [C.xong, () => this.switchTo('photos'), 'warm']]))));
   }
 
   tree(arriving = false) {

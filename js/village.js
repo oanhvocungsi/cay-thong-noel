@@ -50,6 +50,7 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
   }
   // fog 0..1: càng xa càng chìm vào màu trời. lit: cây thông giăng đèn
   pine(cx, by, s, fog, lit) {
+    if (lit) this.big = { cx, by, s }; // chỗ cây thông lớn, để treo thư lên
     const { x, R } = this, top = by - s, mixc = c => css(pick(c, [214, 128, 150], fog)), n = Math.round(Math.min(2600, 120 + s * s * 0.05)), half = k => s * 0.3 * k * (0.78 + 0.32 * ((k * 6.5) % 1)) + s * 0.012;
     x.fillStyle = mixc([70, 40, 48]); x.fillRect(cx - s * 0.02, by - s * 0.06, s * 0.04, s * 0.08);
     x.fillStyle = mixc([38, 48, 66]); x.beginPath(); x.moveTo(cx, top); for (let k = 0; k <= 0.96; k += 0.02) x.lineTo(cx + half(k) * 0.9, top + k * s); for (let k = 0.96; k >= 0; k -= 0.02) x.lineTo(cx - half(k) * 0.9, top + k * s); x.fill(); x.lineCap = 'round';

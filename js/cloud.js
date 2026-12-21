@@ -1,0 +1,52 @@
+// Cây thư trên Supabase. Trong code chỉ có khóa công khai, mọi việc đi qua hàm có kiểm tra mã (xem supabase/migrations)
+import { getLocal, setLocal } from './keepsakes.js';
+
+export const SUPABASE = 'https://ritzrogufoztmfzwuybo.supabase.co';
+const KHOA = 'sb_publishable_EoCQCXdaWOADS2JIe5HQ6A_uPe5AONj';
+
+async function call(path, init = {}, ms = 9000) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+  try {
+    const r = await fetch(SUPABASE + path, { ...init, headers: { apikey: KHOA, ...init.headers }, signal: stop.signal });
+    const body = await r.text(), data = body ? JSON.parse(body) : null;
+    if (!r.ok) throw Object.assign(new Error(data?.message || 'HTTP ' + r.status), { code: data?.message, status: r.status });
+    return data;
+  } finally { clearTimeout(timer); }
+}
+const rpc = (fn, args) => call('/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+const kind = blob => (blob?.type || '').split(';')[0];
+
+export const taoCay = (to, from, message, audio) => rpc('cay_tao', { p_to: to, p_from: from, p_message: message, p_audio: !!audio, p_type: kind(audio) });
+export const vietThem = (viet, from, message, audio) => rpc('cay_viet', { p_viet: viet, p_from: from, p_message: message, p_audio: !!audio, p_type: kind(audio) });
+export const tenCay = viet => rpc('cay_ten', { p_viet: viet });
+export const docCay = doc => rpc('cay_doc', { p_doc: doc });
+export const taiGiong = (path, blob) => call('/storage/v1/object/giong-noi/' + path, { method: 'POST', headers: { 'Content-Type': kind(blob) || 'audio/webm' }, body: blob }, 20000);
+export const nghe = path => `${SUPABASE}/storage/v1/object/public/giong-noi/${path}`;
+
+// Link sau dấu #, không gửi lên máy chủ GitHub: #cay=mã đọc để tặng, #viet=mã viết để rủ bạn bè viết chung
+export const link = (k, v) => location.origin + location.pathname + '#' + k + '=' + v;
+export function readHash(hash) {
+  const m = /^#(cay|viet)=([A-Za-z0-9_-]{16,64})$/.exec(hash || '');
+  return m ? { kind: m[1], key: m[2] } : null;
+}
+
+// Hộp thư lưu trên máy: các cây mình được tặng, thư kiểu link cũ (#thu=), những thư đã đọc, các cây mình tạo
+const list = k => { try { const v = JSON.parse(getLocal(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const add = (k, item, same, max = 30) => { const all = list(k).filter(x => !same(x)); all.push(item); setLocal(k, JSON.stringify(all.slice(-max))); };
+export const inbox = {
+  trees: () => list('cay'),
+  addTree: doc => add('cay', doc, x => x === doc),
+  old: () => list('thu-cu'),
+  addOld: m => add('thu-cu', m, x => x.to === m.to && x.from === m.from && x.message === m.message),
+  seen: () => new Set(list('da-doc')),
+  markSeen: ids => setLocal('da-doc', JSON.stringify([...new Set([...list('da-doc'), ...ids])].slice(-300))),
+  addOwned: o => add('cay-cua-toi', o, x => x.chu === o.chu)
+};
+
+// Gom thư của mọi cây đã nhận. Mạng lỗi thì vẫn trả thư kiểu cũ và báo failed
+export async function allLetters() {
+  const letters = inbox.old().map((m, i) => ({ id: 'cu-' + i + '-' + [...m.message].length, from: m.from, message: m.message, to: m.to }));
+  const got = await Promise.allSettled(inbox.trees().map(docCay));
+  for (const r of got) if (r.status === 'fulfilled' && r.value) for (const l of r.value.letters) letters.push({ ...l, to: r.value.to });
+  return { letters, failed: got.some(r => r.status === 'rejected') };
+}
