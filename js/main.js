@@ -231,8 +231,10 @@ async function play() {
   mode = 'play';
   document.body.classList.add('playing');
   $('#gl').style.opacity = 1;
-  stage.crown.shape('A', 'dust'); stage.crown.shape('B', HATS[0].id); stage.beard.shape('A', 'dust'); stage.beard.shape('B', 'beard'); stage.main.shape('A', 'dust'); stage.main.shape('B', 'globe'); stage.main.set({ m: 0, alpha: 0, open: 0 }); stage.beard.set({ alpha: 0 });
-  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; veMu.splice(0).forEach(f => f()); $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; fx.setName(name); letter.reset(name, calm); heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
+  // Bỏ qua mở đầu hoặc chơi lại có thể cần nạp nốt vài hình.
+  for (const job of firstShapes(stage)) job();
+  stage.main.set({ m: 0, alpha: 0, open: 0 }); stage.beard.set({ alpha: 0 });
+  stage.snow.visible = stage.gold.visible = false; stage.gold.u.fade.value = 1; veMu.splice(0).forEach(f => f()); $('#hats').hidden = false; $('#hat-name').textContent = HATS[0].name; markHat(); $('#hat-say').textContent = 'Vuốt một ngón tay để đổi mũ'; schedule(() => { fx.setName(name); letter.reset(name, calm); }); heartAt = null; okHold.reset(); hatTip(); dots(); music.chime(0);
 }
 function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children].forEach((li, i) => (li.className = i < step ? 'done' : i === step ? 'now' : '')); }
 function hatTip() {
@@ -609,13 +611,29 @@ if (inApp && opening.step === 'idle' && !$('.direct-post') && !$('.ret-menu')) m
 window.__san = 1; $('#begin').classList.remove('cho'); if (window.__cho && opening.step === 'idle' && !$('.direct-post')) $('#begin').click(); // người xem đã chạm trước khi JS tải xong
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });
 
+function firstShapes({ crown, beard, main }) {
+  return [
+    () => crown.shape('A', 'dust'), () => crown.shape('B', HATS[0].id),
+    () => beard.shape('A', 'dust'), () => beard.shape('B', 'beard'),
+    () => main.shape('A', 'dust'), () => main.shape('B', 'globe')
+  ];
+}
+
 // Mỗi lượt rảnh chỉ chuẩn bị một phần nhỏ để thao tác và video vẫn được ưu tiên.
 function warmUp(renderer) {
   const jobs = [
     () => renderer.r?.compileAsync(renderer.scene, renderer.cam).catch(() => {}),
-    ...HATS.map(h => () => make(h.id, renderer.crown.n, 3)),
-    ...['globe', 'heart', 'gift'].map(k => () => make(k, renderer.main.n, 9)),
-    () => make('beard', renderer.beard.n, 5), ...fx.warm()
+    ...firstShapes(renderer).map(job => () => { if (mode === 'intro') job(); }),
+    () => {
+      if (mode !== 'intro' || !renderer.r) return;
+      // Lượt vẽ ẩn đầu tiên nạp bộ đệm WebGL trước khi bật camera.
+      renderer.resize(ratio());
+      renderer.render();
+      renderer.r.clear();
+    },
+    ...warmGuide('point'), ...warmGuide('ok'),
+    ...HATS.slice(1).map(h => () => make(h.id, renderer.crown.n, 3)),
+    ...['heart', 'gift'].map(k => () => make(k, renderer.main.n, 9)), ...fx.warm()
   ];
   function run() {
     if (loaded !== renderer || mode === 'tree' || mode === 'world') return;
