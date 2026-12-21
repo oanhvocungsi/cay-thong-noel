@@ -1,4 +1,4 @@
-// Cây thư ở màn nhập tên: cả làng hiện ra, khung hình đẩy lại gần cây thông, thư treo trên cây lắc lắc và sáng lên.
+// Cây thư: cả làng hiện ra (ở màn mở lại hoặc cảnh kết), khung hình đẩy lại gần cây thông, thư treo trên cây lắc lắc và sáng lên.
 // Thư người thật có dấu đỏ, thư người tuyết có dấu xanh, lá chưa tới ngày thì niêm phong kèm thẻ ngày
 import { CAY_THU as C, NGUOI_TUYET } from '../noi-dung.js';
 import { el, button } from './story.js';
@@ -14,7 +14,8 @@ export class Mailbox {
   get isOpen() { return !!this.box; }
 
   // letters: thư người thật; snow: có kèm thư người tuyết không; failed: mạng lỗi
-  open({ name, letters, snow = true, failed = false, onStart, onReply }) {
+  // start: chữ trên nút dưới cùng. empty: { text, label, go } khi chưa có thư người thật
+  open({ name, letters, snow = true, failed = false, onStart, onReply, start = C.batDau, empty }) {
     this.close();
     const seen = inbox.seen(), real = letters.map(l => ({ ...l, fresh: !seen.has(l.id) }));
     const sn = snow ? snowLetters() : [];
@@ -27,7 +28,8 @@ export class Mailbox {
     const head = el('h2', 'mt-title', fresh && real.length > fresh ? fill(C.moi, { số: fresh }) : readable ? fill(C.co, { số: readable }) : fill(C.khong, { tên: name }));
     head.tabIndex = -1;
     const hang = el('div', 'mt-hang'), foot = el('div', 'mt-foot');
-    foot.append(button(C.batDau, () => { this.close(); onStart(); }, 'mt-start'));
+    foot.append(button(start, () => { this.close(); onStart(); }, 'mt-start'));
+    if (empty && !real.length) foot.prepend(el('p', 'mt-note', empty.text), button(empty.label, () => { this.close(); empty.go(); }, 'warm'));
     if (failed) foot.prepend(el('p', 'mt-note', C.mang));
     box.append(head, hang, foot);
     this.root.append(box);

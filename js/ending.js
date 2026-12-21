@@ -9,6 +9,9 @@ import { make, cloudStill, dot, cl, eio } from './shapes.js';
 import { greet } from './loi.js';
 import { el, button } from './story.js';
 import { pixelRatio } from './quality.js';
+import { Mailbox } from './mailbox.js';
+import { inbox } from './cloud.js';
+import { HOP_THU as M } from '../noi-dung.js';
 
 const SKY = { sang: ['#2b2a5a', '#ff9e7a', '#ffd9a0'], trua: ['#4ea6f2', '#a9dcff', '#fff1dc'], chieu: ['#43489e', '#ff9468', '#ffd08a'], toi: ['#0b0c2a', '#2a1650', '#5a2a6a'], khuya: ['#05061a', '#120c33', '#2a1848'] };
 const LINE1 = 'Đến đây là phải kết thúc rồi!';
@@ -17,15 +20,25 @@ const T = { sky: 1.9, sun: 2.4, town: 3.4, tree: 5.2, lamps: 5.9, folk: 6.6, lin
 
 const words = (box, text, at, step = 0.11) => text.split(' ').forEach((w, i) => { const s = el('span', '', w); s.style.setProperty('--d', (at + i * step).toFixed(2) + 's'); box.append(s, ' '); });
 
-export function ending(name, actions, { photos = [], hat = 'santa', calm = false, hour = new Date().getHours() } = {}) {
+// mail: { load, onReply, onShare, ma } để hiện hộp thư dưới lời chúc
+export function ending(name, actions, { photos = [], hat = 'santa', calm = false, hour = new Date().getHours(), mail } = {}) {
   const { scene, text } = greet(hour, name), night = scene === 'toi' || scene === 'khuya';
-  const box = el('section', `post-panel ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
+  const box = el('section', `ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
   c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + text);
   const l1 = el('div', 'l1'), l2 = el('div', 'l2'); l1.setAttribute('aria-hidden', 'true'); l2.setAttribute('aria-hidden', 'true');
   words(l1, LINE1, T.line1); words(l2, text, T.line2, 0.09); say.append(l1, l2);
   const done = T.line2 + text.split(' ').length * 0.09 + 1.2; row.style.setProperty('--d', done + 's');
   row.append(...actions.map(([label, f, cls]) => button(label, f, cls)));
-  box.append(c, say, row);
+  box.append(c, say);
+  // Hộp thư: bấm vào thì khung hình kéo lại gần cây thông, thư treo lắc lư trên cây
+  if (mail) {
+    const got = mail.load().catch(() => ({ letters: [], failed: true })), mb = new Mailbox({ get village() { return v; } }, box, calm);
+    const call = button('', async () => { const r = await got; mb.open({ name, letters: r.letters, failed: r.failed, onStart: () => {}, start: M.quay, onReply: mail.onReply, empty: mail.ma && { text: M.chuaCo.replace('{mã}', mail.ma), label: M.chiaSe, go: mail.onShare } }); }, 'mail-call');
+    call.append(el('span', 'icon', '📬'), el('span', '', M.goi)); call.style.setProperty('--d', done + 's');
+    got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) call.append(el('b', '', M.moi.replace('{số}', n))); });
+    box.append(call);
+  }
+  box.append(row);
 
   let W, H, x, v, sky, fx, au, start = performance.now(), last = start, skip = 0;
   const fit = () => {

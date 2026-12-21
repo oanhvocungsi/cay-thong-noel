@@ -164,3 +164,18 @@ export const CAY_TOI = {
   link: 'Link để bạn bè viết thư cho bạn', dang: 'Viết cho mình một lá thư Giáng sinh nè 🎄', khoa: 'Link mở cây trên máy khác (giữ riêng, đừng gửi ai)',
   soThu: 'Đang có {số} lá thư trên cây của bạn.', ve: 'Quay lại', loi: 'Chưa tạo được cây, bạn kiểm tra mạng rồi thử lại nhé.'
 };
+// Mã cây thư ngay ở màn nhập tên
+export const MA_TEN = {
+  nhan: 'Mã cây thư của bạn', goi: 'Bạn bè gõ mã này để gửi thư cho bạn.', trong: '✓ Mã này còn trống, dùng được nè!',
+  cuaBan: 'Cây thư của bạn: {mã}', loi: 'Chưa tạo được cây thư vì mạng yếu. Cuối hành trình bạn tạo lại nhé.'
+};
+// Hộp thư dưới lời chúc ở cảnh kết
+export const HOP_THU = {
+  goi: 'Có những lời yêu thương gửi tới bạn nè', moi: '{số} thư mới', quay: 'Quay lại',
+  chuaCo: 'Chưa có thư từ bạn bè. Gửi mã "{mã}" cho mọi người nhé!', chiaSe: 'Lấy link chia sẻ'
+};
+// Mở web lần sau: hỏi muốn đi đâu
+export const LAN_SAU = {
+  hoi: 'Chào {tên}! Bạn muốn đi đâu nè?', choiLai: 'Chơi lại từ đầu', cayThu: 'Cây thư', cayThong: 'Cây thông tên bạn',
+  dayAnh: 'Dây ảnh', viet: 'Viết lời chúc', chuaLuu: 'Ảnh lần trước không còn trên máy này. Chơi lại để chụp mới nhé!'
+};

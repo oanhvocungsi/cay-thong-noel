@@ -109,6 +109,14 @@ export function sendMail(next, preset = {}) {
   return form;
 }
 
+// Mở ô gửi thư phủ cả màn hình, gửi xong hoặc bấm để sau thì đóng lại rồi gọi then
+export function popMail(preset = {}, then = () => {}) {
+  const box = el('section', 'direct-post'); document.querySelector('main').append(box);
+  box.append(sendMail(() => { box.remove(); then(); }, preset));
+  box.querySelector(preset.ma || preset.to ? 'textarea' : 'input')?.focus({ preventScroll: true });
+  return box;
+}
+
 // Cây thư của tôi: đặt mã một lần, nhận link để bạn bè viết thư. Mã chủ giữ trên máy này
 export function myTreePanel(name, back) {
   const form = panel(T.tieuDe), status = el('p', 'post-status'); status.setAttribute('role', 'status');
@@ -135,7 +143,7 @@ export function myTreePanel(name, back) {
 }
 
 // Đọc link lúc mở trang: #cay= lưu cây được tặng, #thu= lưu thư kiểu cũ, #viet= mở ô viết thư chung.
-// Thư chỉ hiện trên cây ở màn nhập tên, sau màn mở đầu và video
+// Thư chỉ hiện ở cảnh kết hoặc khi mở web lần sau, không hiện lúc mới vào
 export function incoming(opening) {
   addEventListener('hashchange', () => { if (decodeMail(location.hash) || readHash(location.hash)) location.reload(); }); // dán link thư vào tab đang mở
   const hash = location.hash, clean = () => history.replaceState(null, '', location.pathname + location.search);

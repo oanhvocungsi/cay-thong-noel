@@ -1,7 +1,10 @@
-import { incoming, sendMail } from './postcard.js';
+import { incoming, popMail } from './postcard.js';
 import { Mailbox } from './mailbox.js';
-import { allLetters } from './cloud.js';
+import { allLetters, coCay, datCay, myTree, setMyTree, inbox } from './cloud.js';
 import { getLocal } from './keepsakes.js';
+import { slug, maHopLe } from './loi.js';
+import { lay } from './kyniem.js';
+import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU } from '../noi-dung.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -123,8 +126,8 @@ const sway = k => calm ? 0 : Math.sin(t * 0.8) * k;
 const turnOf = id => ({ ry: id === 'gift' ? -0.55 + sway(0.12) : sway(0.3), rx: RX[id] || -0.06 });
 
 // ---- Mở đầu và nhập tên
-let mail = null; const mailbox = new Mailbox(intro, $('#intro'), calm);
-function showForm() { mail ||= allLetters().catch(() => ({ letters: [], failed: true })); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
+const mailbox = new Mailbox(intro, $('#intro'), calm);
+function showForm() { fillMa(); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
 function note(s, bad) { $('#note').textContent = s; $('#note').className = bad ? 'bad' : ''; $('#name').setAttribute('aria-invalid', !!bad); }
 function takeName() {
   const e = checkName($('#name').value); if (e) { note(e, true); $('#name').focus(); return false; }
@@ -137,24 +140,65 @@ $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà c�
   $('#sound').hidden = false; $('#tune').hidden = true;
   music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
 }); $('#pass').onclick = () => intro.jump();
-$('#form').addEventListener('submit', e => {
+$('#form').addEventListener('submit', async e => {
   e.preventDefault();
-  if (mode === 'intro' && !$('#go').disabled && takeName()) toTree();
+  if (mode === 'intro' && !$('#go').disabled && takeName() && await makeTree()) openCamera();
 });
-// Nhập tên xong: có thư thì cả làng hiện ra với thư treo trên cây, đọc xong mới bắt đầu. Không có thư thì vào chơi luôn
-async function toTree(returning = false) {
-  const go = $('#go'); go.disabled = true; const r = await (mail ||= allLetters()); go.disabled = false;
-  if (!r.letters.length && !returning) return openCamera();
-  $('#form').hidden = true;
-  mailbox.open({ name, letters: r.letters, snow: returning || getLocal('xong') === '1', failed: r.failed, onStart: () => openCamera(), onReply: reply });
+// ---- Mã cây thư ngay lúc nhập tên: gợi ý theo tên, báo mã còn trống không. Máy đã có cây thì khóa lại
+let maTay = false, maTimer = 0;
+const goiMa = n => { const s = slug(n); return s && s.length < 3 ? s + 'noel' : s; }, trung = m => CAY_TOI.maTrung.replace('{gợi ý}', (m.slice(0, 12) + 'noel').slice(0, 16));
+function maNote(s, kind = '') { $('#ma-note').textContent = s; $('#ma-note').className = kind; $('#ma').setAttribute('aria-invalid', kind === 'bad'); }
+function fillMa() {
+  const t = myTree(), ma = $('#ma');
+  if (t?.ma) { ma.value = t.ma; ma.readOnly = true; maNote(MA_TEN.cuaBan.replace('{mã}', t.ma), 'ok'); return; }
+  if (!maTay) ma.value = goiMa($('#name').value); checkMa();
 }
-function reply(who) { // viết lại cho người đã gửi mình, rồi quay về cây thư
-  const box = document.createElement('section'); box.className = 'direct-post'; $('main').append(box);
-  box.append(sendMail(() => { box.remove(); mailbox.box?.querySelector('.mt-title')?.focus(); }, { to: who }));
-  box.querySelector('textarea')?.focus({ preventScroll: true });
+function checkMa() {
+  clearTimeout(maTimer); if (myTree()?.ma) return; const m = $('#ma').value.trim().toLowerCase();
+  if (!m) return maNote(MA_TEN.goi); if (!maHopLe(m)) return maNote(CAY_TOI.maSai, 'bad');
+  maNote(MA_TEN.goi);
+  maTimer = setTimeout(() => coCay(m).then(r => { if (!myTree()?.ma && $('#ma').value.trim().toLowerCase() === m) r?.ten ? maNote(trung(m), 'bad') : maNote(MA_TEN.trong, 'ok'); }).catch(() => {}), 400);
+}
+$('#ma').addEventListener('input', () => { maTay = !!$('#ma').value; checkMa(); });
+// Bấm bắt đầu là tạo cây luôn, bạn bè gửi thư được ngay. Mạng lỗi thì vẫn cho chơi, cuối hành trình tạo lại
+async function makeTree() {
+  clearTimeout(maTimer); if (myTree()?.ma) return true;
+  const m = $('#ma').value.trim().toLowerCase();
+  if (!maHopLe(m)) { maNote(CAY_TOI.maSai, 'bad'); $('#ma').focus(); return false; }
+  const go = $('#go'); go.disabled = true;
+  try { const r = await datCay(m, name); setMyTree({ ma: r.ma, chu: r.chu, ten: name }); fillMa(); return true; }
+  catch (err) {
+    if (err.code === 'ma_trung' || err.code === 'ma_sai') { maNote(err.code === 'ma_trung' ? trung(m) : CAY_TOI.maSai, 'bad'); $('#ma').focus(); return false; }
+    toast(MA_TEN.loi, 5); return true;
+  } finally { go.disabled = false; }
+}
+// Viết thư cho ai đó rồi quay lại chỗ cũ
+function reply(who) { popMail({ to: who }, () => mailbox.box?.querySelector('.mt-title')?.focus()); }
+
+// ---- Mở web lần sau: hỏi muốn chơi lại, xem cây thư, cây thông tên mình, dây ảnh hay viết lời chúc
+function menu() {
+  $('#form').hidden = true; $('.ret-menu')?.remove();
+  const box = document.createElement('section'); box.className = 'ret-menu';
+  const h = document.createElement('h2'); h.textContent = LAN_SAU.hoi.replace('{tên}', name); h.tabIndex = -1;
+  const b = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.textContent = text; k.className = cls; k.onclick = f; return k; };
+  const got = allLetters().catch(() => ({ letters: [], failed: true }));
+  const mailBtn = b(LAN_SAU.cayThu, async () => { const r = await got; box.remove(); mailbox.open({ name, letters: r.letters, failed: r.failed, onStart: menu, start: CAY_THU.dong, onReply: reply }); });
+  got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) { const k = document.createElement('b'); k.textContent = n + ' mới'; mailBtn.append(k); } });
+  box.append(h, mailBtn, b(LAN_SAU.cayThong, () => keepsake('tree')), b(LAN_SAU.dayAnh, () => keepsake('photos')), b(LAN_SAU.viet, () => popMail({}, () => box.querySelector('h2').focus())),
+    b(LAN_SAU.choiLai, () => { location.href = location.pathname + '?dau'; }, 'later'));
+  $('#intro').append(box); h.focus({ preventScroll: true });
+}
+// Dây ảnh và cây thông lần trước: ảnh lưu trên chính máy này, cây thông dựng lại từ tên và mũ
+async function keepsake(view) {
+  const k = await lay().catch(() => null);
+  if (!k?.shots?.length) { toast(LAN_SAU.chuaLuu, 5); if (view === 'photos') return; }
+  if (k?.name) name = k.name; hat = Math.max(0, HATS.findIndex(h => h.id === k?.hat)); card = null;
+  photos.shots = k?.shots || []; $('.ret-menu')?.remove();
+  $('#intro').hidden = $('#intro').inert = true; mode = 'world'; tree = null;
+  world.keepsake({ name, hat: HATS[hat].id, stats: k?.stats, view });
 }
 $('#copy').onclick = () => copyLink(); $('#inapp').hidden = !inApp;
-$('#name').addEventListener('input', () => { if ($('#note').className && !checkName($('#name').value)) note(ASK); });
+$('#name').addEventListener('input', () => { if ($('#note').className && !checkName($('#name').value)) note(ASK); fillMa(); });
 
 // ---- Mạch cảnh
 async function play() {
@@ -530,9 +574,9 @@ if (only && world.has(only)) {
   enter(only);
 } else {
   incoming(opening);
-  // Đã chơi xong trên máy này thì lần sau vào thẳng cây thư. Thêm ?dau vào link để xem lại màn mở đầu
+  // Đã chơi xong trên máy này thì lần sau hỏi muốn đi đâu. Thêm ?dau vào link để xem lại màn mở đầu
   if (getLocal('xong') === '1' && getLocal('ten') && !new URLSearchParams(location.search).has('dau') && !$('.direct-post')) {
-    $('#name').value = getLocal('ten'); intro.jump(); if (takeName()) toTree(true);
+    $('#name').value = getLocal('ten'); intro.jump(); if (takeName()) menu();
   }
 }
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });

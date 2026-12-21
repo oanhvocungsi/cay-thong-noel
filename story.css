@@ -192,3 +192,31 @@
 .ending.fast .falling .l1 span, .ending.fast .falling .l2 span, .ending.fast .post-actions { animation-delay: 0s !important; animation-duration: .01s !important; }
 .tree-code { margin: 4px auto 8px; padding: 6px 22px; width: fit-content; border: 2px dashed #ffd27a; border-radius: 14px; color: #ffe08a; font: 400 clamp(30px, 8vw, 42px)/1.2 "Cherry Bomb One", system-ui, sans-serif; letter-spacing: .02em; }
 .post-field .who { display: block; margin-top: 4px; color: #ffe08a; font-size: 15px; }
+
+/* ---- Hộp thư dưới lời chúc ở cảnh kết: bấm vào thì khung hình kéo lại gần cây thông */
+.ending canvas { transform-origin: var(--mt-o, 50% 50%); transition: transform 1.8s cubic-bezier(.65, 0, .35, 1); }
+.ending.mt-zoom canvas { transform: scale(var(--mt-z)); }
+.ending.mt-zoom > :is(h2, .mail-call, .post-actions) { visibility: hidden; }
+.mail-call { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; max-width: min(520px, 100%); min-height: 0; padding: 8px 18px; border: 1px solid #ffe08a88; border-radius: 22px; background: #2b1838cc; color: #fff3d8; font: 400 clamp(19px, 4.6vw, 26px)/1.25 "Patrick Hand", cursive; white-space: normal; box-shadow: 0 8px 26px #1d0b2b99; opacity: 0; animation: light-in .6s var(--d) forwards; }
+.mail-call .icon { --r: 9deg; display: block; font-size: 30px; line-height: 1; animation: env-swing 2.4s ease-in-out infinite; }
+.mail-call b { padding: 2px 12px; border-radius: 999px; background: #e2343f; color: #fff; font: 700 14px/1.5 "Baloo 2", system-ui, sans-serif; }
+.mail-call:active { transform: scale(.97); }
+.ending.fast .mail-call { animation-delay: 0s !important; animation-duration: .01s !important; }
+
+/* ---- Mở web lần sau: bảng chọn muốn đi đâu */
+.ret-menu { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; padding: var(--top, 16px) 18px var(--bottom, 16px); background: radial-gradient(ellipse at 50% 55%, #1d0b2b66, #1d0b2bcc); animation: light-in .6s both; }
+.ret-menu h2 { margin: 0 0 6px; text-align: center; font: 400 clamp(26px, 6.4vw, 42px)/1.2 "Cherry Bomb One", system-ui, sans-serif; color: #ffe08a; text-shadow: 0 3px 18px #1d0b2bd9; outline: 0; }
+.ret-menu button { width: min(320px, 82vw); white-space: normal; }
+.ret-menu button b { margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #e2343f; color: #fff; font-size: 14px; }
+.ret-menu .later { background: none; box-shadow: none; color: #ffe2bf; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- Ô mã cây thư ở màn nhập tên */
+#form label.ma { font: 600 17px/1.3 "Baloo 2", system-ui, sans-serif; margin: 6px 0 0; color: #ffe7b0; }
+#form #ma { min-height: 46px; font-size: 19px; }
+#ma-note { margin: 0; font-size: 14px; line-height: 1.35; color: #e4d9ee; }
+#ma-note.bad { color: #ffc2b5; font-weight: 700; }
+#ma-note.ok { color: #b9f2c9; font-weight: 700; }
+/* Cảnh kết xếp theo hàng: lời chúc trên cùng, hộp thư và nút ở dưới, không bao giờ đè nhau */
+.ending { grid-template-rows: 1fr auto auto; align-content: stretch; padding-top: calc(max(var(--top, 0px), 10px) + 46px); }
+#world .ending h2.falling { position: static; align-self: start; margin-top: 3vh; padding: 0 2px; }
+@media (max-height: 700px) { .falling .l1 { font-size: clamp(24px, 6vw, 34px); margin-bottom: 8px; } .falling .l2 { font-size: clamp(18px, 4.4vw, 22px); line-height: 1.35; } .ending { gap: 10px; } }

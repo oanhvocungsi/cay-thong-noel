@@ -5,6 +5,7 @@ import { drawFolk } from './snowfolk.js';
 import { CHUC_TRO } from '../noi-dung.js';
 import { Finale } from './finale.js';
 import { candid } from './photo.js';
+import { giu } from './kyniem.js';
 import lyBach from './tro/ly-bach.js';
 import demMu from './tro/dem-mu.js';
 import dungBam from './tro/dung-bam.js';
@@ -34,10 +35,12 @@ export class World {
   has(id) { return GAMES.some(g => g.id === id); }
   q(s) { return this.root.querySelector(s); }
   open({ name, refused, solo, hat }) {
-    this.name = name; this.hat = hat; this.single = solo; this.stats = { chua: refused || 0 }; this.lit = {}; this.fresh = ''; this.root.hidden = false;
+    this.name = name; this.hat = hat; this.single = solo; this.replay = false; this.stats = { chua: refused || 0 }; this.lit = {}; this.fresh = ''; this.root.hidden = false;
     this.root.innerHTML = '<canvas class="dust" aria-hidden="true"></canvas><div class="home"></div><div class="play" hidden></div><div class="result" hidden></div><div class="line" hidden></div>';
     document.body.classList.add('in-box'); this.sky(); this.sound.lamp(0, 2); solo ? this.start(solo) : this.home();
   }
+  // Mở lại dây ảnh lần trước (ảnh lưu trên máy), view 'tree' thì mở thẳng cây thông tên bạn
+  keepsake({ name, hat, stats, view }) { this.open({ name, hat }); this.stats = stats || this.stats; this.replay = true; this.finish(); if (view === 'tree') this.final.story?.tree(); }
   close() { if (this.root.hidden) return; this.stopGame(); this.final.stop(); this.root.hidden = true; this.root.innerHTML = ''; document.body.classList.remove('in-box'); this.shown = ''; }
   resize() { this.sky(); if (this.shown === 'line') this.final.layout(); }
   sky() {
@@ -95,7 +98,7 @@ export class World {
     try { await navigator.clipboard.writeText(`${g.moi} ${url}`); this.toast('Đã sao chép link, dán cho bạn bè nhé'); } catch { this.toast(`Bạn sao chép link này nhé: ${url}`, 10); }
   }
   leave() { location.href = this.link(); }
-  finish() { this.cam.stop(); this.sound.chime(4); this.panel('line'); this.final.open(this.q('.line')); }
+  finish() { this.cam.stop(); this.sound.chime(4); this.panel('line'); if (!this.replay) giu({ name: this.name, hat: this.hat, stats: this.stats, shots: this.photos.shots }).catch(() => {}); this.final.open(this.q('.line')); }
   onFace(count) { this.faceCb?.(count); }
   update(dt) {
     this.t += dt; const due = this.jobs.filter(j => j.at <= this.t); if (due.length) { this.jobs = this.jobs.filter(j => j.at > this.t); due.forEach(j => j.ok()); }
