@@ -153,6 +153,7 @@ const opening = new Opening($('#opening'), music, () => intro.play(), calm);
 $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
   tracker.start(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ, trong lúc xem màn dọa và video, để tới bước chọn mũ là dùng được
   schedule(prepareStage);
+  intro.warm(schedule);
   $('#sound').hidden = false; $('#tune').hidden = true;
   music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
 }); $('#pass').onclick = () => intro.jump();
@@ -234,11 +235,13 @@ async function play() {
   mode = 'wait';
   $('#go').disabled = true;
   await Promise.all([Promise.race([prepareStage(), new Promise(r => setTimeout(r, 8000))]), document.fonts.load('40px "Cherry Bomb One"', name.toLocaleUpperCase('vi')).catch(() => {})]);
-  $('#go').disabled = false;
   stage = loaded;
-  $('#experience').hidden = false;
   quality.reset();
+  // Đo cửa sổ trước khi hiện các lớp camera để tránh ép tính lại bố cục.
   resize();
+  $('#go').disabled = false;
+  $('#experience').hidden = false;
+  document.body.classList.add('live');
   photos.reset(); people.clear(); tracker.faces(MOST); step = 0; phase = 'hat'; clock = 0; log = []; filter.p = beardFilter.p = null; tree = null; from = null; hold.reset(); document.activeElement?.blur();
   hat = 0; hatM = 0; swiped = 0; shown = ''; spot = want = null; mainM = 1; beardM = 0; shaken = false; drag = null; fx.clear(); lane(0);
   $('#intro').inert = true; $('#intro').classList.add('off'); setTimeout(() => { if (mode !== 'intro') { $('#intro').hidden = true; intro.release(); } }, 900); tc.hidden = true; hx.clearRect(0, 0, W, H);
@@ -253,10 +256,13 @@ async function play() {
 }
 function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children].forEach((li, i) => (li.className = i < step ? 'done' : i === step ? 'now' : '')); }
 function hatTip() {
-  $('#hat-tip').hidden = false; const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if ($('#hat-tip').textContent !== tip) $('#hat-tip').textContent = tip; if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
+  const label = $('#hat-tip');
+  if (label.hidden) label.hidden = false;
+  const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if (label.textContent !== tip) { label.textContent = tip; guideDirty = true; } if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
   const hide = clock < WAIT && !tracker.failed;
   if ($('#hat-ok').hidden !== hide) { $('#hat-ok').hidden = hide; guideDirty = true; }
-  $('#hat-tip').style.setProperty('--p', Math.min(1, okHold.value / okHold.need).toFixed(2));
+  const progress = Math.min(1, okHold.value / okHold.need).toFixed(2);
+  if (label.style.getPropertyValue('--p') !== progress) label.style.setProperty('--p', progress);
 }
 function chooseHat() {
   if (phase !== 'hat' || mode !== 'play') return;
@@ -323,7 +329,7 @@ async function startStream() {
   const video = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
   stream = video;
   cam.srcObject = stream; await cam.play();
-  tracker.start(); prepareHands(); document.body.classList.add('live'); stream.getVideoTracks()[0]?.addEventListener('ended', () => { stopCamera(); if (mode === 'play' || mode === 'wait') { $('#lost').hidden = false; $('#back').focus(); } });
+  tracker.start(); prepareHands(); if (mode !== 'intro') document.body.classList.add('live'); stream.getVideoTracks()[0]?.addEventListener('ended', () => { stopCamera(); if (mode === 'play' || mode === 'wait') { $('#lost').hidden = false; $('#back').focus(); } });
 }
 async function openCamera() {
   const go = $('#go'); go.disabled = true;
@@ -553,7 +559,7 @@ function drawOver(dt, U) { // lớp trên cùng: hiệu ứng quanh màn hình, 
   hx.clearRect(0, 0, W, H); if (phase === 'hat' && tipAt && stream) { const l = fx.tip || tipAt, k = 1 - Math.exp(-dt * 16); fx.finger(l[0] + (tipAt[0] - l[0]) * k, l[1] + (tipAt[1] - l[1]) * k); } else if (phase === 'hat' && !drag) fx.tip = null;
   fx.draw(hx, t, dt); letter.draw(hx, t, dt, { w: W, h: H, u: U, heart: heartAt, gift: giftAt }); if (!stream) return;
   const z = U * 0.46, x = W * (wide() ? 0.23 : 0.5), gather = eio(cl(clock / 0.55));
-  if (guideDirty && (phase === 'hat' || phase === 'ask' || phase === 'shake')) measureGuide();
+  if (guideDirty && (phase === 'ask' || phase === 'shake' || (phase === 'hat' && (swiped ? hatM >= 1 : clock > 0.9)))) measureGuide();
   if (phase === 'hat' && !tipAt && (swiped ? hatM >= 1 : clock > 6)) { drawGuide(hx, 'ok', x, hatsTop - U * 0.17, U * 0.34, { gather: 1, fold: 1, burst: 0, alpha: 0.75 + 0.25 * Math.sin(t * 3) }, t); return; }
   if (phase === 'hat') { if (!swiped && !tipAt && clock > 0.9) { const c = (clock % 1.9) / 1.9, go = calm ? 0 : eio(cl(c * 1.6)) * 2 - 1, a = cl(c * 8) * cl((1 - c) * 5), y = hatsTop - U * 0.34 * 0.5, X = x + go * U * 0.24; drawGuide(hx, 'point', X, y, U * 0.34, { gather: eio(cl((clock - 0.9) / 0.5)), fold: 1, burst: 0, alpha: calm ? 1 : a }, t); if (!calm) for (let i = 0; i < 14; i++) dot(hx, X - i * U * 0.018 * a - U * 0.03, y - U * 0.15 + Math.sin(i * 2 + t * 5) * 3, 5 - i * 0.3, [255, 214, 130], a * (1 - i / 14)); } return; }
   const y = phase === 'ask' || phase === 'shake' ? handAtY(U) : 0, k = (Math.max(0, clock - 0.6) % 2.6) / 2.6, fold = calm ? 1 : eio(cl(k * 4)) * (1 - eio(cl((k - 0.82) / 0.18)));

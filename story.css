@@ -227,6 +227,11 @@
 .mua { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 #world .ending > :is(h2, .mail-call, .post-actions) { position: relative; z-index: 1; }
 #world .ending h2.falling { position: relative; pointer-events: none; } /* đứng trên lớp ảnh rơi */
+@media (max-height: 480px) {
+  #world .ending h2.falling { top: auto; }
+  .ending .mail-call { min-height: 48px; }
+  .ending { overflow-y: auto; }
+}
 .ending.mt-zoom :is(.mua, .mua-moi) { visibility: hidden; }
 .pola { position: absolute; left: var(--x); top: 0; width: clamp(78px, 12vmin, 124px); min-height: 0; padding: 5px 5px 20px; border: 0; border-radius: 3px; background: #fffaf0; color: #5a3a2a; box-shadow: 0 6px 18px #1a0a2466; pointer-events: auto; translate: 0 -130%; animation: roi var(--dur) linear forwards; }
 .pola.ngang { width: clamp(118px, 19vmin, 190px); } /* ảnh ngang chụp trên máy tính: khung rộng ra, không cắt ảnh */
@@ -256,6 +261,11 @@
 @media (max-height: 800px) { .mua-moi .phu { display: none; } .mua-moi { gap: 8px; padding: 10px 14px; } }
 @keyframes moi-in { from { visibility: visible; opacity: 0; transform: translateY(12px); } to { visibility: visible; opacity: 1; transform: none; } }
 .ending.fast .mua-moi { animation-delay: 0s !important; animation-duration: .01s !important; }
+@media (prefers-reduced-motion: reduce) {
+  /* .fireside đã tắt hoạt ảnh nên cần hiện ngay trạng thái cuối. */
+  .ending.fast .falling .ln span, .ending.fast .mail-call, .ending.fast .post-actions { opacity: 1; }
+  .ending.fast:not(.mt-zoom) .mua-moi { visibility: visible; }
+}
 /* Khung chọn ảnh và viết lời */
 .mua-gui { display: grid; place-items: end center; }
 .mua-gui .khung { width: min(100%, 460px); max-height: 92%; overflow: auto; display: grid; gap: 12px; padding: 18px 16px calc(16px + var(--bottom, 0px)); border: 1px solid #ffe08a55; border-bottom: 0; border-radius: 24px 24px 0 0; background: linear-gradient(170deg, #2e1a44, #1d1230); color: #fff3d8; animation: sheet-up .35s cubic-bezier(.23, 1, .32, 1) both; }

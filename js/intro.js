@@ -15,7 +15,17 @@ export class Intro {
   }
   resize(w, h, d) {
     this.w = w; this.h = h; this.d = d;
-    this.village = this.aurora = null;
+    this.pending = this.village = this.aurora = null;
+  }
+  // Vẽ từng nhà khi rảnh. Đổi cỡ màn hoặc bỏ qua sẽ kết thúc lượt chuẩn bị này.
+  warm(schedule) {
+    if (this.village || this.pending) return;
+    const village = this.pending = new Village(this.w, this.h, this.d, { progressive: true });
+    const next = () => {
+      if (this.pending !== village) return;
+      if (!village.prepare(true)) schedule(next);
+    };
+    schedule(next);
   }
   prepare() {
     if (this.village) return;
@@ -24,10 +34,12 @@ export class Intro {
       c.width = Math.floor(w * d); c.height = Math.floor(h * d);
       c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
     }
-    this.village = new Village(w, h, d);
+    this.village = this.pending || new Village(w, h, d);
+    this.village.prepare();
+    this.pending = null;
   }
   release() {
-    this.village = this.aurora = null;
+    this.pending = this.village = this.aurora = null;
     this.canvas.width = this.back.width = 1;
   }
   play() { this.mode = 'play'; this.clock = 0; this.movie.style.opacity = 1; this.movie.volume = 0.8; this.movie.play().catch(() => { if (this.mode === 'play') this.jump(); }); }
