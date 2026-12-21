@@ -33,7 +33,7 @@ export class MuaAnh {
     if (!this.box.isConnected || !this.items.length) return;
     it ||= this.items[this.k++ % this.items.length]; if (!force && this.dang >= this.max) return;
     const p = nut('', () => this.xem(it), 'pola' + (it.team ? ' team' : '') + (it.mine ? ' mine' : '')), img = new Image();
-    img.decoding = 'async'; img.alt = ''; img.src = it.src || anhUrl(it.path); p.append(img, el('span', 'cap', it.loi || it.ten));
+    img.decoding = 'async'; img.alt = ''; img.onload = () => { if (img.naturalWidth > img.naturalHeight) p.classList.add('ngang'); }; img.src = it.src || anhUrl(it.path); p.append(img, el('span', 'cap', it.loi || it.ten));
     p.setAttribute('aria-label', `Ảnh của ${it.ten}${it.loi ? ': ' + it.loi : ''}`);
     p.style.cssText = `--x:${r(2, 82).toFixed(1)}%;--dur:${r(12, 17).toFixed(1)}s;--r:${r(-12, 12).toFixed(1)}deg;--w:${r(-16, 16).toFixed(0)}px`;
     p.addEventListener('animationend', e => { if (e.target !== p) return; p.remove(); this.dang--; this.roi(); });
@@ -41,7 +41,7 @@ export class MuaAnh {
   }
   xem(it) { // khung xem to: ảnh, lời, tên, thả tim; ảnh của mình thì xóa được
     const back = el('div', 'mua-xem'), card = el('figure', 'pola-to'), img = new Image(), cap = el('figcaption');
-    img.src = it.src || anhUrl(it.path); img.alt = it.loi || `Ảnh của ${it.ten}`;
+    img.onload = () => { if (img.naturalWidth > img.naturalHeight) card.classList.add('ngang'); }; img.src = it.src || anhUrl(it.path); img.alt = it.loi || `Ảnh của ${it.ten}`; // ảnh chụp trên máy tính là ảnh ngang, khung theo đúng tỉ lệ ảnh
     if (it.loi) cap.append(el('p', 'loi', it.loi)); cap.append(el('p', 'ten', '— ' + it.ten)); if (it.team) cap.append(el('p', 'nhan', M.team)); if (it.mine) cap.append(el('p', 'nhan', M.cuaBan));
     const close = () => back.remove(), row = el('div', 'mua-nut'), daTha = anhCuaMinh.timRoi().has(it.id);
     const tim = nut(`${daTha ? '❤️' : '🤍'} ${it.tim || 0}`, async () => {

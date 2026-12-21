@@ -228,15 +228,17 @@
 #world .ending h2.falling { position: relative; pointer-events: none; } /* đứng trên lớp ảnh rơi */
 .ending.mt-zoom :is(.mua, .mua-moi) { visibility: hidden; }
 .pola { position: absolute; left: var(--x); top: 0; width: clamp(78px, 12vmin, 124px); min-height: 0; padding: 5px 5px 20px; border: 0; border-radius: 3px; background: #fffaf0; color: #5a3a2a; box-shadow: 0 6px 18px #1a0a2466; pointer-events: auto; translate: 0 -130%; animation: roi var(--dur) linear forwards; }
-.pola img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: #e8dcc8; }
+.pola.ngang { width: clamp(118px, 19vmin, 190px); } /* ảnh ngang chụp trên máy tính: khung rộng ra, không cắt ảnh */
+.pola img { display: block; width: 100%; height: auto; min-height: 60px; border-radius: 2px; background: #e8dcc8; }
 .pola .cap { position: absolute; left: 6px; right: 6px; bottom: 3px; font: 400 12px/1.2 "Patrick Hand", cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .pola.team { background: #fff3d1; box-shadow: 0 0 0 2px #ffd66b, 0 6px 18px #1a0a2466; }
 .pola.mine { box-shadow: 0 0 0 2px #ff8fb0, 0 6px 18px #1a0a2466; }
 @keyframes roi { 0% { transform: translate(0, 0) rotate(var(--r)); } 25% { transform: translate(var(--w), 35vh) rotate(calc(var(--r) * -1)); } 50% { transform: translate(calc(var(--w) * -1), 70vh) rotate(var(--r)); } 75% { transform: translate(var(--w), 105vh) rotate(calc(var(--r) * -1)); } 100% { transform: translate(0, 140vh) rotate(var(--r)); } }
 .mua-xem, .mua-gui { position: absolute; inset: 0; z-index: 8; background: #12071ccc; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: light-in .25s both; }
 .mua-xem { display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; }
-.pola-to { margin: 0; width: min(76vw, 340px, 52vh); padding: 10px 10px 14px; border-radius: 4px; background: #fffaf0; box-shadow: 0 18px 50px #000a; rotate: -2deg; animation: pola-in .35s cubic-bezier(.23, 1, .32, 1) both; }
-.pola-to img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.pola-to { margin: 0; width: min(76vw, 340px, 46vh); padding: 10px 10px 14px; border-radius: 4px; background: #fffaf0; box-shadow: 0 18px 50px #000a; rotate: -2deg; animation: pola-in .35s cubic-bezier(.23, 1, .32, 1) both; }
+.pola-to.ngang { width: min(92vw, 640px, 82vh); }
+.pola-to img { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
 .pola-to figcaption { padding-top: 8px; text-align: center; color: #4a2c1e; }
 .pola-to .loi { margin: 0; font: 400 22px/1.25 "Patrick Hand", cursive; overflow-wrap: anywhere; }
 .pola-to .ten { margin: 4px 0 0; font: 400 17px/1.2 "Patrick Hand", cursive; opacity: .8; }
