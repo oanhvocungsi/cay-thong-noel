@@ -5,15 +5,18 @@ export class Tracker {
     if (this.on) return; this.on = true;
     const usable = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined'; if (!usable) return this.local();
     try { this.w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch { return this.local(); }
-    clearTimeout(this.dog); this.dog = setTimeout(() => { if (!this.ready.hand && !this.failed && (this.tries = (this.tries || 0) + 1) < 3) { this.w?.terminate(); this.on = false; this.ready = {}; this.busy = false; this.start(); } }, 40000); // nạp quá lâu thì nạp lại, tối đa hai lần
+    this.arm();
     this.w.onmessage = ({ data }) => data.ready ? this.mark(data.ready, data.kind) : data.failed ? this.local(data.failed) : this.done(data); this.w.onerror = e => this.local(e.message);
   }
+  // Bộ nhận diện nặng khoảng 23 MB, mạng điện thoại có khi tải hơn một phút. Chỉ nạp lại khi 2 phút liền không xong thêm phần nào,
+  // chứ không hủy giữa chừng lúc đang tải (hủy là mất phần đã tải, lần sau lại tải từ đầu)
+  arm() { clearTimeout(this.dog); if (this.ready.hand || this.failed || !this.w) return; this.dog = setTimeout(() => { if (!this.ready.hand && !this.failed && (this.tries = (this.tries || 0) + 1) < 3) { this.w?.terminate(); this.on = false; this.ready = {}; this.busy = false; this.start(); } }, 120000); }
   async local() { // luồng phụ không chạy được trên máy này
-    if (this.where === 'luồng chính') return; this.where = 'luồng chính'; this.w?.terminate(); this.w = null; this.ready = {}; this.busy = false;
+    if (this.where === 'luồng chính') return; this.where = 'luồng chính'; clearTimeout(this.dog); this.w?.terminate(); this.w = null; this.ready = {}; this.busy = false;
     try { const { createDetector } = await import('./detector.js'); const d = await createDetector(false, (a, b) => this.mark(a, b)); this.run = d.run; this.setFaces = d.faces; await d.all; } catch (e) { this.failed = String(e?.message || e); }
   }
   faces(n) { if (n === this.most) return; this.most = n; if (this.w) this.w.postMessage({ faces: n }); else this.setFaces?.(n); }
-  mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; if (what === 'face' && this.most > 1) { const n = this.most; this.most = 1; this.faces(n); } }
+  mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; this.arm(); if (what === 'face' && this.most > 1) { const n = this.most; this.most = 1; this.faces(n); } }
   done(r) { this.busy = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(r.ms); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.faces) : this.onHands(r.hands); }
   ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
   canSend(video) {

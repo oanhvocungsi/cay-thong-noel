@@ -136,13 +136,14 @@ function takeName() {
 note(ASK);
 const opening = new Opening($('#opening'), music, () => intro.play(), calm);
 $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
+  tracker.start(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ, trong lúc xem màn dọa và video, để tới bước chọn mũ là dùng được
   prepareStage();
   $('#sound').hidden = false; $('#tune').hidden = true;
   music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
 }); $('#pass').onclick = () => intro.jump();
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
-  if (mode === 'intro' && !$('#go').disabled && takeName() && await makeTree()) openCamera();
+  if (mode === 'intro' && !$('#go').disabled && takeName()) { tracker.start(); if (await makeTree()) openCamera(); }
 });
 // ---- Mã cây thư ngay lúc nhập tên: gợi ý theo tên, báo mã còn trống không. Máy đã có cây thì khóa lại
 let maTay = false, maTimer = 0;
@@ -224,7 +225,7 @@ async function play() {
 }
 function dots() { $('#steps').hidden = mode !== 'play'; [...$('#steps').children].forEach((li, i) => (li.className = i < step ? 'done' : i === step ? 'now' : '')); }
 function hatTip() {
-  $('#hat-tip').hidden = false;
+  $('#hat-tip').hidden = false; const tip = tracker.ready.hand || tracker.failed ? 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if ($('#hat-tip').textContent !== tip) $('#hat-tip').textContent = tip;
   const hide = clock < WAIT && !tracker.failed;
   if ($('#hat-ok').hidden !== hide) $('#hat-ok').hidden = hide;
   $('#hat-tip').style.setProperty('--p', Math.min(1, okHold.value / okHold.need).toFixed(2));
