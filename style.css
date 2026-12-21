@@ -130,6 +130,19 @@ main, #intro { height: 100%; }
 @media (max-height: 480px) { #form { gap: 6px; } .north { display: none; } #form label { font-size: 28px; margin: 0; } #form input { min-height: 46px; } #opening { --cy: 30%; } #begin { gap: 10px; } #begin svg { width: 36px; height: 36px; } #begin span { font-size: min(9vh, 7vw); } #disc { width: 88vh; } #quiz-text { font-size: 46px; } #quiz-text.gold { top: 34%; } #signs { top: 54%; } #signs i { width: 92px; } #answers { top: calc(30% + 58px); gap: 12px; } #answers button { min-height: 50px; } #hats { gap: 6px; } .say { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { #opening #fury, #opening #fury :is(i, svg, .crack) { animation: none !important; stroke-dashoffset: 0; } #opening #fury b { display: none; } #opening #fury.face { background: rgba(170, 0, 12, .45); } * { transition: none !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 
+/* Kính nứt dày dần sau mỗi lần bấm "Chưa", lấy từ bản cay-thong-noel-peak */
+.crack-persist { position: absolute; inset: -4%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1); }
+.crack-persist .crack-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; transition: opacity .45s; }
+.crack-persist .crack-gold { opacity: 0; }
+.crack-persist .crack-scorch { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; background: radial-gradient(circle at 50% 50%, rgba(255, 110, 40, .34), rgba(140, 12, 12, .16) 40%, transparent 74%); }
+.crack-persist[data-stage="1"] { opacity: .56; transform: scale(.96); -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 32%, transparent 66%); mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 32%, transparent 66%); }
+.crack-persist[data-stage="2"] { opacity: .84; transform: scale(1.04); } .crack-persist[data-stage="2"] .crack-gold { opacity: .68; }
+.crack-persist[data-stage="3"] { opacity: 1; transform: scale(1.08); } .crack-persist[data-stage="3"] .crack-gold { opacity: 1; } .crack-persist[data-stage="3"] .crack-scorch { opacity: .95; }
+.crack-persist.hit { animation: crack-impact .48s cubic-bezier(.22, 1, .36, 1); } @keyframes crack-impact { 0% { filter: brightness(2.5) contrast(1.35); transform: scale(1.13); } 100% { filter: none; } }
+#quiz-text, #answers, #scold, [data-step] #scold, #fury p { z-index: 5; } #fury .crack-full { z-index: 2; } /* chữ và nút nằm trên lớp kính nứt cho dễ đọc */
+#fury .crack-full { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; mix-blend-mode: screen; filter: brightness(1.28) contrast(1.24); animation: crack-burst .38s cubic-bezier(.22, 1, .36, 1) both; } @keyframes crack-burst { 0% { opacity: 0; transform: scale(1.45); filter: brightness(3); } 100% { opacity: .98; transform: none; } }
+#fury .crack-full.crack-eyes { opacity: .72; animation-delay: 1.1s; -webkit-mask-image: radial-gradient(ellipse 34% 22% at 50% 43%, transparent 0%, #000 92%); mask-image: radial-gradient(ellipse 34% 22% at 50% 43%, transparent 0%, #000 92%); }
+@media (prefers-reduced-motion: reduce) { .crack-persist, .crack-persist.hit, #fury .crack-full { animation: none; transform: none; transition: none; } }
 #lost { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; text-align: center; background: rgba(24, 10, 38, .82); } #lost h2 { font: 400 34px/1.2 "Cherry Bomb One", system-ui, sans-serif; } #lost p { margin: 8px 0 18px; }
 .playing { touch-action: none; user-select: none; -webkit-user-select: none; }
 #hat-row { max-width: 100%; }
