@@ -16,16 +16,27 @@ export class Opening {
   }
   set step(s) { this.box.dataset.step = s; } get step() { return this.box.dataset.step; }
   at(ms, f) { this.timers.push(setTimeout(f, ms)); }
+  smoke() { // khói đỏ cuộn hai bên chân màn, sáng lên theo nhịp còi; thêm hạt nhiễu phim. Vẽ ở nửa độ phân giải vì khói vốn mờ
+    const c = this.q('#smoke'), g = this.q('.nen .hat'); if (!c || this.smoking) return; this.smoking = true; const x = c.getContext('2d'), r = (a, b) => a + Math.random() * (b - a);
+    if (g && !g.style.backgroundImage) { const n = document.createElement('canvas'); n.width = n.height = 128; const t = n.getContext('2d'), d = t.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } t.putImageData(d, 0, 0); g.style.backgroundImage = `url(${n.toDataURL()})`; }
+    const K = Array.from({ length: 30 }, (_, i) => { const b = i % 3 ? (i % 2 ? r(-.1, .3) : r(.7, 1.1)) : r(.3, .7); return { x: b, y: r(.7, 1.05) - (Math.abs(b - .5) > .2 ? r(0, .22) : 0), s: r(.1, .24), v: r(-.00012, .00012), p: r(0, 6.28), a: r(.14, .3) }; }); let W = 0, H = 0;
+    const draw = now => {
+      if (this.step === 'gone') { this.smoking = false; return; } if (W !== innerWidth >> 1 || H !== innerHeight >> 1) { W = c.width = innerWidth >> 1; H = c.height = innerHeight >> 1; }
+      const beat = (now / 1700) % 1, up = beat > .44 && beat < .52 ? 1.35 : 1; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+      for (const k of K) { k.x += k.v; k.p += .004; if (k.x < -.3) k.x = 1.3; if (k.x > 1.3) k.x = -.3; const X = k.x * W + Math.sin(k.p) * 15, Y = k.y * H + Math.cos(k.p * .7) * 6, R = k.s * Math.max(W, H * 1.3), a = k.a * up * Math.min(1, .25 + Math.abs(k.x - .5) * 2.2), f = x.createRadialGradient(X, Y, 0, X, Y, R); f.addColorStop(0, `rgba(190,30,28,${a})`); f.addColorStop(.45, `rgba(110,14,16,${a * .5})`); f.addColorStop(1, 'rgba(60,5,8,0)'); x.fillStyle = f; x.fillRect(X - R, Y - R, R * 2, R * 2); }
+      x.globalCompositeOperation = 'source-over'; if (!this.calm) requestAnimationFrame(draw); else this.smoking = false;
+    }; requestAnimationFrame(draw);
+  }
   embers() { // tàn lửa bay lên, dừng hẳn khi màn mở đầu đóng
     const c = this.q('#embers'), x = c.getContext('2d'), P = Array.from({ length: 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.7 + Math.random() * 2.2, p: Math.random() * 6, hot: i % 4 })); let W = 0, H = 0, last = 0;
     const draw = now => {
       if (this.step === 'gone') return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (W !== innerWidth || H !== innerHeight) { W = c.width = innerWidth; H = c.height = innerHeight; } x.clearRect(0, 0, W, H);
       for (const e of P) { e.y -= e.v * dt; if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); } const X = e.x * W + Math.sin(now / 1400 + e.p) * 14, Y = e.y * H, a = 0.35 + 0.35 * Math.sin(now / 500 + e.p); x.fillStyle = e.hot ? `rgba(230, 44, 34, ${a})` : `rgba(255, 150, 80, ${a})`; x.beginPath(); x.arc(X, Y, e.r, 0, 7); x.fill(); x.globalAlpha = 0.16; x.beginPath(); x.arc(X, Y, e.r * 3.4, 0, 7); x.fill(); x.globalAlpha = 1; }
       if (!this.calm) requestAnimationFrame(draw);
-    }; requestAnimationFrame(draw);
+    }; requestAnimationFrame(draw); this.smoke();
   }
   say(text, icons) { // từng chữ ập vào, nặng dần về nét
-    const p = this.q('#quiz-text'); p.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.animationDelay = `${i * 65}ms`; return [s, ' ']; })); p.className = icons ? 'in gold' : text.endsWith('?') ? 'in' : 'in gold';
+    const p = this.q('#quiz-text'), hoi = !icons && text.endsWith('?'); p.replaceChildren(...text.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.animationDelay = `${i * 65}ms`; if (hoi) s.className = i < 2 ? 'bac' : 'lua'; return [s, ' ']; })); p.className = hoi ? 'in hoi' : 'in gold'; /* câu hỏi: chữ bạc + đỏ, giật lệch màu */
     const b = this.q('#signs'); b.innerHTML = icons ? [GRIN, WARN, POINT].map((s, i) => `<i style="animation-delay:${650 + i * 260}ms">${s}</i>`).join('') : ''; b.className = 'in'; this.sound.sting(icons ? -3 : -5); if (icons) [0, 1, 2].forEach(i => this.at(650 + i * 260, () => this.sound.thud()));
   }
   hush() { this.q('#quiz-text').classList.replace('in', 'out'); this.q('#signs').className = 'out'; }
