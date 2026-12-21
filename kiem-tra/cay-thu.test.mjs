@@ -25,3 +25,10 @@ test('đọc link cây thư', () => {
   assert.deepEqual(readHash('#cay=abcdefghijklmnopqrstuvwx'), { kind: 'cay', key: 'abcdefghijklmnopqrstuvwx' });
   assert.equal(readHash('#viet=ngan'), null); assert.equal(readHash('#cay=<script>abcdefghijklmnop'), null); assert.equal(readHash(''), null);
 });
+import { slug, maHopLe } from '../js/loi.js';
+test('mã cây gợi ý từ tên và đúng luật máy chủ', () => {
+  assert.equal(slug('An Thy'), 'anthy'); assert.equal(slug('Đặng Lộc'), 'dangloc'); assert.equal(slug('Nguyễn Thị Minh Khai Phương'), 'nguyenthiminhkha');
+  for (const m of ['anthy', 'an-thy', 'thy2', 'cute', 'long']) assert.ok(maHopLe(m), m);
+  for (const m of ['a', 'ab', '-anthy', 'anthy-', 'an thy', 'AnThy', 'vclqua', 'quaaaaaaaaaaaaaadai']) assert.ok(!maHopLe(m), m);
+  assert.deepEqual(readHash('#gui=AnThy'), { kind: 'gui', key: 'anthy' }); assert.equal(readHash('#gui=an thy'), null);
+});

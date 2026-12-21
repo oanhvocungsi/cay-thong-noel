@@ -6,10 +6,10 @@ const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`, hex = h => [1, 3, 5
 const layer = (w, h, d) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const x = c.getContext('2d'); x.scale(d, d); return [c, x]; };
 
 export class Village {
-  constructor(w, h, d) {
-    Object.assign(this, { w, h, d, lamps: [], smoke: [], lights: [], gi: 0 }); const R = rng(24), wide = w > h * 0.9, u = (this.u = wide ? h * 0.92 : Math.min(w * 1.28, h * 0.62)), hz = h * (wide ? 0.56 : 0.6), vp = w * 0.5; // u: cỡ chuẩn của nhà cửa, vp: điểm tụ cuối phố
+  constructor(w, h, d, opt = {}) { // opt.noSky: không vẽ bầu trời, để cảnh kết tự vẽ trời sáng hoặc đêm
+    Object.assign(this, { w, h, d, lamps: [], smoke: [], lights: [], wins: [], gi: 0 }); this.hz = h * (w > h * 0.9 ? 0.56 : 0.6); const R = rng(24), wide = w > h * 0.9, u = (this.u = wide ? h * 0.92 : Math.min(w * 1.28, h * 0.62)), hz = h * (wide ? 0.56 : 0.6), vp = w * 0.5; // u: cỡ chuẩn của nhà cửa, vp: điểm tụ cuối phố
     const [c, x] = layer(w, h, d); this.base = c; this.x = x; this.R = R;
-    this.sky(hz); this.hills(hz); const snow = (y0, y1, a) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, css(pick(SNOW, [255, 214, 200], 0.35))); q.addColorStop(0.5, css(pick(SNOW, SHADE, 0.4))); q.addColorStop(1, css(pick(SHADE, DEEP, a))); return q; };
+    if (!opt.noSky) this.sky(hz); this.hills(hz); const snow = (y0, y1, a) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, css(pick(SNOW, [255, 214, 200], 0.35))); q.addColorStop(0.5, css(pick(SNOW, SHADE, 0.4))); q.addColorStop(1, css(pick(SHADE, DEEP, a))); return q; };
     x.fillStyle = snow(hz - u * 0.02, h, 0.3); x.beginPath(); x.moveTo(0, hz + u * 0.02); x.bezierCurveTo(w * 0.25, hz - u * 0.03, w * 0.7, hz + u * 0.03, w, hz); x.lineTo(w, h); x.lineTo(0, h); x.fill();
     for (let i = 0; i < 30; i++) { const px = w * R(), far = R(); if (Math.abs(px - vp) > u * 0.1) this.pine(px, hz + u * (0.015 + 0.03 * far), u * (0.06 + 0.05 * far), 0.55 - far * 0.2); }
     // con phố thẳng về phía sau, hai bên là hai dãy nhà nhỏ dần
@@ -68,7 +68,7 @@ const [mc, m] = layer(r * 2.4, r * 2.4, 3), o = r * 1.2; m.fillStyle = '#ffe9da'
     };
     const window_ = (a, b, w, h) => { // khung cửa tối, ánh đèn nằm ở lớp sáng
       poly([[a - 0.012, b - 0.012], [a + w + 0.012, b - 0.012], [a + w + 0.012, b + h + 0.012], [a - 0.012, b + h + 0.012]], css([74, 42, 60])); poly([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], css([58, 38, 70]));
-      const [X, Y] = P(a + w / 2, b + h / 2), g = y.createRadialGradient(X, Y, 0, X, Y, s * w * 1.1); g.addColorStop(0, '#ffe6a8'); g.addColorStop(1, '#ff9d4d'); poly([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], g, y); this.glow(X, Y, s * w * 2.4, [255, 160, 84], 0.4);
+      const [X, Y] = P(a + w / 2, b + h / 2), [A, B] = P(a, b + h), [A2, B2] = P(a + w, b); this.wins.push({ house: this.gi, x: Math.min(A, A2), y: Math.min(B, B2), w: Math.abs(A2 - A), h: Math.abs(B2 - B) }); const g = y.createRadialGradient(X, Y, 0, X, Y, s * w * 1.1); g.addColorStop(0, '#ffe6a8'); g.addColorStop(1, '#ff9d4d'); poly([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], g, y); this.glow(X, Y, s * w * 2.4, [255, 160, 84], 0.4);
       x.fillStyle = css([74, 42, 60]); if (!tiny) { for (const c of [x, y]) { c.save(); if (c === y) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; } const [l, tt] = P(a + w / 2, b + h); c.fillRect(l - s * 0.006, tt, s * 0.012, s * h); const [l2, t2] = P(dir > 0 ? a : a + w, b + h * 0.52); c.fillRect(l2, t2 - s * 0.006, s * w, s * 0.012); c.restore(); } snowRoof([a - 0.01, b - 0.016], [a + w / 2, b - 0.02], [a + w + 0.01, b - 0.016], 0.026); }
     };
     if (tiny) { poly([[-0.5, 0], [0.5, 0], [0.5, 0.4], [0, 0.8], [-0.5, 0.4]], css(pick(wall, [190, 110, 130], 0.4))); snowRoof([-0.58, 0.4], [0, 0.88], [0.58, 0.4], 0.16); window_(-0.3, 0.1, 0.22, 0.24); window_(0.1, 0.1, 0.22, 0.24); return; }

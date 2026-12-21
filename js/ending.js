@@ -1,20 +1,84 @@
-// Cảnh kết: làng tuyết theo giờ trên máy người xem kèm câu chào. Khuya thì cả làng tắt đèn, chỉ còn nhà gần nhất sáng
+// Cảnh kết: màn hình tối dần, bầu trời theo giờ (mặt trời mọc hoặc trăng và cực quang), làng dựng lại từ dưới lên,
+// cây thông mọc, từng nhà sáng đèn với ảnh người chơi trong cửa sổ, người tuyết vẫy tay, xe tuần lộc bay, sao rơi,
+// rồi chữ rơi từng chữ. Khuya thì đèn tắt dần, chỉ còn nhà có ảnh của bạn sáng. Chạm để tua nhanh
 import { Village } from './village.js';
+import { Aurora } from './aurora.js';
+import { Effects } from './effects.js';
+import { drawFolk, readyFolk } from './snowfolk.js';
+import { make, cloudStill, dot, cl, eio } from './shapes.js';
 import { greet } from './loi.js';
 import { el, button } from './story.js';
 import { pixelRatio } from './quality.js';
 
-const LIGHT = { sang: () => 0.06, trua: () => 0.04, chieu: () => 0.1, toi: () => 1, khuya: i => (i === 0 ? 1 : 0.04) };
-export function ending(name, actions, hour = new Date().getHours()) {
-  const { scene, text } = greet(hour, name), box = el('section', `post-panel ending ${scene}`), c = el('canvas'), tint = el('i', 'tint');
-  c.setAttribute('aria-hidden', 'true'); tint.setAttribute('aria-hidden', 'true');
-  const h = el('h2', '', text); h.tabIndex = -1;
-  const row = el('div', 'post-actions'); row.append(...actions.map(([label, f, cls]) => button(label, f, cls)));
-  box.append(c, tint, h, row);
-  const draw = () => {
-    const w = innerWidth, H = innerHeight, d = pixelRatio(w, H, devicePixelRatio); c.width = w * d; c.height = H * d;
-    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); new Village(w, H, d).draw(x, 0, LIGHT[scene]);
+const SKY = { sang: ['#2b2a5a', '#ff9e7a', '#ffd9a0'], trua: ['#4ea6f2', '#a9dcff', '#fff1dc'], chieu: ['#43489e', '#ff9468', '#ffd08a'], toi: ['#0b0c2a', '#2a1650', '#5a2a6a'], khuya: ['#05061a', '#120c33', '#2a1848'] };
+const LINE1 = 'Đến đây là phải kết thúc rồi!';
+// Mốc thời gian (giây)
+const T = { sky: 1.9, sun: 2.4, town: 3.4, tree: 5.2, lamps: 5.9, folk: 6.6, line1: 8.6, line2: 10.8 };
+
+const words = (box, text, at, step = 0.11) => text.split(' ').forEach((w, i) => { const s = el('span', '', w); s.style.setProperty('--d', (at + i * step).toFixed(2) + 's'); box.append(s, ' '); });
+
+export function ending(name, actions, { photos = [], hat = 'santa', calm = false, hour = new Date().getHours() } = {}) {
+  const { scene, text } = greet(hour, name), night = scene === 'toi' || scene === 'khuya';
+  const box = el('section', `post-panel ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
+  c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + text);
+  const l1 = el('div', 'l1'), l2 = el('div', 'l2'); l1.setAttribute('aria-hidden', 'true'); l2.setAttribute('aria-hidden', 'true');
+  words(l1, LINE1, T.line1); words(l2, text, T.line2, 0.09); say.append(l1, l2);
+  const done = T.line2 + text.split(' ').length * 0.09 + 1.2; row.style.setProperty('--d', done + 's');
+  row.append(...actions.map(([label, f, cls]) => button(label, f, cls)));
+  box.append(c, say, row);
+
+  let W, H, x, v, sky, fx, au, start = performance.now(), last = start, skip = 0;
+  const fit = () => {
+    W = innerWidth; H = innerHeight; const d = pixelRatio(W, H, devicePixelRatio); c.width = W * d; c.height = H * d;
+    x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true });
+    const g = x.createLinearGradient(0, 0, 0, v.hz); SKY[scene].forEach((s, i) => g.addColorStop(i / 2, s)); sky = g;
+    fx = new Effects(); fx.resize(W, H, Math.min(W, H * 0.56)); fx.calm = calm; au = night ? new Aurora(W, v.hz) : null; readyFolk();
   };
-  requestAnimationFrame(draw); addEventListener('resize', () => box.isConnected && draw());
+  fit(); addEventListener('resize', fit);
+  const raw = () => (performance.now() - start) / 1000, age = () => raw() + skip;
+  box.addEventListener('pointerdown', e => { if (!e.target.closest('button')) skip = Math.max(skip, done - raw()); });
+  if (calm) skip = done;
+
+  const frame = now => {
+    if (!box.isConnected) { removeEventListener('resize', fit); return; }
+    const t = age(), dt = Math.min(0.05, (now - last) / 1000); last = now; box.style.setProperty('--t', t.toFixed(2));
+    if (skip && !box.classList.contains('fast')) box.classList.add('fast');
+    x.clearRect(0, 0, W, H);
+    const k = s => eio(cl((t - s) / 1.4)), big = v.big, u = Math.min(W, H * 0.56);
+    // bầu trời, mặt trời hoặc mặt trăng mọc
+    x.globalAlpha = k(T.sky); x.fillStyle = sky; x.fillRect(0, 0, W, v.hz + 4); x.globalAlpha = 1;
+    if (night) for (let i = 0; i < 70; i++) dot(x, (i * 0.618 % 1) * W, (i * 0.377 % 1) * v.hz * 0.9, 1.2 + (i % 3) * 0.6, [255, 246, 230], k(T.sky) * (0.4 + 0.4 * Math.sin(t * 2 + i)));
+    const rise = eio(cl((t - T.sun) / 3)), orb = { x: W * 0.78, y: v.hz - rise * (v.hz - H * 0.13), r: u * (night ? 0.06 : 0.075) };
+    if (rise > 0) { dot(x, orb.x, orb.y, orb.r * 3.2, night ? [255, 240, 210] : [255, 214, 150], 0.25 * rise); dot(x, orb.x, orb.y, orb.r, night ? [255, 246, 222] : [255, 238, 190], rise); }
+    if (au) au.draw(x, calm ? 0 : t, 0.8 * k(T.sun));
+    // làng dựng lên từ dưới: nhà gần trước, cây thông sau cùng
+    const up = eio(cl((t - T.town) / 2.4)), top = big ? big.by - big.s - u * 0.06 : v.hz - u * 0.3, line = H - up * (H - top);
+    if (up > 0) {
+      x.save(); x.beginPath(); x.rect(0, line, W, H - line); x.clip(); x.translate(0, (1 - up) * u * 0.06);
+      const lit = i => { const on = eio(cl((t - T.lamps - i * 0.14) / 0.4)); if (scene === 'khuya') { const off = cl((t - done - 1.5 - i * 0.2) / 1.2); return i === 0 ? on : on * (1 - off) + 0.04; } return night ? on : on * 0.35; };
+      v.draw(x, calm ? 0 : t, lit);
+      // ảnh người chơi trong cửa sổ lớn nhất của mỗi nhà, sáng lên cùng đèn
+      photos.slice(0, 6).forEach((p, i) => {
+        const w = v.wins.filter(q => q.house === i).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!w || w.w < 6) return;
+        const a = eio(cl((t - T.lamps - i * 0.14) / 0.6)), s = Math.max(w.w / p.width, w.h / p.height); if (a <= 0) return;
+        x.save(); x.globalAlpha = a; x.beginPath(); x.rect(w.x, w.y, w.w, w.h); x.clip(); x.drawImage(p, w.x + (w.w - p.width * s) / 2, w.y + (w.h - p.height * s) / 2, p.width * s, p.height * s);
+        x.fillStyle = 'rgba(255,190,110,.22)'; x.fillRect(w.x, w.y, w.w, w.h); x.restore();
+      });
+      x.restore();
+      if (up < 1) { const g = x.createLinearGradient(0, line - 30, 0, line + 6); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,250,255,.55)'); x.fillStyle = g; x.fillRect(0, line - 30, W, 36); }
+    }
+    // người tuyết nhảy và vẫy tay chào, một chú đội đúng chiếc mũ bạn chọn
+    const f = eio(cl((t - T.folk) / 1)); if (f > 0) {
+      const n = W > H ? 7 : 5, tall = u * 0.2;
+      for (let i = 0; i < n; i++) {
+        const X = W * (i + 0.5) / n, hop = calm ? 0 : Math.abs(Math.sin(t * 3 + i * 1.3)) * u * 0.025, wave = calm ? 1 : Math.sin(t * 7 + i), Y = H - u * 0.02 - hop + (1 - f) * u * 0.3;
+        drawFolk(x, (i * 5 + 2) % 12, X, Y, tall, { arms: i % 2 ? [0.5, 1.2 + 0.5 * wave] : [1.2 + 0.5 * wave, 0.5], turn: Math.sin(t + i) * 0.08, alpha: f });
+        if (i === Math.floor(n / 2)) cloudStill(x, make(hat, 900, 3), { x: X, y: Y - tall * 0.98, scale: tall * 0.2, ry: Math.sin(t) * 0.3, rx: -0.2, t }, 2, f);
+      }
+    }
+    if (t > T.folk) { fx.fly(x, t - T.folk - 0.5); fx.shower = calm ? 0 : 0.35; fx.drawFire(x, dt); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
   return box;
 }

@@ -33,8 +33,8 @@ export class World {
   }
   has(id) { return GAMES.some(g => g.id === id); }
   q(s) { return this.root.querySelector(s); }
-  open({ name, refused, solo }) {
-    this.name = name; this.single = solo; this.stats = { chua: refused || 0 }; this.lit = {}; this.fresh = ''; this.root.hidden = false;
+  open({ name, refused, solo, hat }) {
+    this.name = name; this.hat = hat; this.single = solo; this.stats = { chua: refused || 0 }; this.lit = {}; this.fresh = ''; this.root.hidden = false;
     this.root.innerHTML = '<canvas class="dust" aria-hidden="true"></canvas><div class="home"></div><div class="play" hidden></div><div class="result" hidden></div><div class="line" hidden></div>';
     document.body.classList.add('in-box'); this.sky(); this.sound.lamp(0, 2); solo ? this.start(solo) : this.home();
   }

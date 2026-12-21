@@ -180,14 +180,13 @@
 .link-row { display: grid; gap: 8px; }
 .link-row h3 { margin: 0; color: #ffdda1; font: 400 22px/1.2 "Patrick Hand", cursive; }
 
-/* ---- Cảnh kết theo giờ */
-.ending { position: fixed; inset: 0; z-index: 4; display: grid; align-content: end; justify-items: center; gap: 14px; padding: 16px 16px max(var(--bottom, 0px), 5vh); }
-.ending canvas, .ending .tint { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.ending.sang .tint { background: linear-gradient(#bfe3ffb3, #ffe8d040 60%, transparent); mix-blend-mode: screen; }
-.ending.trua .tint { background: linear-gradient(#d8f0ffcc, #fff3d040 70%); mix-blend-mode: screen; }
-.ending.chieu .tint { background: linear-gradient(#ffc98aa6, #ff9a7a33 60%, transparent); mix-blend-mode: screen; }
-.ending.khuya .tint { background: #0a0618a6; mix-blend-mode: multiply; }
-#world .ending h2 { max-width: 560px; margin: 0; padding: 16px 20px; border-radius: 18px; background: #1d0e26c2; color: #fff3dc; font: 400 clamp(22px, 5.2vw, 28px)/1.4 "Patrick Hand", cursive; text-align: center; text-wrap: pretty; animation: light-in 1s .4s both; }
-@media (prefers-reduced-motion: reduce) { #village, #night { transition: none; } .mt-hang .env, .mt-hang .env.new { animation: env-in .01s both; } .mt-title, .mt-foot { animation: none; } }
-.ending:is(.sang, .trua, .chieu) .tint::after { content: ""; position: absolute; left: 80%; top: 7.5%; width: 160px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fffbe8 0 34%, #ffe9a8cc 34%, #ffd27a55 52%, transparent 70%); }
-.ending.chieu .tint::after { background: radial-gradient(circle, #fff1d0 0 26%, #ffc070cc 34%, #ff9a5a55 52%, transparent 70%); }
+/* ---- Cảnh kết: tối dần thành đen, rồi cảnh động, chữ rơi từng chữ */
+.ending { position: fixed; inset: 0; z-index: 4; display: grid; align-content: end; justify-items: center; gap: 16px; padding: 16px 16px calc(max(var(--bottom, 0px), 3vh) + min(25vw, 14vh) + 12px); /* chừa chỗ cho đàn người tuyết dưới cùng */ background: #000; animation: light-in 1.8s both; overflow: hidden; }
+.ending canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#world .ending h2.falling { position: absolute; left: 0; right: 0; top: 14vh; margin: 0; padding: 0 18px; background: none; text-align: center; color: #fff6ea; text-shadow: 0 2px 12px #1a0a24, 0 0 3px #1a0a24; outline: 0; }
+.falling .l1 span, .falling .l2 span { display: inline-block; opacity: 0; animation: drop .9s var(--d) cubic-bezier(.2, 1.35, .45, 1) forwards; }
+.falling .l1 { display: block; margin-bottom: 14px; font: 400 clamp(28px, 7vw, 46px)/1.2 "Cherry Bomb One", system-ui, sans-serif; color: #ffe08a; }
+.falling .l2 { display: block; max-width: 620px; margin: auto; font: 400 clamp(21px, 5vw, 28px)/1.45 "Patrick Hand", cursive; }
+@keyframes drop { from { opacity: 0; transform: translateY(-55vh) rotate(-14deg); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
+.ending .post-actions { opacity: 0; animation: light-in .6s var(--d) forwards; }
+.ending.fast .falling .l1 span, .ending.fast .falling .l2 span, .ending.fast .post-actions { animation-delay: 0s !important; animation-duration: .01s !important; }

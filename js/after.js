@@ -1,6 +1,6 @@
 import { Story, button, el } from './story.js';
 import { HEN as C, LO_SUOI } from '../noi-dung.js';
-import { field, panel, sendMail } from './postcard.js';
+import { field, panel, sendMail, myTreePanel } from './postcard.js';
 import { ending } from './ending.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
 
@@ -126,7 +126,11 @@ export class Journey extends Story {
 
   send() {
     this.switchTo('story');
-    this.present('mail', sendMail(() => this.present('end', ending(this.w.name, [[C.cay, () => this.tree()], [C.xong, () => this.switchTo('photos'), 'warm']]))));
+    this.present('mail', sendMail(() => this.finale()));
+  }
+  finale() { // cảnh kết, nhạc vẫn chạy
+    this.w.sound.quiet(false); this.tabs.hidden = true;
+    this.present('end', ending(this.w.name, [['Cây thư của tôi', () => this.present('mine', myTreePanel(this.w.name, () => this.finale())), 'warm'], ['Xem lại ảnh', () => this.switchTo('photos')], ['Chơi lại', () => this.w.again?.(), 'later']], { photos: this.w.photos.shots.map(s => s.c), hat: this.w.hat || 'santa', calm: this.w.calm }));
   }
 
   tree(arriving = false) {

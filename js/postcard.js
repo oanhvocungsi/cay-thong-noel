@@ -1,5 +1,6 @@
-import { HEN as C, GUI_THU as G, CAY_THU as CT } from '../noi-dung.js';
-import { taoCay, vietThem, tenCay, taiGiong, link, readHash, inbox } from './cloud.js';
+import { HEN as C, GUI_THU as G, CAY_THU as CT, GUI_MA as M, CAY_TOI as T } from '../noi-dung.js';
+import { coCay, datCay, guiThu, xemCay, taiGiong, readHash, inbox, myTree, setMyTree } from './cloud.js';
+import { slug, maHopLe } from './loi.js';
 const fill = (s, name) => s.replaceAll('{tên}', name);
 import { el, button } from './story.js';
 import { limits, decodeMail, encodeMail } from './keepsakes.js';
@@ -62,69 +63,76 @@ function recorder() {
   return api;
 }
 
-function share(url, title) {
+function share(url, title, text = '') {
   const row = el('div', 'link-row'), input = el('input', 'mail-link'), status = el('small');
   input.value = url; input.readOnly = true; input.setAttribute('aria-label', title);
   const copy = async () => { try { await navigator.clipboard.writeText(url); status.textContent = G.daChep; } catch { input.focus(); input.select(); } };
-  const send = async () => { if (!navigator.share) return copy(); try { await navigator.share({ url }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
+  const send = async () => { if (!navigator.share) return copy(); try { await navigator.share(text ? { url, text } : { url }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
   const actions = el('div', 'post-actions'); actions.append(button(G.chia, send), button(G.chep, copy, 'warm'));
   row.append(el('h3', '', title), input, actions, status);
   return row;
 }
 
-// Gửi thư: tạo cây trên Supabase cho người nhận, lấy 2 link. Máy chủ lỗi thì tạo link kiểu cũ chỉ có chữ.
-// preset.to: điền sẵn người nhận (khi viết lại cho người đã gửi mình)
+// Gửi thư theo mã cây của người nhận. preset.ma: điền sẵn và khóa (mở từ link #gui=), preset.to: gợi ý mã từ tên người đã gửi mình
 export function sendMail(next, preset = {}) {
   const form = panel(G.tieuDe);
-  const to = field(G.nhan, limits.name), msg = field(G.thu, limits.message, true), from = field(G.gui, limits.name), voice = recorder();
-  if (preset.to) to.input.value = preset.to;
+  const code = field(M.maNhan, 16), msg = field(G.thu, limits.message, true), from = field(G.gui, limits.name), voice = recorder();
+  const who = el('small', 'who'); code.group.append(who);
+  code.input.autocapitalize = 'none'; code.input.inputMode = 'url'; code.input.placeholder = 'vd: anthy';
+  if (preset.ma) { code.input.value = preset.ma; code.input.readOnly = true; } else if (preset.to) code.input.value = slug(preset.to);
+  let timer = 0;
+  const check = () => { clearTimeout(timer); const m = code.input.value.trim().toLowerCase(); who.textContent = '';
+    if (!maHopLe(m)) return; timer = setTimeout(() => coCay(m).then(r => { if (code.input.value.trim().toLowerCase() !== m) return; who.textContent = r?.ten ? fill(M.guiCho, r.ten) : M.khongCo; }).catch(() => {}), 350); };
+  code.input.addEventListener('input', check); check();
   const status = el('p', 'post-status'); status.setAttribute('role', 'status');
   const submit = el('button', '', G.gui1), actions = el('div', 'post-actions');
   actions.append(submit, button(C.sau, () => { voice.stop(); next(); }, 'later'));
-  form.append(to.group, msg.group, voice.box, from.group, el('p', 'mail-warning', G.luuY), actions, status);
+  form.append(code.group, msg.group, voice.box, from.group, el('p', 'mail-warning', M.luuY), actions, status);
   form.onsubmit = async e => {
     e.preventDefault(); voice.stop();
-    const [a, b, c] = [to, msg, from].map(f => f.input.value.trim());
+    const [a, b, c] = [code, msg, from].map(f => f.input.value.trim()); const m = a.toLowerCase();
     if (!a || !b || !c) { status.textContent = C.thieu; return; }
+    if (!maHopLe(m)) { status.textContent = T.maSai; code.input.focus(); return; }
     submit.disabled = true; status.textContent = G.dangGui;
-    const links = el('div', 'links');
     try {
-      const r = await taoCay(a, c, b, voice.blob);
-      if (r.audio) await taiGiong(r.audio, voice.blob).catch(() => { status.textContent = G.xongGiong; });
-      inbox.addOwned({ to: a, chu: r.chu, doc: r.doc, viet: r.viet });
-      links.append(share(link('cay', r.doc), fill(G.tang, a)), share(link('viet', r.viet), fill(G.ru, a)));
-      if (status.textContent === G.dangGui) status.textContent = '';
-    } catch {
-      const hash = encodeMail(a, b, c); if (!hash) { status.textContent = C.thieu; submit.disabled = false; return; }
-      status.textContent = G.cu; links.append(share(location.origin + location.pathname + hash, fill(G.tang, a)));
+      const r = await guiThu(m, c, b, voice.blob); let note = '';
+      if (r.audio) await taiGiong(r.audio, voice.blob).catch(() => { note = G.xongGiong; });
+      const row = el('div', 'post-actions');
+      if (!preset.ma) row.append(button(M.guiTiep, () => form.replaceWith(sendMail(next))), button(C.tiep, next));
+      else row.append(button(G.choiThu, next));
+      form.replaceChildren(form.firstChild, el('p', 'post-status', fill(M.daGui, r.to)), ...(note ? [el('p', 'post-status', note)] : []), row);
+    } catch (err) {
+      submit.disabled = false;
+      status.textContent = err.code === 'khong_co_cay' ? M.khongCo : err.code === 'cay_day' ? G.day : CT.mang;
     }
-    const more = el('div', 'post-actions'); more.append(button(C.tiep, next));
-    form.replaceChildren(form.firstChild, links, status, more);
-    links.querySelector('input')?.focus();
   };
   return form;
 }
 
-// Người được rủ viết chung: chỉ viết, không đọc được thư người khác
-function writeOnly(key, who, done) {
-  const form = panel(fill(G.viet, who)), msg = field(G.thu, limits.message, true), from = field(G.gui, limits.name), voice = recorder();
-  const status = el('p', 'post-status'); status.setAttribute('role', 'status');
-  const submit = el('button', '', G.gui1), actions = el('div', 'post-actions'); actions.append(submit);
-  form.append(msg.group, voice.box, from.group, el('p', 'mail-warning', G.luuY), actions, status);
+// Cây thư của tôi: đặt mã một lần, nhận link để bạn bè viết thư. Mã chủ giữ trên máy này
+export function myTreePanel(name, back) {
+  const form = panel(T.tieuDe), status = el('p', 'post-status'); status.setAttribute('role', 'status');
+  const show = t => {
+    const base = location.origin + location.pathname, count = el('p', 'post-status');
+    xemCay(t.chu).then(r => { if (r) count.textContent = T.soThu.replace('{số}', r.letters.length); }).catch(() => {});
+    const row = el('div', 'post-actions'); row.append(button(T.ve, back));
+    form.replaceChildren(form.firstChild, el('p', 'post-status', T.goiY), el('p', 'tree-code', t.ma), share(base + '#gui=' + t.ma, T.link, T.dang), count, share(base + '#chu=' + t.chu, T.khoa), row);
+  };
+  const mine = myTree();
+  if (mine?.ma) { show(mine); return form; }
+  const code = field(T.dat, 16), submit = el('button', '', T.tao), actions = el('div', 'post-actions');
+  code.input.value = slug(name); code.input.autocapitalize = 'none';
+  actions.append(submit, button(T.ve, back, 'later'));
+  form.append(code.group, el('p', 'mail-warning', T.maSai), actions, status);
   form.onsubmit = async e => {
-    e.preventDefault(); voice.stop();
-    const [b, c] = [msg, from].map(f => f.input.value.trim()); if (!b || !c) { status.textContent = C.thieu; return; }
-    submit.disabled = true; status.textContent = G.dangGui;
-    try {
-      const r = await vietThem(key, c, b, voice.blob);
-      if (r.audio) await taiGiong(r.audio, voice.blob).catch(() => {});
-      const ok = el('p', 'post-status', fill(G.vietXong, who)), row = el('div', 'post-actions'); row.append(button(G.choiThu, done));
-      form.replaceChildren(form.firstChild, ok, row);
-    } catch (err) { submit.disabled = false; status.textContent = err.code === 'cay_day' ? G.day : G.cu.split(',')[0] + '. Bạn thử lại sau nhé.'; }
+    e.preventDefault(); const m = code.input.value.trim().toLowerCase();
+    if (!maHopLe(m)) { status.textContent = T.maSai; return; }
+    submit.disabled = true;
+    try { const r = await datCay(m, name); const t = { ma: r.ma, chu: r.chu, ten: name }; setMyTree(t); show(t); }
+    catch (err) { submit.disabled = false; status.textContent = err.code === 'ma_trung' ? T.maTrung.replace('{gợi ý}', (m.slice(0, 12) + 'noel').slice(0, 16)) : err.code === 'ma_sai' ? T.maSai : T.loi; }
   };
   return form;
 }
-
 
 // Đọc link lúc mở trang: #cay= lưu cây được tặng, #thu= lưu thư kiểu cũ, #viet= mở ô viết thư chung.
 // Thư chỉ hiện trên cây ở màn nhập tên, sau màn mở đầu và video
@@ -133,13 +141,13 @@ export function incoming(opening) {
   const hash = location.hash, clean = () => history.replaceState(null, '', location.pathname + location.search);
   const old = decodeMail(hash); if (old) { inbox.addOld(old); clean(); }
   const got = readHash(hash); if (!got) return;
-  clean(); if (got.kind === 'cay') { inbox.addTree(got.key); return; }
+  clean();
+  if (got.kind === 'cay') { inbox.addTree(got.key); return; }
+  if (got.kind === 'chu') { xemCay(got.key).then(r => r && setMyTree({ ma: r.ma, chu: got.key, ten: r.to })).catch(() => {}); return; }
+  if (got.kind !== 'gui') return; // link viết chung kiểu cũ không dùng nữa
   const intro = document.querySelector('#intro'), overlay = el('section', 'direct-post');
   const close = () => { overlay.remove(); intro.hidden = false; opening.step = 'idle'; opening.embers(); document.querySelector('#begin').focus({ preventScroll: true }); };
   intro.hidden = true; opening.stop(); document.querySelector('main').append(overlay);
-  overlay.append(el('p', 'post-status', CT.dangMo));
-  tenCay(got.key).then(who => {
-    if (!who) { overlay.replaceChildren(el('p', 'post-status', G.saiMa), button(G.choiThu, close)); return; }
-    overlay.replaceChildren(writeOnly(got.key, who, close)); overlay.querySelector('textarea')?.focus({ preventScroll: true });
-  }).catch(() => overlay.replaceChildren(el('p', 'post-status', CT.mang), button(G.choiThu, close)));
+  overlay.append(sendMail(close, { ma: got.key }));
+  overlay.querySelector('textarea')?.focus({ preventScroll: true });
 }

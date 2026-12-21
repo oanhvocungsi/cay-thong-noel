@@ -18,3 +18,8 @@ export function snowLetters(date = new Date()) {
   const open = unlocked(date);
   return SAO_GIAY.map((message, i) => ({ id: 'tuyet-' + i, snow: i, from: KY_NGUOI_TUYET[i], message, locked: i >= open, day: i < 8 ? (24 + i) + '/12' : '01/01' }));
 }
+
+// Mã cây: gợi ý từ tên, kiểm tra giống hệt luật trên máy chủ
+const TUC = /(dmm|dcm|vcl|vkl|clm|fuck|shit|porn)/;
+export const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16);
+export const maHopLe = m => /^[a-z0-9][a-z0-9-]{1,14}[a-z0-9]$/.test(m) && !TUC.test(m);

@@ -154,3 +154,13 @@ export const CHAO_GIO = [
   [17, 'toi', 'Tối rồi nè {tên}, về nhà ăn cơm ấm bụng với cả nhà nha! Hôm nay bạn vất vả rồi, giờ thả lỏng, cười thật nhiều vào nghen. Giáng sinh an lành, thương bạn nhiều lắm á!'],
   [22, 'khuya', 'Khuya rồi nè, ngủ ngon nha {tên}. Cùng vào thế giới mộng mơ chơi tiếp nha, cho dev tụi mình vào với nhaa =] hehe']
 ];
+export const GUI_MA = {
+  maNhan: 'Mã cây của người nhận', guiCho: 'Gửi cho: {tên}', khongCo: 'Chưa có cây nào mang mã này.', daGui: 'Thư đã treo lên cây của {tên} rồi!',
+  luuY: 'Chỉ chủ cây đọc được thư này.', guiTiep: 'Viết thư khác'
+};
+export const CAY_TOI = {
+  tieuDe: 'Cây thư của tôi', dat: 'Đặt mã cho cây thư của bạn', goiY: 'Bạn bè gõ mã này hoặc mở link để viết thư cho bạn.',
+  maTrung: 'Mã này có người dùng rồi, thử "{gợi ý}" nha.', maSai: 'Mã dài 3–16 ký tự, chỉ chữ không dấu, số và dấu gạch.', tao: 'Tạo cây thư',
+  link: 'Link để bạn bè viết thư cho bạn', dang: 'Viết cho mình một lá thư Giáng sinh nè 🎄', khoa: 'Link mở cây trên máy khác (giữ riêng, đừng gửi ai)',
+  soThu: 'Đang có {số} lá thư trên cây của bạn.', ve: 'Quay lại', loi: 'Chưa tạo được cây, bạn kiểm tra mạng rồi thử lại nhé.'
+};
