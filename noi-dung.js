@@ -67,32 +67,32 @@ export const THU = [
   {
     "mood": "Vui lắm",
     "text": "{tên} ơi, nhìn mặt là biết năm nay có chuyện vui rồi. Khai mau, ai làm bạn cười hoài vậy?\nGiữ niềm vui này kỹ nha. Mai mốt có ngày trời âm u thì lấy ra sưởi lại. Nhớ chia cho người bên cạnh một ít, vì niềm vui càng chia càng nhiều.",
-    "poem": "Bạn cười, tuyết đậu trên vai,\nCó người quên cả đường dài về nhà.\nChuông ngân, tuyết cũng tan ra,\nCòn nụ cười ấy theo ta suốt mùa."
+    "poem": "Nụ cười ai đẹp như hoa,\nLàm cho tuyết trắng hoá ra nắng hồng.\nCó người đứng ngẩn giữa đông,\nChỉ vì một nụ cười trong mắt người."
   },
   {
     "mood": "Hơi mệt",
     "text": "{tên} ơi, cảm ơn bạn vì đã đi được tới tận hôm nay. Có những ngày chẳng ai biết bạn đã cố nhiều thế nào.\nTối nay không cần giỏi giang gì cả. Ngồi đây một chút thôi, chuyện ngày mai để mai tính.",
-    "poem": "Đêm nay cứ ngủ cho say,\nBàn tay còn lạnh, đưa đây mình cầm.\nCó gì cứ kể thì thầm,\nMình nghe cả những lặng câm trong lòng."
+    "poem": "Hôm nay bạn đã giỏi rồi,\nGác bao mỏi mệt, ngồi chơi cạnh mình.\nLửa hồng sưởi ấm lung linh,\nMình thương cả những lặng thinh của người."
   },
   {
     "mood": "Cô đơn chút",
     "text": "{tên} ơi, Noel mà ngồi một mình hả? Crush chưa nhắn thì để tụi mình nhắn trước nè.\nMột mình không có nghĩa là không ai thương. Có khi người thương bạn đang ngại, chưa biết mở lời sao thôi. Tối nay ghế bên cạnh có tụi mình ngồi rồi, không còn trống nữa đâu.",
-    "poem": "Cho mình ngồi cạnh được không?\nChăn len đắp nửa, mùa đông chia hai.\nNếu buồn, cứ tựa vào vai,\nMình còn cả một đêm dài để thương."
+    "poem": "Đêm nay ai bảo một mình?\nGhế bên còn ấm, có tình ngồi đây.\nNếu buồn, cứ nắm bàn tay,\nAi mà nỡ để người hay thế buồn?"
   },
   {
     "mood": "Crush lơ mình",
     "text": "{tên} ơi, crush xem tin nhắn rồi không trả lời hả? Đau nhẹ ha. Thôi, không ghẹo nữa.\nThương một người mà không được thương lại, không phải vì bạn chưa đủ tốt. Chỉ là chuyến xe đó không đi về nhà bạn thôi. Bạn đã dám thương thật lòng, mà người dám như vậy không nhiều đâu. Cứ buồn hết tối nay đi, mai tụi mình vẫn ở phe bạn.",
-    "poem": "Người ta chưa nhắn đêm nay,\nCó người vẫn nhớ bạn hay lạnh tay.\nNên trong từng chữ gửi đây,\nMình đan một chiếc khăn đầy nhớ thương."
+    "poem": "Người kia chưa nhắn đêm nay,\nĐâu hay đã lỡ một tay ấm nồng.\nBạn là nắng giữa mùa đông,\nNgười không biết giữ, thiệt không phải mình."
   },
   {
     "mood": "Đang yêu",
     "text": "{tên} ơi, đang yêu hả? Hèn gì nãy giờ cười miết, tụi mình ghen tị ghê.\nNói nhỏ nè: tối nay bỏ điện thoại xuống mười phút, nhìn người ta cho kỹ, rồi nói câu bạn hay định nói mà ngại. Hạnh phúc không cần lớn. Có người hỏi \"ăn cơm chưa\" mỗi ngày là giàu lắm rồi.",
-    "poem": "Đường về ngắn quá, người ơi,\nHay mình đi hết một đời cùng nhau?\nTuyết rơi trắng cả mái đầu,\nMình cười như thể bên nhau đến già."
+    "poem": "Có người được bạn thương yêu,\nChắc là kiếp trước đã nhiều ước mong.\nTuyết rơi trắng cả mùa đông,\nHai người hai má ửng hồng bên nhau."
   },
   {
     "mood": "Đang cố gắng",
     "text": "{tên} ơi, đường còn dài mà bạn vẫn đang đi, vậy là giỏi rồi.\nĐừng so mình với người ta trên mạng. Họ đăng lúc tới nơi, đâu ai đăng lúc ngồi khóc giữa đường. Nghỉ một chút rồi đi tiếp nha. Chậm cũng được, miễn là đừng bỏ rơi chính mình.",
-    "poem": "Thương từ khi mới gieo mầm,\nThương từng giọt nước âm thầm nuôi cây.\nMai này hoa nở trên cây,\nVẫn thương hơn cả đôi tay vun trồng."
+    "poem": "Đường xa bạn vẫn bước đều,\nMỗi bước chân ấy, bao nhiêu kiên cường.\nMai này hoa nở bên đường,\nLà hoa của một người thương chính mình."
   }
 ];
 
@@ -147,12 +147,12 @@ export const TAI_BUT = {
 };
 
 // Cảnh kết theo giờ trên máy người xem: [từ giờ, cảnh, câu chào]
-export const CHAO_GIO = [ // thơ lục bát, mỗi dòng cách bằng \n
-  [5, 'sang', 'Gửi {tên} của buổi sớm mai,\nNắng hồng chưa đẹp bằng ai mỉm cười.\nĂn sáng cho ấm nghe người,\nĐể ngày hôm nay rạng ngời như sao.'],
-  [10, 'trua', 'Trưa đông nắng ghé hiên nhà,\nBạn ơi nghỉ chút cho qua ưu phiền.\nNụ cười của {tên} dịu hiền,\nNhớ ăn cho ấm, bình yên cả ngày.'],
-  [13, 'chieu', 'Chiều buông vàng cả hàng cây,\nGió mang lời chúc về đây cho người.\n{tên} rạng rỡ, nắng còn cười,\nMệt thì cứ nghỉ, có người cạnh bên.'],
-  [17, 'toi', 'Đèn nhà ai đã sáng rồi,\nVề nhà ăn tối, bạn ơi ấm lòng.\nHôm nay {tên} giỏi vô cùng,\nGiáng sinh ấm áp, vui chung cả nhà.'],
-  [22, 'khuya', 'Khuya rồi, trăng đã lên cao,\nChúc {tên} ngủ ngoan, chiêm bao thật hồng.\nNgoài kia tuyết rắc mênh mông,\nCho tụi mình ghé vào trong mơ cùng.']
+export const CHAO_GIO = [
+  [5, 'sang', 'Chúc bạn {tên} có một buổi sáng tốt lành nha! Bạn ăn sáng chưa thế? Nhớ ăn cho khỏe mạnh nha, đừng bỏ bữa sáng nhớ. Hôm nay thật hạnh phúc, vui vẻ nha.'],
+  [10, 'trua', 'Chúc bạn {tên} có một ngày mới thật tươi vui nha! Trưa rùi, bạn nhớ ăn uống đầy đủ nha, chớ đừng bỏ bữa nghen. Ngủ nghỉ nạp lại năng lượng tích cực, vui vẻ nha.'],
+  [13, 'chieu', 'Chúc bạn {tên} có một buổi chiều đầy năng lượng tươi vui nha! Nghỉ tay xíu, uống ly nước ấm, ăn miếng bánh cho có sức nghen. Mệt thì cứ nghỉ, tụi mình đứng đây cổ vũ bạn nè.'],
+  [17, 'toi', 'Tối rồi nè {tên}, về nhà ăn cơm ấm bụng với cả nhà nha! Hôm nay bạn vất vả rồi, giờ thả lỏng, cười thật nhiều vào nghen. Giáng sinh an lành, thương bạn nhiều lắm á!'],
+  [22, 'khuya', 'Khuya rồi nè, ngủ ngon nha {tên}. Cùng vào thế giới mộng mơ chơi tiếp nha, cho dev tụi mình vào với nhaa =] hehe']
 ];
 export const GUI_MA = {
   maNhan: 'Mã cây của người nhận', guiCho: 'Gửi cho: {tên}', khongCo: 'Chưa có cây nào mang mã này.', daGui: 'Thư đã treo lên cây của {tên} rồi!',
