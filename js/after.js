@@ -135,7 +135,7 @@ export class Journey extends Story {
     this.w.sound.quiet(false); this.tabs.hidden = true;
     const shots = this.w.photos.shots, list = taiDs(); let share = { mo: () => {} };
     const end = ending(this.w.name, [['Cây thư của tôi', () => end.openMail(), 'warm'], ...(shots.length ? [[MUA_ANH.nut, () => share.mo()]] : []), ['Xem lại ảnh', () => this.switchTo('photos')], ['Chơi lại', () => this.w.again?.(), 'later']],
-      { photos: shots.map(s => s.c), hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
+      { hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
     // Mưa ảnh: ảnh người chơi trước rơi xuống lúc lời chúc hiện; xong lời chúc thì mời chia sẻ ảnh của mình
     const rain = new MuaAnh(end, { calm: this.w.calm, toast: (t, s) => this.w.toast(t, s) }), done = parseFloat(end.querySelector('.post-actions')?.style.getPropertyValue('--d')) || 8;
     setTimeout(() => list.then(items => rain.start(items)), this.w.calm ? 0 : 5600);

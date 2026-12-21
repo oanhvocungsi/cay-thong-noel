@@ -497,7 +497,7 @@ const hatSize = (i, scale) => Math.max(4, scale * [0.085, 0.1, 0.115, 0.1, 0.1][
 // Người thứ hai, thứ ba đội cùng mũ, đeo cùng râu và khăn. Dùng lại đúng đám hạt của người chính, chỉ đổi chỗ
 function placeOthers(dt, main, { beard = false, scarf = false } = {}) {
   stage.extra.forEach((E, i) => {
-    const p = people.list[i + 1]; if (!p) { for (const c of Object.values(E)) c.mesh.visible = false; return; } p.in = cl(p.in + (t - p.at < 0.8 ? dt / 0.5 : -dt / 0.4)); const pose = p.hat.push(p.pose, dt), k = pose.scale / main.scale, show = (c, from, on) => { c.mesh.visible = on && p.in > 0.01; if (c.mesh.visible) { c.follow(from); c.set({ size: from.u.size.value * k, alpha: from.u.alpha.value * p.in }); } };
+    const p = people.list[i + 1]; if (!p?.ok) { for (const c of Object.values(E)) c.mesh.visible = false; return; } p.in = cl(p.in + (t - p.at < 0.8 ? dt / 0.5 : -dt / 0.4)); const pose = p.hat.push(p.pose, dt), k = pose.scale / main.scale, show = (c, from, on) => { c.mesh.visible = on && p.in > 0.01; if (c.mesh.visible) { c.follow(from); c.set({ size: from.u.size.value * k, alpha: from.u.alpha.value * p.in }); } };
     show(E.crown, stage.crown, true); const v = { ...pose, frame: pose, rx: -0.2, ry: wobble() }; E.crown.put('A', v); E.crown.put('B', v); show(E.beard, stage.beard, beard); if (beard) { const q = p.hair.push(p.beard, dt); p.sy += (p.beard.sy - p.sy) * (1 - Math.exp(-dt * 8)); const b = { x: q.x, y: q.y, scale: q.scale, frame: { ex: q.ex, ey: q.ey.map(a => a * p.sy), ez: q.ez } }; E.beard.put('A', { ...b, scale: b.scale * 0.9 }); E.beard.put('B', b); }
     show(E.main, stage.main, scarf); if (scarf) { const w = { ...pose, frame: pose }; E.main.put('A', w); E.main.put('B', w); }
   });

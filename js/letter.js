@@ -3,7 +3,8 @@ import { make, cloudStill, dot, rng, cl, eio, TAU } from './shapes.js';
 import { cleanName } from './names.js';
 
 export const GIFT = { in: 1.15, open: 1.5, out: 1.75, up: 2.6, look: 3 }; // giây trong pha hộp quà: tim chui vào, nắp mở, chữ bay ra, chữ lên hết
-export const firstLetter = name => { const s = cleanName(name).toLocaleUpperCase('vi'); return [...(s.match(/\p{L}/u) ? s.slice(s.search(/\p{L}/u)) : s)][0] || ''; };
+// Chữ cái đầu của tên gọi (chữ cuối): Đại Nam ra N, An Thy ra T
+export const firstLetter = name => { const s = cleanName(name).split(' ').pop().toLocaleUpperCase('vi'); return [...(s.match(/\p{L}/u) ? s.slice(s.search(/\p{L}/u)) : s)][0] || ''; };
 const S = 220, mix = (a, b, k) => a + (b - a) * k, back = u => { u = cl(u); const c = 1.7; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
 
 export class Letter {

@@ -1,6 +1,6 @@
 // Cảnh kết: màn hình tối dần, bầu trời theo giờ (mặt trời mọc hoặc trăng và cực quang), làng dựng lại từ dưới lên,
-// cây thông mọc, từng nhà sáng đèn với ảnh người chơi trong cửa sổ, người tuyết vẫy tay, xe tuần lộc bay, sao rơi,
-// rồi chữ rơi từng chữ. Khuya thì đèn tắt dần, chỉ còn nhà có ảnh của bạn sáng. Chạm để tua nhanh
+// cây thông mọc, từng nhà sáng đèn, người tuyết vẫy tay, xe tuần lộc bay, sao rơi,
+// rồi chữ rơi từng chữ. Khuya thì đèn tắt dần, chỉ còn một nhà sáng. Chạm để tua nhanh
 import { Village } from './village.js';
 import { Aurora } from './aurora.js';
 import { Effects } from './effects.js';
@@ -22,7 +22,7 @@ const T = { sky: 1.2, sun: 1.6, town: 2.2, lamps: 4, folk: 4.6, line1: 5.8 }, ST
 const words = (box, text, at, step) => { let i = 0; for (const line of text.split('\n')) { const row = el('div', 'ln'); for (const w of line.split(' ')) { const s = el('span', '', w); s.style.setProperty('--d', (at + i++ * step).toFixed(2) + 's'); row.append(s, ' '); } box.append(row); } return at + (i - 1) * step; };
 
 // mail: { load, onReply, onShare, ma } để hiện hộp thư dưới lời chúc
-export function ending(name, actions, { photos = [], hat = 'santa', calm = false, hour = new Date().getHours(), mail } = {}) {
+export function ending(name, actions, { hat = 'santa', calm = false, hour = new Date().getHours(), mail } = {}) {
   const { scene, text } = greet(hour, name), night = scene === 'toi' || scene === 'khuya';
   const flat = text.replace(/\n/g, ' '), box = el('section', `ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
   c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + flat);
@@ -42,10 +42,10 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
   }
   box.append(row);
 
-  let W, H, x, v, sky, fx, au, bigWin, start = performance.now(), last = start, skip = 0;
+  let W, H, x, v, sky, fx, au, start = performance.now(), last = start, skip = 0;
   const fit = () => {
     W = innerWidth; H = innerHeight; const d = pixelRatio(W, H, devicePixelRatio); c.width = W * d; c.height = H * d;
-    x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true }); bigWin = Array.from({ length: 6 }, (_, i) => v.wins.filter(q => q.house === i).sort((a, b) => b.w * b.h - a.w * a.h)[0]); /* cửa sổ lớn nhất mỗi nhà, tính một lần */
+    x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true });
     const g = x.createLinearGradient(0, 0, 0, v.hz); SKY[scene].forEach((s, i) => g.addColorStop(i / 2, s)); sky = g;
     fx = new Effects(); fx.resize(W, H, Math.min(W, H * 0.56)); fx.calm = calm; au = night ? new Aurora(W, v.hz) : null; readyFolk();
   };
@@ -75,13 +75,6 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
       x.beginPath(); x.rect(0, line, W, H - line); x.clip(); x.translate(0, (1 - up) * u * 0.06);
       const lit = i => { const on = eio(cl((t - T.lamps - i * 0.14) / 0.4)); if (scene === 'khuya') { const off = cl((t - done - 1.5 - i * 0.2) / 1.2); return i === 0 ? on : on * (1 - off) + 0.04; } return night ? on : on * 0.35; };
       v.draw(x, calm ? 0 : t, lit);
-      // ảnh người chơi trong cửa sổ lớn nhất của mỗi nhà, sáng lên cùng đèn
-      photos.slice(0, 6).forEach((p, i) => { if (!p?.width || !p.height) return;
-        const w = bigWin[i]; if (!w || w.w < 6) return;
-        const a = eio(cl((t - T.lamps - i * 0.14) / 0.6)), s = Math.max(w.w / p.width, w.h / p.height); if (a <= 0) return;
-        x.save(); try { x.globalAlpha = a; x.beginPath(); x.rect(w.x, w.y, w.w, w.h); x.clip(); x.drawImage(p, w.x + (w.w - p.width * s) / 2, w.y + (w.h - p.height * s) / 2, p.width * s, p.height * s);
-        x.fillStyle = 'rgba(255,190,110,.22)'; x.fillRect(w.x, w.y, w.w, w.h); } finally { x.restore(); }
-      });
       } finally { x.restore(); }
       if (up < 1) { const g = x.createLinearGradient(0, line - 30, 0, line + 6); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,250,255,.55)'); x.fillStyle = g; x.fillRect(0, line - 30, W, 36); }
     }
