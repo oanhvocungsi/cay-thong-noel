@@ -1,6 +1,6 @@
 # Giáng sinh diệu kỳ
 
-**[Mở trang Giáng sinh diệu kỳ](https://ledainam1010208-jpg.github.io/cay-thong-noel/)** · [Xem FPS khi chơi](https://ledainam1010208-jpg.github.io/cay-thong-noel/?thongso)
+**[Mở trang Giáng sinh diệu kỳ](https://oanhvocungsi.github.io/cay-thong-noel/)** · [Xem FPS khi chơi](https://oanhvocungsi.github.io/cay-thong-noel/?thongso)
 
 Bản tối ưu của [oanhvocungsi/cay-thong-noel](https://github.com/oanhvocungsi/cay-thong-noel) từ commit `258d45a`. Nội dung câu đố, video, cây thông ghép tên và sáu trò chơi nằm trong bản sao này.
 
