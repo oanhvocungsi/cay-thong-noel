@@ -8,7 +8,7 @@ import { drawFolk, readyFolk } from './snowfolk.js';
 import { make, cloudStill, dot, cl, eio } from './shapes.js';
 import { greet } from './loi.js';
 import { el, button } from './story.js';
-import { pixelRatio } from './quality.js';
+import { pixelRatio, quality } from './quality.js';
 import { Mailbox, shareCode } from './mailbox.js';
 import { inbox } from './cloud.js';
 import { HOP_THU as M } from '../noi-dung.js';
@@ -64,7 +64,7 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
     const k = s => eio(cl((t - s) / 1.4)), big = v.big, u = Math.min(W, H * 0.56);
     // bầu trời, mặt trời hoặc mặt trăng mọc
     x.globalAlpha = k(T.sky); x.fillStyle = sky; x.fillRect(0, 0, W, H); x.globalAlpha = 1; /* trời phủ kín màn hình, làng mọc lên trên nền trời chứ không trên nền đen */
-    if (night) for (let i = 0; i < 70; i++) dot(x, (i * 0.618 % 1) * W, (i * 0.377 % 1) * v.hz * 0.9, 1.2 + (i % 3) * 0.6, [255, 246, 230], k(T.sky) * (0.4 + 0.4 * Math.sin(t * 2 + i)));
+    if (night) for (let i = 0, n = quality.count(70); i < n; i++) dot(x, (i * 0.618 % 1) * W, (i * 0.377 % 1) * v.hz * 0.9, 1.2 + (i % 3) * 0.6, [255, 246, 230], k(T.sky) * (0.4 + 0.4 * Math.sin(t * 2 + i)));
     const rise = eio(cl((t - T.sun) / 3)), orb = { x: W * 0.78, y: v.hz - rise * (v.hz - H * 0.13), r: u * (night ? 0.06 : 0.075) };
     if (rise > 0) { dot(x, orb.x, orb.y, orb.r * 3.2, night ? [255, 240, 210] : [255, 214, 150], 0.25 * rise); dot(x, orb.x, orb.y, orb.r, night ? [255, 246, 222] : [255, 238, 190], rise); }
     if (au) au.draw(x, calm ? 0 : t, 0.8 * k(T.sun));
@@ -94,7 +94,7 @@ export function ending(name, actions, { photos = [], hat = 'santa', calm = false
         if (i === Math.floor(n / 2)) cloudStill(x, make(hat, 900, 3), { x: X, y: Y - tall * 0.98, scale: tall * 0.2, ry: Math.sin(t) * 0.3, rx: -0.2, t }, 2, f);
       }
     }
-    if (t > T.folk) { fx.fly(x, t - T.folk - 0.5); fx.shower = calm ? 0 : 0.35; fx.drawFire(x, dt); }
+    if (t > T.folk) { fx.fly(x, t - T.folk - 0.5); fx.shower = calm ? 0 : 0.35 * quality.density; fx.drawFire(x, dt); }
   };
   requestAnimationFrame(frame);
   return box;

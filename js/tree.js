@@ -1,4 +1,5 @@
 // Cảnh 7: cây thông mang tên, vẽ trên canvas 2D
+import { quality } from './quality.js';
 import { Aurora } from './aurora.js';
 import { rng, make, cloudStill, dot, pick, cl, eio, TAU, HATS } from './shapes.js';
 import { buildRows } from './names.js';
@@ -172,9 +173,11 @@ Tree.prototype.paintExtras = function () {
 };
 
 // Hai vòng nghiêng bắt chéo nhau
-Tree.prototype.orbit = function (ic, a) {
+Tree.prototype.orbit = function (ic, a, out) {
   const R = Math.min(this.maxHW * 1.22, this.w / 2 - this.fs * 0.45), x = Math.cos(a) * R, z = Math.sin(a);
-  return { x: this.cx + x, y: this.topY + (this.baseY - this.topY) * 0.55 + x * (ic.ring ? 0.5 : -0.5) + z * this.h * 0.045, z };
+  out.x = this.cx + x;
+  out.y = this.topY + (this.baseY - this.topY) * 0.55 + x * (ic.ring ? 0.5 : -0.5) + z * this.h * 0.045;
+  out.z = z;
 };
 Tree.prototype.drawIcons = function (ctx, t, front) {
   const tt = t - this.T.icons; if (tt <= 0) return;
@@ -182,13 +185,19 @@ Tree.prototype.drawIcons = function (ctx, t, front) {
   this.icons.forEach((ic, i) => {
     const born = eo((tt - i * 0.09) / 1.3); if (born <= 0) return;
     const a = ic.a + (t / ic.per) * TAU * (ic.ring ? -1 : 1), dir = ic.ring ? 1 : -1;
-    for (let k = 20; k >= 0; k--) {
-      const o = this.orbit(ic, a + dir * (k * 0.03 + (k ? 0.1 : 0))); if ((o.z >= 0) !== front) continue;
+    // Hai lượt vẽ sau và trước cây dùng chung tọa độ trong một khung.
+    const trail = ic.trail ||= Array.from({ length: 21 }, () => ({}));
+    const count = quality.count(trail.length - 1);
+    for (let j = count; j >= 0; j--) {
+      const k = Math.round(j * (trail.length - 1) / count), o = trail[k];
+      if (!front) this.orbit(ic, a + dir * (k * 0.03 + (k ? 0.1 : 0)), o);
+      if ((o.z >= 0) !== front) continue;
       const px = tip.x + (o.x - tip.x) * born, py = tip.y + (o.y - tip.y) * born, dep = 0.86 + o.z * 0.24, al = o.z < 0 ? 0.62 + 0.2 * (1 + o.z) : 1;
       if (k) dot(ctx, px + Math.sin(k * 7.3 + i) * 3 * this.scale, py + Math.cos(k * 5.1 + i) * 3 * this.scale, (6 - k * 0.2) * dep * dk, [255, 232, 170], al * born * (1 - k * 0.042) * (0.75 + 0.25 * Math.sin(t * 6 + k)));
       else { // quầng sáng nhẹ để hạt nổi trên nền trời sáng
         dot(ctx, px, py, size * 1.5 * dep, [255, 214, 140], 0.3 * al * born);
-        cloudStill(ctx, ic.pts, { x: px, y: py, scale: size * dep, ry: Math.sin(t * 0.9 + i) * 0.7, rx: -0.2, t, d: this.d }, 2.9 * dk * dep, al * born);
+        // Chỉ đổi cỡ khi ghép hình, tránh tạo lại ảnh hạt mỗi lần đổi độ sâu.
+        cloudStill(ctx, ic.pts, { x: px, y: py, scale: size * dep, cacheScale: size * 1.1, ry: Math.sin(t * 0.9 + i) * 0.7, rx: -0.2, t, d: this.d }, 2.9 * dk * dep, al * born);
       }
     }
   });
@@ -209,9 +218,14 @@ Tree.prototype.draw = function (ctx, t, from) {
   const { w, h, cx, T, fs } = this, grow = eio(cl((t - T.grow) / (T.grown - T.grow))), hT = this.baseY - this.topY, k = this.dotK();
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(this.skyImg, 0, 0, w, h); this.aurora.draw(ctx, t, 0.95 * cl((t - 0.6) / 2.4)); this.back?.(ctx, t);
   const flash = t > T.land ? Math.exp(-(t - T.land) * 2.6) : 0, lit = cl((t - T.name) / 1.5) * (0.75 + 0.25 * cl((t - T.land) * 2)) + flash * 0.5;
+  if (!this.halo) {
+    this.halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    this.halo.addColorStop(0, `rgb(${SKY.glow})`);
+    this.halo.addColorStop(1, `rgba(${SKY.glow},0)`);
+  }
   const glow = (x, y, rx, ry, a) => {
-    if (a <= 0) return; ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(rx, ry);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), c = SKY.glow.join(); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+    if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(rx, ry);
+    ctx.fillStyle = this.halo; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
   };
   glow(cx, this.topY + hT * 0.6, this.maxHW * 1.7, hT * 0.75, 0.2 * lit); glow(cx, this.groundY + 4, this.maxHW * 1.45, h * 0.05, 0.5 * lit);
   this.drawIcons(ctx, t, false);
@@ -246,6 +260,7 @@ Tree.prototype.draw = function (ctx, t, from) {
 
   this.rows.forEach((r, i) => {
     const u = (t - T.name - i * T.step) / 0.42; if (u <= 0) return;
+    if (u >= 1) { ctx.drawImage(r.img, cx - r.W / 2, r.base - r.up, r.W, r.H); return; }
     const s = 0.72 + 0.28 * back(u); ctx.save(); ctx.globalAlpha = cl(u * 2.6); ctx.translate(cx, r.y); ctx.scale(s, s); ctx.drawImage(r.img, -r.W / 2, r.base - r.y - r.up, r.W, r.H); ctx.restore();
   });
 

@@ -1,5 +1,5 @@
 // Bên trong hộp quà: ngôi nhà 6 cửa sổ. Mỗi cửa sổ là một trò, thắng thì sáng đèn, thắng 3 cửa hoặc chơi đủ 6 cửa thì cửa chính mở ra dây ảnh
-import { pixelRatio } from './quality.js';
+import { pixelRatio, quality } from './quality.js';
 import { cl, dot } from './shapes.js';
 import { drawFolk } from './snowfolk.js';
 import { CHUC_TRO } from '../noi-dung.js';
@@ -106,6 +106,9 @@ export class World {
     this.t += dt; const due = this.jobs.filter(j => j.at <= this.t); if (due.length) { this.jobs = this.jobs.filter(j => j.at > this.t); due.forEach(j => j.ok()); }
     if (this.faceCb) this.cam.look(); for (const f of [...this.frames]) f(dt, this.t); if (this.shown === 'line') return this.final.update(dt, this.t);
     const { x, W, H } = this; x.clearRect(0, 0, W, H);
-    for (const f of this.flakes) { if (!this.calm) f.y += f.v * dt; if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); } dot(x, f.x * W + Math.sin(this.t * 0.6 + f.p) * 12, f.y * H, f.r, [255, 232, 214], 0.34 + 0.2 * Math.sin(this.t + f.p)); }
+    for (let i = 0, n = quality.count(this.flakes.length); i < n; i++) {
+      const f = this.flakes[i];
+      if (!this.calm) f.y += f.v * dt; if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); } dot(x, f.x * W + Math.sin(this.t * 0.6 + f.p) * 12, f.y * H, f.r, [255, 232, 214], 0.34 + 0.2 * Math.sin(this.t + f.p));
+    }
   }
 }

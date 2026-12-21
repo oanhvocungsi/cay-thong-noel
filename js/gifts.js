@@ -3,8 +3,19 @@ import { cl, eio, dot, TAU } from './shapes.js';
 const HUE = [['#ff5b63', '#b81f3c', '#ffd27a'], ['#3fb8a2', '#14695f', '#fff1cf'], ['#8f7ff0', '#4a38a6', '#ffb3d0'], ['#ffb44a', '#c96a18', '#c4243f'], ['#f685b4', '#b8376f', '#fff6f2']];
 const bounce = u => { u = cl(u); return u < 0.5 ? 4 * u * u : 1 - 0.22 * Math.sin(Math.PI * (u - 0.5) * 2) * (1 - u) * 2; };
 // by là đáy hộp, s là bề rộng. lid 0..1: nắp bật ra
-export function drawGift(x, cx, by, s, hue, { lid = 0, tilt = 0, glow = 0, squash = 0, alpha = 1 } = {}) {
-  const [a, b, r] = HUE[hue % HUE.length], h = s * 0.74, g = x.createLinearGradient(-s / 2, 0, s / 2, 0); g.addColorStop(0, a); g.addColorStop(0.62, a); g.addColorStop(1, b); x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (glow) { x.save(); x.globalCompositeOperation = 'lighter'; const q = x.createRadialGradient(0, -h * 0.6, 0, 0, -h * 0.6, s * 1.25); q.addColorStop(0, `rgba(255, 206, 110, ${0.62 * glow})`); q.addColorStop(1, 'rgba(255, 170, 90, 0)'); x.fillStyle = q; x.fillRect(-s * 1.3, -h * 0.6 - s * 1.3, s * 2.6, s * 2.6); x.restore(); }
+export function drawGift(x, cx, by, s, hue, { lid = 0, tilt = 0, glow = 0, squash = 0, alpha = 1, paint } = {}) {
+  const [a, b, r] = HUE[hue % HUE.length], h = s * 0.74, g = paint?.body || x.createLinearGradient(-s / 2, 0, s / 2, 0);
+  if (!paint?.body) {
+    g.addColorStop(0, a); g.addColorStop(0.62, a); g.addColorStop(1, b);
+    if (paint) paint.body = g;
+  }
+  x.save(); x.globalAlpha = alpha; x.translate(cx, by); if (glow) { x.save(); x.globalCompositeOperation = 'lighter';
+    const q = paint?.halo || x.createRadialGradient(0, -h * 0.6, 0, 0, -h * 0.6, s * 1.25);
+    if (!paint?.halo) {
+      q.addColorStop(0, 'rgba(255, 206, 110, .62)'); q.addColorStop(1, 'rgba(255, 170, 90, 0)');
+      if (paint) paint.halo = q;
+    }
+    x.globalAlpha *= glow; x.fillStyle = q; x.fillRect(-s * 1.3, -h * 0.6 - s * 1.3, s * 2.6, s * 2.6); x.restore(); }
   x.fillStyle = 'rgba(40, 14, 50, .28)'; x.beginPath(); x.ellipse(0, 0, s * 0.6, s * 0.07, 0, 0, TAU); x.fill(); x.rotate(tilt); x.scale(1 + squash, 1 - squash);
   if (lid > 0) { x.fillStyle = '#2b0f2e'; x.beginPath(); x.ellipse(0, -h, s * 0.46, s * 0.12 * cl(lid * 2), 0, 0, TAU); x.fill(); const q = x.createRadialGradient(0, -h, 0, 0, -h, s * 0.46); q.addColorStop(0, `rgba(255, 240, 190, ${0.95 * cl(lid * 1.6)})`); q.addColorStop(1, 'rgba(255, 170, 80, 0)'); x.fillStyle = q; x.beginPath(); x.ellipse(0, -h, s * 0.46, s * 0.12 * cl(lid * 2), 0, 0, TAU); x.fill(); }
   x.fillStyle = g; x.beginPath(); x.moveTo(-s * 0.46, -h); if (lid > 0) x.ellipse(0, -h, s * 0.46, s * 0.12 * cl(lid * 2), 0, Math.PI, 0, true); else x.lineTo(s * 0.46, -h); x.lineTo(s * 0.44, -s * 0.04); x.quadraticCurveTo(s * 0.44, 0, s * 0.4, 0); x.lineTo(-s * 0.4, 0); x.quadraticCurveTo(-s * 0.44, 0, -s * 0.44, -s * 0.04); x.fill(); x.fillStyle = r; const dip = lid > 0 ? s * 0.118 * cl(lid * 2) : 0; x.fillRect(-s * 0.075, -h + dip, s * 0.15, h - dip);
@@ -17,9 +28,25 @@ const PILE = [[-0.23, 0.012, 0.13, 1, 0], [0.22, 0.01, 0.12, 2, 0.12], [-0.12, 0
 export class Pile {
   hot(tree, U) { const [a, b, s] = PILE.at(-1); return { x: tree.cx + a * U, y: tree.groundY + b * U, s: s * U }; }
   draw(x, t, age, tree, U, calm, hide) { // age: giây từ lúc quà bắt đầu rơi
+    // Bảy hộp đã rơi xong đứng yên, chỉ hộp cuối còn rung và phát sáng.
+    const settled = calm || age >= PILE.at(-2)[4] + 0.62;
+    if (settled) {
+      const d = x.getTransform().a;
+      if (this.u !== U || this.d !== d) {
+        this.u = U; this.d = d; this.paint = {};
+        const layer = this.layer = document.createElement('canvas');
+        layer.width = Math.ceil(U * d); layer.height = Math.ceil(U * 0.35 * d);
+        const g = layer.getContext('2d');
+        g.setTransform(d, 0, 0, d, U * d * 0.5, U * d * 0.24);
+        for (const [a, b, s, hue] of PILE.slice(0, -1)) drawGift(g, a * U, b * U, s * U, hue);
+      }
+      x.globalAlpha = 1;
+      x.drawImage(this.layer, tree.cx - U * 0.5, tree.groundY - U * 0.24, this.layer.width / d, this.layer.height / d);
+    }
     PILE.forEach(([a, b, s, hue, at], i) => {
+      if (settled && i !== PILE.length - 1) return;
       const u = calm ? 1 : (age - at) / 0.62, hot = i === PILE.length - 1; if (u <= 0 || hot && hide) return; const fall = u < 1 ? (1 - bounce(u)) * U * 0.9 : 0, ready = hot && age > at + 0.9, c = (t % 1.7) / 1.7, j = ready && !calm && c < 0.4 ? Math.sin(c * 62) * (0.4 - c) : 0;
-      drawGift(x, tree.cx + a * U, tree.groundY + b * U - fall, s * U, hue, { tilt: j * 0.28, glow: ready ? 0.7 + 0.3 * Math.sin(t * 3.4) : 0, squash: u > 0.45 && u < 0.75 ? 0.12 * Math.sin((u - 0.45) / 0.3 * Math.PI) : 0, alpha: cl(u * 5) });
+      drawGift(x, tree.cx + a * U, tree.groundY + b * U - fall, s * U, hue, { paint: hot && settled ? this.paint : null, tilt: j * 0.28, glow: ready ? 0.7 + 0.3 * Math.sin(t * 3.4) : 0, squash: u > 0.45 && u < 0.75 ? 0.12 * Math.sin((u - 0.45) / 0.3 * Math.PI) : 0, alpha: cl(u * 5) });
       if (ready && !calm) for (let k = 0; k < 6; k++) { const v = (t * 0.6 + k / 6) % 1, n = k * 2.4; dot(x, tree.cx + a * U + Math.cos(n) * s * U * (0.5 + v * 0.4), tree.groundY + b * U - s * U * (0.4 + v * 1.1), U * 0.014 * (1 - v), [255, 226, 140], 1 - v); }
     });
   }

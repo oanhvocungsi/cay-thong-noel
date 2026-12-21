@@ -113,8 +113,9 @@ main, #intro { height: 100%; }
 [data-step="text"] #disc { scale: 1.25; }
 #quiz-text { position: absolute; left: 50%; top: var(--cy); width: min(88vw, 900px); translate: -50% -50%; text-align: center; font: 400 clamp(34px, 10.4vw, 76px)/1.42 var(--big); text-transform: uppercase; text-wrap: balance; text-shadow: 0 0 34px rgba(220, 30, 40, .8); transition: opacity .2s; }
 #quiz-text.gold { top: 46%; color: #ffd24a; text-shadow: 0 0 30px rgba(255, 120, 20, .55); }
-#quiz-text span { display: inline-block; } .in span { animation: hitin .38s cubic-bezier(.23, 1, .32, 1) backwards; } @keyframes hitin { from { opacity: 0; transform: scale(1.7); filter: blur(8px); } }
-#quiz-text.out { animation: burnout .42s cubic-bezier(.5, 0, .9, .4) forwards; } @keyframes burnout { 30% { opacity: 1; letter-spacing: .02em; filter: brightness(1.8); } to { opacity: 0; letter-spacing: .24em; filter: blur(12px) brightness(2); } }
+#quiz-text span { display: inline-block; } .in span { animation: hitin .38s cubic-bezier(.23, 1, .32, 1) backwards; } @keyframes hitin { from { opacity: 0; transform: scale(1.7); filter: blur(var(--hit-blur, 8px)); } }
+#quiz-text.out { animation: burnout .42s cubic-bezier(.5, 0, .9, .4) forwards; } @keyframes burnout { 30% { opacity: 1; letter-spacing: .02em; filter: brightness(1.8); } to { opacity: 0; letter-spacing: .24em; filter: blur(var(--burn-blur, 12px)) brightness(2); } }
+@media (pointer: coarse) { #quiz-text { --hit-blur: 2px; --burn-blur: 3px; } }
 #signs { position: absolute; left: 0; right: 0; top: calc(46% + clamp(90px, 26vw, 150px)); display: flex; justify-content: center; gap: clamp(16px, 5vw, 40px); transition: opacity .3s; } #signs.out { opacity: 0; }
 #signs i { width: clamp(70px, 20vw, 120px); animation: cross .42s cubic-bezier(.34, 1.5, .64, 1) backwards; filter: drop-shadow(0 0 18px rgba(255, 60, 30, .55)); } #signs svg { display: block; }
 #answers { position: absolute; left: 0; right: 0; top: calc(var(--cy) + clamp(96px, 27vw, 130px)); display: grid; justify-items: center; gap: 24px; visibility: hidden; opacity: 0; transition: opacity .2s; }
