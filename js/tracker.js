@@ -8,6 +8,11 @@ export class Tracker {
     this.arm();
     this.w.onmessage = ({ data }) => data.ready ? this.mark(data.ready, data.kind) : data.failed ? this.local(data.failed) : this.done(data); this.w.onerror = e => this.local(e.message);
   }
+  // Tải trước các file vào bộ nhớ đệm mà chưa khởi động. Trình duyệt không hỗ trợ (Safari) thì khởi động luôn như cũ
+  fetchAhead() {
+    if (this.on) return; const link = () => document.createElement('link'); if (!link().relList?.supports?.('prefetch')) return this.start();
+    for (const f of ['vision_bundle.mjs', 'vision_wasm_module_internal.js', 'vision_wasm_module_internal.wasm', 'face_landmarker.task', 'gesture_recognizer.task']) document.head.append(Object.assign(link(), { rel: 'prefetch', href: new URL('../vendor/mediapipe/' + f, import.meta.url).href }));
+  }
   // Bộ nhận diện nặng khoảng 23 MB, mạng điện thoại có khi tải hơn một phút. Chỉ nạp lại khi 2 phút liền không xong thêm phần nào,
   // chứ không hủy giữa chừng lúc đang tải (hủy là mất phần đã tải, lần sau lại tải từ đầu)
   arm() { clearTimeout(this.dog); if (this.ready.hand || this.failed || !this.w) return; this.dog = setTimeout(() => { if (!this.ready.hand && !this.failed && (this.tries = (this.tries || 0) + 1) < 3) { this.w?.terminate(); this.on = false; this.ready = {}; this.busy = false; this.start(); } }, 120000); }

@@ -66,7 +66,7 @@ async function createStage() {
     if (!context) throw Error('Máy không hỗ trợ WebGL 2');
     const { Stage } = await import('./particles.js');
     // Tách lúc nạp Three.js khỏi lượt cấp phát bộ đệm hạt.
-    if (mode === 'intro') await new Promise(schedule);
+    if (mode === 'intro') await new Promise(calmly);
     loaded = new Stage(canvas, context);
     canvas.addEventListener('webglcontextlost', () => switchToCanvas(canvas), { once: true });
   } catch (error) {
@@ -145,7 +145,7 @@ const turnOf = id => ({ ry: id === 'gift' ? -0.55 + sway(0.12) : sway(0.3), rx: 
 
 // ---- Mở đầu và nhập tên
 const mailbox = new Mailbox(intro, $('#intro'), calm);
-function showForm() { fillMa(); prepareStage(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; nhacDau(); music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
+function showForm() { fillMa(); prepareStage(); tracker.start(); $('#pass').hidden = true; opening.stop(); $('#form').hidden = false; nhacDau(); music.start(); soundBar(); if (matchMedia('(pointer: fine)').matches) $('#name').focus(); }
 function note(s, bad) { $('#note').textContent = s; $('#note').className = bad ? 'bad' : ''; $('#name').setAttribute('aria-invalid', !!bad); }
 function takeName() {
   const e = checkName($('#name').value); if (e) { note(e, true); $('#name').focus(); return false; }
@@ -153,10 +153,14 @@ function takeName() {
 }
 note(ASK);
 const opening = new Opening($('#opening'), music, () => intro.play(), calm);
+// Dựng sẵn bộ vẽ 3D, ngôi làng và hình hạt ngay khi trang vừa mở. Việc này chiếm máy 1 tới 3 giây, làm lúc hình đang chạy là giật, nên trong lúc đó
+// màn chào đứng yên (lớp khoi). Xong việc và nhịp khung hình đều lại (hoặc quá 4 giây) thì đèn còi, radar, khói mới chạy
+let warmed; const allWarm = new Promise(ok => (warmed = ok)); opening.awake = new Promise(ok => {
+  const wake = () => { $('#opening').classList.remove('khoi'); ok(); }, settle = (n, last) => requestAnimationFrame(t => t - last > 40 ? settle(0, t) : n > 7 ? wake() : settle(n + 1, t));
+  addEventListener('load', () => { setTimeout(wake, 4000); setTimeout(() => { if (mode !== 'intro') return; calmly(prepareStage); Promise.all([allWarm, new Promise(done => intro.warm(calmly, done))]).then(() => settle(0, performance.now())); }, 120); }, { once: true });
+});
 $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
-  tracker.start(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ, trong lúc xem màn dọa và video, để tới bước chọn mũ là dùng được
-  schedule(prepareStage);
-  intro.warm(schedule);
+  tracker.fetchAhead(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ để tới bước chọn mũ là dùng được, nhưng chưa khởi động kẻo giật màn dọa
   $('#sound').hidden = false; $('#tune').hidden = true;
   music.unlock(); const m = $('#movie'); m.play().catch(() => {}); m.pause(); m.currentTime = 0; $('#pass').hidden = false;
 }); $('#pass').onclick = () => intro.jump();
@@ -643,7 +647,7 @@ function moTrinhDuyet() { // đang ở trong Zalo, Messenger, TikTok: mời mở
   $('#opening').append(box); (row.firstElementChild).focus?.({ preventScroll: true });
 }
 if (inApp && opening.step === 'idle' && !$('.direct-post') && !$('.ret-menu')) moTrinhDuyet();
-{ const ve = () => { veMu.shift()?.(); if (veMu.length) schedule(ve); }; schedule(ve); }
+{ const ve = () => { veMu.shift()?.(); if (veMu.length) calmly(ve); }; calmly(ve); }
 window.__san = 1; $('#begin').classList.remove('cho'); if (window.__cho && opening.step === 'idle' && !$('.direct-post')) $('#begin').click(); // người xem đã chạm trước khi JS tải xong
 requestAnimationFrame(n => { last = n; requestAnimationFrame(loop); });
 
@@ -673,12 +677,14 @@ function warmUp(renderer) {
     ...['heart', 'gift'].map(k => () => make(k, renderer.main.n, 9)), ...fx.warm()
   ];
   function run() {
-    if (loaded !== renderer || mode === 'tree' || mode === 'world') return;
+    if (loaded !== renderer || mode === 'tree' || mode === 'world') return warmed();
     jobs.shift()?.();
-    if (jobs.length) schedule(run);
+    if (jobs.length) calmly(run); else warmed();
   }
-  schedule(run);
+  calmly(run);
 }
+// Như schedule, nhưng màn dọa đang có hình hoặc chữ chuyển động thì đợi: chỉ chạy lúc chờ chạm, lúc vòng tròn đứng yên, lúc chờ chọn, hoặc khi đã qua màn dọa
+function calmly(job) { mode === 'intro' && !['idle', 'still', 'pick', 'gone'].includes(opening.step) ? setTimeout(calmly, 120, job) : schedule(job); }
 function schedule(job) { return window.requestIdleCallback ? requestIdleCallback(job, { timeout: 160 }) : setTimeout(job, 32); }
 function prepareHands() {
   const jobs = [...new Set(['point', 'ok', ...STEPS.slice(1).map(s => s.hand)])].flatMap(k => [...warmGuide(k)]);

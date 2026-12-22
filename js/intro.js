@@ -18,12 +18,12 @@ export class Intro {
     this.pending = this.village = this.aurora = null;
   }
   // Vẽ từng nhà khi rảnh. Đổi cỡ màn hoặc bỏ qua sẽ kết thúc lượt chuẩn bị này.
-  warm(schedule) {
-    if (this.village || this.pending) return;
+  warm(schedule, done = () => {}) {
+    if (this.village || this.pending) return done();
     const village = this.pending = new Village(this.w, this.h, this.d, { progressive: true });
     const next = () => {
-      if (this.pending !== village) return;
-      if (!village.prepare(true)) schedule(next);
+      if (this.pending !== village) return done();
+      village.prepare(true) ? done() : schedule(next);
     };
     schedule(next);
   }

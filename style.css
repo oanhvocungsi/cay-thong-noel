@@ -51,9 +51,11 @@ main, #intro { height: 100%; }
 .inapp-card .nut > .phu { background: linear-gradient(180deg, rgba(60, 10, 14, .9), rgba(20, 3, 6, .95)); box-shadow: inset 0 0 0 1px rgba(239, 200, 190, .45); }
 .inapp-card .nut > .quiet { min-height: 44px; background: none; clip-path: none; font-size: 15px; color: #ffcfc4; text-decoration: underline; text-underline-offset: 4px; }
 #opening .nen .tren { transition: opacity .3s var(--ease); } #opening:not([data-step="idle"]) .nen .tren { opacity: 0; } /* nhường góc trên cho nút Bỏ qua và nút nhạc */
+#opening.khoi :is(.nen, #begin) *, #opening.khoi :is(.nen, #begin) *::before { animation-play-state: paused; } /* đang dựng sẵn cảnh sau, xem main.js */
 .nen > i, .nen > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .nen .phong { background: radial-gradient(ellipse 60% 38% at 50% 34%, rgba(150, 12, 18, .32), transparent 70%), linear-gradient(180deg, #070405 0%, #0b0506 58%, #120607 74%, #050304 100%); }
-.nen .den { inset: auto; left: 50%; top: -60vmax; width: 200vmax; height: 200vmax; translate: -50% 0; background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 20, 20, .13) 18deg, rgba(255, 40, 30, .2) 26deg, transparent 46deg, transparent 180deg, rgba(255, 20, 20, .1) 198deg, transparent 226deg); mix-blend-mode: screen; animation: quay 3.4s linear infinite; -webkit-mask: radial-gradient(circle at 50% 30%, #000 0, #000 22%, transparent 48%); mask: radial-gradient(circle at 50% 30%, #000 0, #000 22%, transparent 48%); }
+/* Chùm đèn còi vẽ sẵn một lần (opening.js) rồi chỉ xoay. Đừng dùng mask và mix-blend-mode ở đây: tấm này rộng gấp đôi màn, card đồ họa phải trộn lại toàn bộ mỗi khung hình */
+.nen .den { inset: auto; left: 50%; top: -60vmax; width: 200vmax; height: 200vmax; translate: -50% 0; animation: quay 3.4s linear infinite; }
 .nen .tuong { height: 70%; background: linear-gradient(90deg, rgba(255, 50, 40, .07) 1px, transparent 1px) 50% 0 / 56px 56px, linear-gradient(0deg, rgba(255, 50, 40, .07) 1px, transparent 1px) 50% 100% / 56px 56px; -webkit-mask: radial-gradient(ellipse 60% 70% at 50% 60%, #000 20%, transparent 75%); mask: radial-gradient(ellipse 60% 70% at 50% 60%, #000 20%, transparent 75%); }
 .nen .san { top: auto; height: 30%; background: radial-gradient(ellipse 34% 26% at 50% 0%, rgba(255, 40, 30, .32), transparent 70%), linear-gradient(180deg, rgba(255, 50, 40, .35) 0, rgba(255, 50, 40, 0) 2px), repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), rgba(255, 60, 50, .05) calc(12.5% - 1px) 12.5%), linear-gradient(180deg, #140708, #060304); }
 .nen .san::before { content: ""; position: absolute; left: 50%; top: 4%; width: 26%; height: 60%; translate: -50% 0; background: radial-gradient(ellipse 50% 60% at 50% 0, rgba(255, 30, 20, .45), transparent 70%); filter: blur(6px); animation: coi var(--nhip) infinite; }
@@ -61,7 +63,6 @@ main, #intro { height: 100%; }
 .nen .bangcb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 40%, rgba(0, 0, 0, .35)), repeating-linear-gradient(90deg, transparent 0 120px, rgba(0, 0, 0, .25) 120px 124px, transparent 124px 260px); }
 .nen .bangcb.trai { left: -6vw; transform: rotate(-14deg); transform-origin: left; -webkit-mask: linear-gradient(90deg, #000 55%, transparent); mask: linear-gradient(90deg, #000 55%, transparent); animation: lac 6s ease-in-out infinite; }
 .nen .bangcb.phai { right: -6vw; transform: rotate(12deg); transform-origin: right; -webkit-mask: linear-gradient(270deg, #000 55%, transparent); mask: linear-gradient(270deg, #000 55%, transparent); animation: lac 7s ease-in-out infinite reverse; }
-.nen .hat { inset: -50px; width: auto; height: auto; opacity: .09; mix-blend-mode: overlay; animation: rung .5s steps(4) infinite; }
 .nen .toi { background: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 45%, rgba(0, 0, 0, .75) 100%); }
 .nen .tren { position: absolute; top: calc(var(--top, 0px) + 26px); display: flex; align-items: center; gap: 14px; opacity: .8; } .nen .tren.t { left: 52px; } .nen .tren.p { right: 52px; flex-direction: row-reverse; }
 .nen .soc { width: clamp(70px, 11vw, 170px); height: 14px; background: repeating-linear-gradient(-55deg, #c3161e 0 9px, transparent 9px 17px); filter: drop-shadow(0 0 6px rgba(255, 20, 20, .6)); }
@@ -71,7 +72,7 @@ main, #intro { height: 100%; }
 .nen .hud p { border-top: 1px solid rgba(220, 30, 40, .4); padding-top: 6px; margin: 0 0 10px; } .nen .hud b { display: block; font: 400 26px/1 var(--big); color: #ff4a3a; letter-spacing: .04em; text-shadow: 0 0 12px rgba(255, 30, 20, .7); }
 .nen .thanh { display: block; height: 4px; background: rgba(220, 30, 40, .18); margin: 4px 0 12px; overflow: hidden; } .nen .thanh i { display: block; height: 100%; background: #e0242c; box-shadow: 0 0 8px #ff2020; transform-origin: left; animation: do 2.6s ease-in-out infinite; }
 @media (max-width: 1199px) { .nen .hud { display: none; } }
-@media (pointer: coarse) { .nen .den { mix-blend-mode: normal; } .nen .san::before { filter: none; } .nen .hat { display: none; } } /* điện thoại: bớt các lớp hòa trộn và làm mờ phủ kín màn, card đồ họa đỡ việc */
+@media (pointer: coarse) { .nen .san::before { filter: none; } } /* điện thoại: bớt lớp làm mờ, card đồ họa đỡ việc */
 @media (max-aspect-ratio: 1/1) { .nen .vach, .nen .tren b { display: none; } .nen .tren.t { left: 48px; } .nen .tren.p { right: 48px; } .nen .bangcb { width: 58vw; bottom: 8%; } .nen .san { height: 24%; } }
 /* Màn bắt đầu: tam giác báo động trong vòng radar, chữ kim loại, nút vát góc */
 #opening button { box-shadow: none; } #begin { position: absolute; inset: 0; width: 100%; border-radius: 0; background: none; color: var(--bone); display: grid; align-content: center; justify-items: center; gap: clamp(14px, 3.2vh, 30px); padding: 0 4vw 4vh; white-space: normal; }
@@ -94,7 +95,6 @@ main, #intro { height: 100%; }
 @keyframes coi { 0%, 40%, 58%, 100% { opacity: .55; } 44%, 52% { opacity: .15; } 48% { opacity: 1; } }
 @keyframes song { 0% { opacity: .8; scale: .5; } 100% { opacity: 0; scale: 1.7; } }
 @keyframes quay { to { rotate: 360deg; } } @keyframes lac { 50% { translate: 0 4px; } } @keyframes mat { 50% { opacity: .15; } } @keyframes do { 0%, 100% { transform: scaleX(.72); } 40% { transform: scaleX(.94); } 70% { transform: scaleX(.81); } } /* co giãn bằng transform, không bắt tính lại bố cục */
-@keyframes rung { 25% { translate: -20px 10px; } 50% { translate: 15px -18px; } 75% { translate: -8px 22px; } }
 @keyframes chay { 0%, 100% { opacity: .3; transform: translateX(-4px); } 50% { opacity: 1; transform: translateX(3px); } } @keyframes chay2 { 0%, 100% { opacity: .3; transform: translateX(4px); } 50% { opacity: 1; transform: translateX(-3px); } }
 @media (max-aspect-ratio: 1/1) { #begin .tua { font-size: clamp(30px, 12.6vw, 72px); } }
 @media (prefers-reduced-motion: reduce) { #opening .nen *, #opening .nen *::before, #begin *, #begin *::before, #begin *::after, #quiz-text.hoi span { animation: none !important; } }
@@ -169,10 +169,11 @@ main, #intro { height: 100%; }
 #fury b { position: absolute; left: 50%; top: 56%; width: 90px; height: 90px; margin: -45px; border-radius: 50%; background: radial-gradient(rgba(255, 150, 110, .55), transparent 68%); animation: steam .85s ease-out both; }
 @keyframes steam { 0% { opacity: 0; transform: rotate(var(--a)) translateX(60px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(48vmin) scale(2.2); } }
 #quiz:has(.eyes), :is([data-step="dark2"], [data-step="why"]) #quiz { background: #020102; }
-#fury.eyes { animation: shut 3s both; }
+#fury.eyes { mix-blend-mode: screen; animation: shut 3s both; } #fury.cho, #fury.cho * { animation-play-state: paused; }
 @keyframes shut { 0%, 100% { opacity: 0; } 8%, 92% { opacity: 1; } }
-/* video mắt đỏ nền đen: hòa nền đen vào màn hình, mép mờ dần để không lộ khung */
-#fury .eye-vid { position: absolute; left: 50%; top: 40%; width: min(130vw, 110dvh); translate: -50% -50%; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent); mask-image: radial-gradient(closest-side, #000 82%, transparent); }
+/* Video mắt đỏ nền đen. Hòa trộn đặt ở #fury (cả nhóm) chứ không ở video: #fury có hoạt ảnh độ mờ nên là một nhóm riêng, hòa bên trong nhóm thì nền đen vẫn che mất kính nứt.
+   Chiều cao theo đúng tỉ lệ video, không để luật '#intro video' kéo cao kín màn rồi cắt hai bên */
+#fury .eye-vid { position: absolute; inset: 40% auto auto 50%; width: min(158vw, 150dvh); height: auto; aspect-ratio: 960 / 544; translate: -50% -50%; -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent); mask-image: radial-gradient(closest-side, #000 82%, transparent); }
 #fury p { position: relative; z-index: 1; padding: 0 5vw; text-align: center; font: 400 min(9.4vw, 9dvh, 66px)/1.38 var(--big); text-transform: uppercase; text-wrap: balance; color: #ffd24a; text-shadow: 0 3px 0 #4a0508, 0 0 12px #230307; animation: shout .4s .22s var(--ease) backwards; }
 #fury .low { position: absolute; top: calc(40% + min(30vw, 21dvh, 194px)); width: 100%; animation-delay: 1.15s; }
 @keyframes shout { from { opacity: 0; transform: scale(.78); } }

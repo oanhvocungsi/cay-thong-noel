@@ -58,7 +58,7 @@ export class World {
       const done = this.lit[g.id], b = button('', () => this.start(g.id), `win${done === 'thang' ? ' on' : done ? ' off' : ' ngu'}${!played && !i ? ' first' : ''}${this.fresh === g.id ? ' new' : ''}`);
       b.style.left = `${SPOT[i][0] / 3.6}%`; b.style.top = `${SPOT[i][1] / 6.2}%`; b.setAttribute('aria-label', done ? `${g.ten}, ${done === 'thang' ? 'đã thắng' : 'chưa thắng'}, chơi lại` : `Ô bí ẩn số ${i + 1}`);
       const c = document.createElement('canvas'); c.width = c.height = 168;
-      if (!done) { const x = c.getContext('2d'); peek(x, i, i); this.peeks.push([x, i]); b.append(c, el('?', 'hoi')); }
+      if (!done) { const x = c.getContext('2d'); peek(x, i, i); this.peeks.push([x, i]); b.append(c, el('?', 'dau-hoi')); }
       else { drawFolk(c.getContext('2d'), i * 5 + 1, 84, 158, 138, done === 'thang' ? { arms: [0.5, 1.5] } : { arms: [-0.3, -0.3], turn: -0.12 }); b.append(c); b.append(done === 'thang' ? el('★', 'star') : el('Thử lại', 'retry')); } H.append(b);
     }); this.fresh = '';
     const d = button('', () => open ? this.finish() : (this.sound.boing(0), this.toast(`Cửa đang khóa. Thắng ${NEED} ô hoặc chơi đủ 6 ô nhé.`, 2.5)), `door${open ? ' open' : ''}`); d.innerHTML = open ? '<span>Vào<br>xem</span>' : `<span>${n}/${NEED}</span>`; d.setAttribute('aria-label', open ? 'Vào xem món quà cuối' : `Cửa chính, đã thắng ${n} trên ${NEED} ô`); H.append(d);
