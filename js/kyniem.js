@@ -16,7 +16,7 @@ async function chay(kieu, f) {
 const jpg = c => new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
 
 export async function giu({ name, hat, stats, shots }) {
-  const list = await Promise.all(shots.slice(0, 8).map(async s => ({ blob: await jpg(s.c), label: s.label, smile: s.smile })));
+  const list = await Promise.all(shots.slice(0, 8).map(async s => ({ blob: await jpg(s.c), label: s.label, smile: s.smile, mat: s.mat || null })));
   return chay('readwrite', s => s.put({ name, hat, stats: JSON.parse(JSON.stringify(stats || {})), shots: list.filter(x => x.blob), at: Date.now() }, 'cuoi'));
 }
 export async function lay() {
@@ -24,7 +24,7 @@ export async function lay() {
   r.shots = await Promise.all(r.shots.map(async x => {
     const b = await createImageBitmap(x.blob), c = document.createElement('canvas');
     c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close();
-    return { c, label: x.label, smile: x.smile };
+    return { c, label: x.label, smile: x.smile, mat: x.mat };
   }));
   return r;
 }

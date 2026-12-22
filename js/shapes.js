@@ -273,4 +273,12 @@ function cloudStill(ctx, pts, v, size, alpha) {
     project(p, v, A); if (A.a > 0.5) dot(ctx, A.x, A.y, size * 1.9, [255, 250, 226], (s - 0.5) * 2 * alpha);
   }
 }
-export { rng, make, cloud, cloudStill, dot, pick, cl, eio, TAU };
+// Nơ đỏ lõi vàng, dùng ở khung camera và dải ảnh
+function veNo(x, X, Y) {
+  x.save(); x.translate(X, Y); const both = (color, f) => { x.fillStyle = color; for (const m of [-1, 1]) { x.beginPath(); f(m); x.fill(); } };
+  both('#b3162a', m => { x.moveTo(0, 2); x.lineTo(m * 13, 34); x.lineTo(m * 7, 31); x.lineTo(m * 3, 36); });
+  both('#e2343f', m => { x.moveTo(0, 0); x.bezierCurveTo(m * 8, -20, m * 30, -18, m * 27, 1); x.bezierCurveTo(m * 29, 16, m * 10, 14, 0, 0); });
+  both('#ff7a80', m => x.ellipse(m * 17, -3, 6, 2.8, m * 0.4, 0, TAU));
+  x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(0, 0, 5.5, 0, TAU); x.fill(); x.restore();
+}
+export { veNo, rng, make, cloud, cloudStill, dot, pick, cl, eio, TAU };

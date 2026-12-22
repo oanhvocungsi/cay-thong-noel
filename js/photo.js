@@ -18,6 +18,13 @@ export class Photos {
   }
   end() { this.box.classList.remove('on'); setTimeout(() => { if (!this.box.classList.contains('on')) this.box.hidden = true; }, 260); }
 }
+// Vùng cắt [x, y, rộng, cao] theo tỉ lệ rộng/cao cho trước, lấy đủ từ chóp mũ tới cằm. mat là khung bao mặt lúc chụp (0..1),
+// ảnh không nhớ chỗ mặt (chụp lén trong trò, ảnh lần trước) thì lấy khoảng giữa hơi chếch lên
+export function vungMat({ c, mat }, ratio) {
+  const W = c.width, H = c.height, [a, b, d, e] = mat || [0.5, 0.2, 0.5, 0.66], full = Math.min(W, H * ratio);
+  const w = mat ? Math.min(full, Math.max((d - a) * W * 1.1, (e - b) * H * 1.12 * ratio, full * 0.45)) : full, h = w / ratio, keep = (v, max) => Math.max(0, Math.min(max, v));
+  return [keep((a + d) / 2 * W - w / 2, W - w), keep((b + e) / 2 * H - h / 2, H - h), w, h].map(Math.round);
+}
 // Ảnh chụp lén từ camera trong trò chơi, đã soi gương
 export function candid(video, full) { // full: lấy trọn khung camera để đủ mặt mọi người
   const c = document.createElement('canvas'), a = video.videoWidth / video.videoHeight, W = full ? Math.round(PH * Math.min(1, a)) * (a > 1 ? a : 1) : PW, H = full && a < 1 ? Math.round(W / a) : PH; c.width = W; c.height = H; const x = c.getContext('2d'), s = Math.max(c.width / video.videoWidth, c.height / video.videoHeight), w = video.videoWidth * s, h = video.videoHeight * s; x.translate(c.width, 0); x.scale(-1, 1); drawCam(x, video, (c.width - w) / 2, (c.height - h) / 2, w, h); return c;

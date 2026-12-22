@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { profile } from '../js/profile.js';
 import { score, People } from '../js/people.js';
-import { gain } from '../js/photo.js';
+import { gain, vungMat } from '../js/photo.js';
+test('cắt ảnh quanh mặt: đúng tỉ lệ, nằm trong ảnh, không mất đầu', () => {
+  const doc = { width: 720, height: 1559 }, ngang = { width: 1280, height: 720 };
+  for (const [c, mat, r] of [[doc, [0.2, 0.05, 0.8, 0.4], 1.125], [doc, null, 0.9], [ngang, [0.4, 0.1, 0.6, 0.7], 0.9], [ngang, [0.02, 0.2, 0.2, 0.7], 1.125], [ngang, [0.05, 0.1, 0.95, 0.8], 1.125]]) {
+    const [x, y, w, h] = vungMat({ c, mat }, r); assert.ok(Math.abs(w / h - r) < 0.01); assert.ok(x >= 0 && y >= 0 && x + w <= c.width + 1 && y + h <= c.height + 1);
+    if (mat && (mat[3] - mat[1]) * c.height <= h) assert.ok(y <= mat[1] * c.height + 1 && y + h >= mat[3] * c.height - 1);
+  }
+});
 import { CHUC_TRO, TEN_HO } from '../noi-dung.js';
 test('danh hiệu theo cách chơi', () => {
   assert.equal(profile({ chua: 3 }).title, 'Cứng đầu nhất năm'); assert.equal(profile({ chua: 0, nut: 2 }).title, 'Ngón tay nhanh hơn não'); assert.equal(profile({ chua: 0, tui: { so: 4, mat: 30 } }).title, 'Tham nhưng đáng yêu');

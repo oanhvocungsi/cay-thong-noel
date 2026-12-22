@@ -280,8 +280,13 @@ function shoot(r) {
   if (cam.videoWidth) { const s = Math.max(W / cam.videoWidth, H / cam.videoHeight), w = cam.videoWidth * s, h = cam.videoHeight * s; x.save(); x.translate(W, 0); x.scale(-1, 1); drawCam(x, cam, (W - w) / 2, (H - h) / 2, w, h); x.restore(); }
   x.drawImage($('#gl'), 0, 0, W, H); x.drawImage(hc, 0, 0, W, H); return c;
 }
+// Khung bao mặt (kèm mũ) của mọi người trong ảnh, để lúc cắt ảnh không mất đầu
+function matKhung() {
+  const P = people.list.filter(p => p.ok && t - p.at < 1.5).map(p => p.pose); if (!P.length) return null;
+  return [Math.min(...P.map(p => p.x - p.scale * 1.15)) / W, Math.min(...P.map(p => p.y - p.scale * 1.35)) / H, Math.max(...P.map(p => p.x + p.scale * 1.15)) / W, Math.max(...P.map(p => p.chin + p.scale * 0.35)) / H].map(v => Math.max(0, Math.min(1, v)));
+}
 function updateSnap() {
-  photos.tick(clock); if (!snapped && clock > SHOT) { snapped = true; try { photos.add(shoot(snapAt), snapName, people.smile); } catch (e) { console.warn('Không chụp được:', e); } buzz(25); }
+  photos.tick(clock); if (!snapped && clock > SHOT) { snapped = true; try { photos.add(shoot(snapAt), snapName, people.smile); photos.shots.at(-1).mat = matKhung(); } catch (e) { console.warn('Không chụp được:', e); } buzz(25); }
   if (clock > DONE) { photos.end(); const f = snapThen; snapThen = null; phase = ''; tracker.faces(Math.max(1, people.count(t))); f?.(); }
 }
 // Pha 1: đổi mũ bằng cách vuốt ngón tay trước camera, vuốt màn hình, phím mũi tên hoặc nút
