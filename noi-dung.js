@@ -57,6 +57,7 @@ export const GHI_CHU = [
   "😎 Không dính bẫy nào luôn? Nghi là có người nhắc bài!"
 ];
 export const DAY_ANH = {
+  dai: '🎞️ In dải ảnh', luuDai: 'Lưu dải ảnh', dongDai: 'Đóng',
   nhan: 'Bấm vào để nhận yêu thương', cuon: 'Cuộn xuống', cay: 'Cây thông tên bạn'
 };
 
