@@ -9,7 +9,10 @@ body { background: linear-gradient(#2a1a40, #56305f 45%, #9a4f78); }
 video { object-fit: cover; }
 canvas, video { pointer-events: none; }
 #cam { transform: scaleX(-1); opacity: 0; transition: opacity .7s var(--ease); }
-#shade { opacity: 0; background: linear-gradient(rgba(32, 16, 52, .3), rgba(32, 16, 52, .42) 50%, rgba(32, 16, 52, .72)); transition: opacity .7s var(--ease); }
+/* Lớp tối chỉ dày ở mép trên và chỗ có chữ, khoảng giữa trong veo để người chơi thấy mặt mình sáng. Hai góc dưới có hơi sương */
+#shade { opacity: 0; background: radial-gradient(circle at 0 100%, rgba(222, 234, 255, .3), transparent 58vmin), radial-gradient(circle at 100% 100%, rgba(222, 234, 255, .3), transparent 58vmin), linear-gradient(rgba(32, 16, 52, .4), rgba(32, 16, 52, .05) 15%, rgba(32, 16, 52, .04) 46%, rgba(32, 16, 52, .4) 64%, rgba(32, 16, 52, .6) 80%, rgba(32, 16, 52, .78)); transition: opacity .7s var(--ease); }
+#khung { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease); } .playing.live #khung { opacity: 1; }
+#khung canvas { position: absolute; left: 0; top: 0; width: 100%; } #khung .duoi { top: auto; bottom: 0; } .playing #khung .den { animation: den 2.7s ease-in-out infinite; } .playing #khung .d1 { animation-delay: -.9s; } .playing #khung .d2 { animation-delay: -1.8s; } @keyframes den { 50% { opacity: .25; } }
 .live #cam, .live #shade { opacity: 1; }
 
 button { min-height: 48px; padding: 8px 24px; border: 0; border-radius: 24px; background: var(--gold); color: #3a1d2c; font: 700 18px/1.2 "Baloo 2", system-ui, sans-serif; white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: transform .16s var(--ease), opacity .25s var(--ease); }
@@ -215,7 +218,7 @@ main, #intro { height: 100%; }
 #inapp { display: grid; gap: 10px; justify-items: center; margin-top: 4px; font-size: 16px; line-height: 1.4; }
 
 /* Hướng dẫn cử chỉ */
-#steps { position: fixed; left: 50%; top: calc(var(--top) + 18px); transform: translateX(-50%); display: flex; gap: 7px; margin: 0; padding: 0; list-style: none; }
+#steps { position: fixed; left: 50%; top: calc(var(--top) + 11px); transform: translateX(-50%); display: flex; gap: 7px; margin: 0; padding: 7px 11px; border-radius: 14px; background: rgba(42, 26, 64, .8); list-style: none; }
 #steps li { width: 8px; height: 8px; border-radius: 4px; background: rgba(255, 246, 242, .38); transition: width .25s var(--ease), background-color .25s var(--ease); }
 #steps .done { background: var(--ink); } #steps .now { width: 24px; background: var(--gold); }
 #ask, #hats { position: fixed; left: 0; right: 0; bottom: var(--bottom); display: grid; justify-items: center; gap: 10px; pointer-events: none; }

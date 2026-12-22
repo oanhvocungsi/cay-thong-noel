@@ -26,6 +26,7 @@ import { Pile, drawDive, DIVE } from './gifts.js';
 import { World } from './world.js';
 import { CanvasStage } from './canvas-stage.js';
 import { quality, pixelRatio } from './quality.js';
+import { Khung } from './khung.js';
 
 const $ = s => document.querySelector(s), cam = $('#cam'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DEBUG = new URLSearchParams(location.search).has('thongso');
 // look: giây ngắm hình trước khi hiện cử chỉ kế tiếp
@@ -45,6 +46,7 @@ const ratio = () => pixelRatio(W, H, devicePixelRatio, quality.level);
 const tracker = new Tracker(), hold = new Hold(0.35), filter = new PoseFilter(), beardFilter = new PoseFilter(), fx = new Effects(), letter = new Letter(), music = new Music(NHAC), swipe = new Swipe(), okHold = new Hold(0.5), shake = new Shake(), hc = $('#hand'), hx = hc.getContext('2d'), tc = $('#tree'), tx = tc.getContext('2d');
 const intro = new Intro($('#movie'), $('#night'), $('#village'), showForm, (i, n) => music.lamp(i, n));
 const people = new People(), photos = new Photos(music, calm), pile = new Pile(); let snapAt = null, snapped = false, snapThen = null, snapName = '', diveT = 0, hot = null;
+const khung = new Khung($('#khung'));
 const booth = { on: false, hat: -1, beard: false, scarf: false, b: 0, s: 0, back: '' };
 intro.calm = calm;
 let loaded = null, stage = null, W = 1, H = 1, mode = 'intro', name = '', step = 0, phase = '', clock = 0, t = 0, last = 0, turn = 0, log = [];
@@ -108,6 +110,7 @@ function resize() {
   else {
     fitLayers();
     fx.resize(W, H, unit());
+    khung.ve(W, H);
   }
   face = beardAt = null; sayTop = 0; guideDirty = true; spot = want = null; filter.p = beardFilter.p = null; if (fx.on.men) lane(fx.lane); if (tree && mode !== 'world') { buildTree(); placeOpen(); } if (mode === 'world') world.resize(); // xoay máy thì tọa độ cũ không còn đúng
 }
@@ -664,6 +667,7 @@ function warmUp(renderer) {
       renderer.render();
       renderer.r.clear();
     },
+    () => { if (mode === 'intro') khung.ve(innerWidth, innerHeight); },
     ...warmGuide('point'), ...warmGuide('ok'),
     ...HATS.slice(1).map(h => () => make(h.id, renderer.crown.n, 3)),
     ...['heart', 'gift'].map(k => () => make(k, renderer.main.n, 9)), ...fx.warm()

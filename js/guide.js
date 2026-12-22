@@ -75,7 +75,7 @@ function paint(kind, fold) {
 const G = S + 60, glowCache = {};
 function glowing(kind, fold) {
   const q = ['palms', 'palm', 'ok'].includes(kind) ? 0 : Math.round(fold * 16), key = kind + q; if (glowCache[key]) return glowCache[key];
-  const c = mk(G), x = c.getContext('2d'); x.shadowColor = 'rgba(255,186,72,.85)'; x.shadowBlur = 20; x.drawImage(paint(kind, q / 16), 30, 30); return (glowCache[key] = c);
+  const c = mk(G), x = c.getContext('2d'), hand = paint(kind, q / 16); x.shadowColor = 'rgba(38,16,52,.9)'; x.shadowBlur = 14; x.drawImage(hand, 30, 30); x.drawImage(hand, 30, 30); /* viền tối để tay vàng vẫn rõ trên mặt sáng */ x.shadowColor = 'rgba(255,186,72,.85)'; x.shadowBlur = 20; x.drawImage(hand, 30, 30); return (glowCache[key] = c);
 }
 const dustCache = {};
 function dustOf(kind) {
