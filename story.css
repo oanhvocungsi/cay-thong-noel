@@ -181,6 +181,19 @@
 .link-row { display: grid; gap: 8px; }
 .link-row h3 { margin: 0; color: #ffdda1; font: 400 22px/1.2 "Patrick Hand", cursive; }
 
+/* ---- Ảnh hóa cây thông, ngay trước cảnh kết */
+.fireside.toi::before, .fireside.toi .hearth { visibility: hidden; }
+.cay-anh { position: fixed; inset: 0; z-index: 4; background: #0c0620; overflow: hidden; animation: light-in .9s both; }
+.cay-anh > canvas { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; touch-action: none; cursor: grab; pointer-events: auto; transition: opacity .5s; } .cay-anh > canvas:active { cursor: grabbing; }
+.cay-anh.dang-quay > canvas { width: auto; max-width: 100%; aspect-ratio: 9 / 16; } .cay-anh.tat > * { opacity: 0 !important; transition: opacity .5s; pointer-events: none; }
+.cay-anh .goi-y { position: absolute; left: 0; right: 0; top: calc(max(var(--top, 0px), 10px) + 8px); padding: 0 118px 0 18px; font: 600 15px/1.35 "Baloo 2", system-ui, sans-serif; color: #fff6f2; text-shadow: 0 1px 6px #1b0f33, 0 0 2px #1b0f33; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.cay-anh .cay-nut { position: absolute; left: 0; right: 0; bottom: calc(var(--bottom, 0px) + 8px); display: flex; justify-content: center; gap: 10px; padding: 0 14px; pointer-events: none; }
+.cay-anh .cay-nut button { min-height: 50px; padding: 8px clamp(12px, 5vw, 20px); border-radius: 25px; font-size: clamp(15px, 4.6vw, 18px); opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s, transform .16s cubic-bezier(.23, 1, .32, 1); } .cay-anh .tiep { background: #2b1838e6; color: #fff3d8; box-shadow: inset 0 0 0 1.5px #ffe08a88; }
+.cay-anh:is(.du, .dang-quay) .goi-y, .cay-anh.co:not(.dang-quay) .tiep, .cay-anh.du:not(.dang-quay) .quay { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; } .cay-anh .goi-y { pointer-events: none !important; }
+@media (min-aspect-ratio: 11/10) { .cay-anh .cay-nut { left: auto; right: 4vw; bottom: 8vh; flex-direction: column; } .cay-anh .goi-y { text-align: center; padding: 0 140px; } }
+.cay-video { margin: auto; max-width: min(92vw, 380px); padding: 16px; border: 0; border-radius: 24px; background: #2a1a40; color: #fff6f2; text-align: center; } .cay-video::backdrop { background: #0c061acc; }
+.cay-video video { display: block; width: auto; max-width: 100%; max-height: 60dvh; margin: 0 auto; border-radius: 14px; background: #000; } #world .cay-video p { margin: 10px 0 12px; font: 600 15px/1.4 "Baloo 2", system-ui, sans-serif; } .cay-video div { display: flex; justify-content: center; gap: 10px; }
+
 /* ---- Cảnh kết: tối dần thành đen, rồi cảnh động, chữ rơi từng chữ */
 .ending { position: fixed; inset: 0; z-index: 4; display: grid; align-content: end; justify-items: center; gap: 16px; padding: 16px 16px calc(max(var(--bottom, 0px), 3vh) + min(25vw, 14vh) + 12px); /* chừa chỗ cho đàn người tuyết dưới cùng */ background: #000; animation: light-in 1.8s both; overflow: hidden; }
 .ending canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }

@@ -77,7 +77,7 @@ export class Music {
   next() { if (this.list.length < 2) return; this.i = (this.i + 1) % this.list.length; if (this.playing) this.load(); }
   toggle() { this.muted = !this.muted; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.04); for (const a of Object.values(this.audio)) a.muted = this.muted; return this.muted; }
   hush(hidden) { // trang bị ẩn thì ngừng, mở lại thì chơi tiếp
-    const a = this.audio[this.list[this.i]?.tep]; if (hidden) { this.ctx?.suspend(); a?.pause(); } else if (this.ctx) { this.ctx.resume().catch(() => {}); if (this.playing) a?.play().catch(() => {}); }
+    const a = this.audio[this.list[this.i]?.tep]; if (hidden) { this.ctx?.suspend(); a?.pause(); } else if (this.ctx) { this.ctx.resume().catch(() => {}); if (this.playing && !this.resting) a?.play().catch(() => {}); }
   }
   // Xếp lịch trước nửa phách một, để nhạc không vấp khi máy bận vẽ
   plan() {
@@ -116,6 +116,8 @@ export class Music {
   }
   shutter() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.05, 5200, 0.5, this.master); this.noise(t + 0.09, 0.07, 3000, 0.4, this.master); this.bell(96, t + 0.02, 0.5, 0.05, this.master); }
   quiet(on) { this.fade(on ? 0 : 0.8); for (const a of Object.values(this.audio)) a.volume = on ? 0 : 0.6; } // trò có nhạc riêng thì nhạc nền lặng đi
+  // Nhường hẳn cho cảnh có nhạc riêng. iPhone không cho chỉnh âm lượng file nhạc nên phải tạm dừng, không chỉ vặn nhỏ
+  rest(on) { this.resting = on; this.quiet(on); const a = this.audio[this.list[this.i]?.tep]; if (on) a?.pause(); else if (this.playing) a?.play().catch(() => {}); }
   // Nhịp tim "thịch... thụp", nhanh dần. Có thêm phần trung 90 tới 170 Hz vì loa điện thoại gần như không phát được tiếng quá trầm
   thump(t, vol, f) {
     const c = this.ctx, low = c.createBiquadFilter(); low.frequency.value = 260; low.connect(this.master);

@@ -208,3 +208,10 @@ export const MUA_ANH = {
   team: 'Từ team làm web 🎄', cuaBan: 'Ảnh của bạn', dong: 'Đóng', xoa: 'Xóa ảnh của tôi', daXoa: 'Đã xóa ảnh của bạn.',
   daXem: '📸 Ảnh của bạn đã rơi xuống cho {xem} người, nhận {tim} tim 💖'
 };
+// Trước cảnh kết: ảnh cười tươi nhất hóa thành cây thông
+export const CAY_ANH = {
+  tieuDe: 'Ảnh của bạn hóa thành cây thông', anh: 'Tươi nhất nè!', chuc: 'Giáng sinh an lành',
+  goiY: 'Kéo để xoay cây, chạm để cây nổ pháo hoa', video: '🎬 Quay thành video', tiep: 'Tiếp tục',
+  dangQuay: 'Đang quay, còn {giây} giây…', xong: 'Video dọc {mb} MB, chỉ nằm trên máy bạn. Lưu lại để đăng story nha!',
+  luu: 'Lưu video', dong: 'Đóng', loi: 'Máy này chưa quay được video. Bạn quay màn hình giúp mình nhé.'
+};
