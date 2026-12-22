@@ -555,8 +555,8 @@ function macDo(dt, pose, { mu = 1, rau = 1, khan = false } = {}) {
   const U = unit(), co = new Set(), put = (c, v, o) => { c.put('A', v); c.put('B', v); c.set({ t, ...o }); }, vao = swiped || step || booth.on ? 1 : 0.25;
   if (!khan) for (const E of stage.extra) E.main.set({ alpha: 0 });
   people.list.forEach((p, i) => {
-    const s = nhom > 1 ? p.seat : i; if (!p.ok || s == null || co.has(s)) return; co.add(s); const d = boCua(s), E = may(s), chinh = p === people.main, q = chinh ? pose : p.hat.push(p.pose, dt);
-    p.in = chinh && nhom < 2 && !khan ? 1 : cl((p.in || 0) + (t - p.at < 0.8 ? dt / 0.5 : -dt / 0.4));
+    const s = nhom > 1 ? p.seat : i; if (!p.ok || s == null || co.has(s)) return; co.add(s); const d = boCua(s), E = may(s), chinh = p === people.main && nhom < 2 && !khan, q = chinh ? pose : p.hat.push(p.pose, dt); // chinh: chơi một mình thì mất mặt mũ về nghỉ ở giữa; nhóm và phòng hóa trang thì mũ đứng yên tại chỗ rồi mờ đi
+    p.in = chinh ? 1 : cl((p.in || 0) + (t - p.at < 0.8 ? dt / 0.5 : -dt / 0.4));
     put(E.crown, { ...q, frame: q, rx: -0.2, ry: wobble() }, { m: d.hm, spread: calm ? 0 : U * 0.14, size: hatSize(Math.max(0, d.hat), q.scale), alpha: mu * p.in * (d.hat < 0 ? 1 - d.hm : Math.min(1, d.hm * 3 + vao)) });
     if (d.bM > 0) {
       const b = (chinh ? beardFilter : p.hair).push(p.beard, dt); p.sy += (p.beard.sy - p.sy) * (1 - Math.exp(-dt * 8)); const v = { x: b.x, y: b.y, scale: b.scale, frame: { ex: b.ex, ey: b.ey.map(k => k * p.sy), ez: b.ez } };
@@ -623,7 +623,7 @@ function updateTree(dt) {
   if (still && stream && !tracker.busy) tracker.send('face', cam); if (stream && treeT > 1.6 && !camNghi) { document.body.classList.remove('live'); tamNgatCam(true); } // trời đã che kín hình. Camera để chờ cho trò chơi, có nút tắt trong ngôi nhà
   if (stage) {
     stage.beard.set({ alpha: 0 }); for (const E of stage.extra) for (const c of Object.values(E)) c.set({ alpha: 0 });
-    if (still || !from) { const main = headPose(dt).pose; from = tree.cay.map((_, i) => { const p = nhom > 1 && people.at(i); return p && p !== people.main ? p.hat.push(p.pose, dt) : main; }); }
+    if (still || !from) { const main = headPose(dt).pose; from = tree.cay.map((_, i) => { const p = nhom > 1 && people.at(i); return p ? p.hat.push(p.pose, dt) : main; }); }
     tree.cay.forEach((cay, i) => { // mũ của ai bay lên cây của người đó
     const c = cay.crownAt(tt, from[i]), a = -0.16 * c.u, mix = (p, q) => p.map((v, i) => v + (q[i] - v) * c.v), mu = may(i).crown;
     const spin = tt > T.land || tt < T.crown ? 0 : c.u * TAU, v = { x: c.x, y: c.y, scale: c.scale, frame: basis(mix(from[i].ex, [Math.cos(a), Math.sin(a), 0]), mix(from[i].ey, [-Math.sin(a), Math.cos(a), 0])), rx: -0.2 - 0.08 * c.u, ry: wobble() + spin };
