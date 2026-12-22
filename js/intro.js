@@ -42,7 +42,7 @@ export class Intro {
     this.pending = this.village = this.aurora = null;
     this.canvas.width = this.back.width = 1;
   }
-  play() { this.mode = 'play'; this.clock = 0; this.movie.style.opacity = 1; this.movie.volume = 0.8; this.movie.play().catch(() => { if (this.mode === 'play') this.jump(); }); }
+  play() { this.mode = 'play'; this.clock = 0; this.movie.style.opacity = 1; this.movie.volume = 1; this.movie.play().catch(() => { if (this.mode === 'play') this.jump(); }); }
   jump() { this.movie.pause(); this.movie.style.opacity = 0; this.clock = 9; this.town = 99; this.form(); } // bỏ qua, hoặc máy không phát được video
   street() { if (this.mode !== 'play') return; this.mode = 'town'; this.town = 0; this.last = -1; } // hiện làng, đèn sáng dần từ nhà gần về cuối phố
   form() { if (this.mode === 'form') return; this.mode = 'form'; this.movie.style.opacity = 0; this.onForm(); }

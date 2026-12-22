@@ -6,6 +6,7 @@ import { quality } from './quality.js';
 import { cl, eio } from './shapes.js';
 import { vungMat } from './photo.js';
 import { drawGift } from './gifts.js';
+import { NHIEU, sanTuyet, tamSan } from './san-tuyet.js';
 
 const TAU = Math.PI * 2;
 // Mốc thời gian (giây): ảnh rời hàng bay lên cây, sao sáng, tên hiện, hết đoạn phim
@@ -119,12 +120,12 @@ for (let i = 0; i < N; i++) {
 const buf = (data, usage = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage); return b; };
 const vao = (P, list) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); for (const [k, b, n, stride = 0, off = 0, each = 0] of list) { const l = gl.getAttribLocation(P.p, k); if (l < 0) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, off); if (each) gl.vertexAttribDivisor(l, 1); } gl.bindVertexArray(null); return a; };
 const BAND_N = 360, strip = new Float32Array((BAND_N + 1) * 4); for (let i = 0; i <= BAND_N; i++) strip.set([i / BAND_N, -1, i / BAND_N, 1], i * 4);
-const MAXI = BR.length + HANG.length + QUA.length + 1, items = new Float32Array(MAXI * 16), quad = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), bSeed = buf(seed), nameTo = new Float32Array(NAME_N * 4), bName = buf(nameTo), bItem = buf(items, gl.DYNAMIC_DRAW), IA = ['iAt', 'iHow', 'iUv', 'iCol'];
+const MAXI = BR.length + HANG.length + QUA.length + 1 + NHIEU, items = new Float32Array(MAXI * 16), quad = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), bSeed = buf(seed), nameTo = new Float32Array(NAME_N * 4), bName = buf(nameTo), bItem = buf(items, gl.DYNAMIC_DRAW), IA = ['iAt', 'iHow', 'iUv', 'iCol'];
 const V = { bg: vao(BG, [['a', quad, 2]]), ring: vao(RING, [['a', quad, 2]]), text: vao(TEXT, [['a', quad, 2]]), flare: vao(FLARE, [['a', quad, 2]]), snow: vao(SNOW, [['aSeed', bSeed, 4]]), band: vao(BAND, [['a', buf(strip), 2]]), dots: vao(DOTS, [['aPos', buf(pos), 4], ['aSeed', bSeed, 4]]),
   orn: vao(ORN, [['a', quad, 2], ...IA.map((k, i) => [k, bItem, 4, 64, i * 16, 1])]), name: vao(NAME, [['aTo', bName, 4], ['aSeed', bSeed, 4]]) }, ornLoc = IA.map((k, i) => [gl.getAttribLocation(ORN.p, k), i * 16]);
 const tex = mip => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
 const upload = (t, c) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
-const tOrn = tex(true), tSmall = tex(), tName = tex(), tBg = tex(); upload(tOrn, atlas); gl.generateMipmap(gl.TEXTURE_2D); { const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
+const tOrn = tex(true), tSmall = tex(), tName = tex(), tBg = tex(), tSan = tex(true); upload(tSan, tamSan()); gl.generateMipmap(gl.TEXTURE_2D); upload(tOrn, atlas); gl.generateMipmap(gl.TEXTURE_2D); { const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
 
 // Nền: hoàng hôn ấm sau đồi tuyết, đốm đèn mờ xa xa, vài mái nhà sáng cửa
 function nen(w, h, base) {
@@ -190,10 +191,10 @@ function draw(dt = 0) {
   gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); use(BG, V.bg); gl.uniform1f(BG.u.dark, (calm ? 1 : cl(T / 0.9)) * (0.5 + 0.5 * cl((T - AT.fly + 0.4) / 1.4))); gl.bindTexture(gl.TEXTURE_2D, tBg); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   use(SNOW, V.snow); gl.uniform1f(SNOW.u.more, 1); gl.drawArrays(gl.POINTS, 0, Math.round(120 * nhe)); if (lit) { use(RING, V.ring); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-  const L = place(lean), front = q => !q.leaf && (q.z > 0.02 || q.top), sau = L.filter(q => !front(q)), truoc = L.filter(front), all = [...sau, ...truoc]; all.forEach((q, i) => items.set([q.x, q.y, q.z, q.sz, q.ang, q.ratio, q.px, q.py, ...q.uv, ...q.col, q.a], i * 16)); gl.bindBuffer(gl.ARRAY_BUFFER, bItem); gl.bufferSubData(gl.ARRAY_BUFFER, 0, items, 0, all.length * 16);
-  const draws = (from, n) => { if (n < 1) return; use(ORN, V.orn); gl.bindTexture(gl.TEXTURE_2D, tOrn); gl.bindBuffer(gl.ARRAY_BUFFER, bItem); for (const [l, off] of ornLoc) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 64, off + from * 64); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
-  draws(0, sau.length); if (bang > 0.02 && lit) { use(BAND, V.band); gl.uniform1f(BAND.u.on, bang); gl.drawArrays(gl.TRIANGLE_STRIP, 0, (BAND_N + 1) * 2); }
-  if (T > AT.fly + 1) { use(DOTS, V.dots); gl.drawArrays(gl.POINTS, 0, Math.round(BULB + (N - BULB) * nhe)); } draws(sau.length, truoc.length);
+  const L = place(lean), front = q => !q.leaf && (q.z > 0.02 || q.top), sau = L.filter(q => !front(q)), truoc = L.filter(front), { xa, gan } = sanTuyet(T - AT.star, aspect / S, (1 - up) / S, calm), all = [...xa, ...sau, ...truoc, ...gan]; all.forEach((q, i) => items.set([q.x, q.y, q.z, q.sz, q.ang, q.ratio, q.px, q.py, ...q.uv, ...q.col, q.a], i * 16)); gl.bindBuffer(gl.ARRAY_BUFFER, bItem); gl.bufferSubData(gl.ARRAY_BUFFER, 0, items, 0, all.length * 16);
+  const draws = (from, n, hinh = tOrn) => { if (n < 1) return; use(ORN, V.orn); gl.bindTexture(gl.TEXTURE_2D, hinh); gl.bindBuffer(gl.ARRAY_BUFFER, bItem); for (const [l, off] of ornLoc) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 64, off + from * 64); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
+  draws(0, xa.length, tSan); draws(xa.length, sau.length); if (bang > 0.02 && lit) { use(BAND, V.band); gl.uniform1f(BAND.u.on, bang); gl.drawArrays(gl.TRIANGLE_STRIP, 0, (BAND_N + 1) * 2); }
+  if (T > AT.fly + 1) { use(DOTS, V.dots); gl.drawArrays(gl.POINTS, 0, Math.round(BULB + (N - BULB) * nhe)); } draws(xa.length + sau.length, truoc.length); draws(all.length - gan.length, gan.length, tSan);
   if (T > AT.star - 0.5) { // ngôi sao vàng, rồi quầng sáng
     const g = calm ? 1 : back((T - AT.star + 0.5) / 0.6); items.set([lean * 1.28, TOP, 0.02, 0.085 * g, Math.sin(T * 0.8) * 0.05 + lean, 1, 0, 0, ...TOY.sao, 1, 1, 1, 1], 0); gl.bindBuffer(gl.ARRAY_BUFFER, bItem); gl.bufferSubData(gl.ARRAY_BUFFER, 0, items, 0, 16); draws(0, 1); use(FLARE, V.flare); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -237,7 +238,7 @@ nutTron('tron', () => { box.classList.add('tron'); box.requestFullscreen?.().cat
 function thoat() { box.classList.remove('tron'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 const onFull = () => { if (!document.fullscreenElement) box.classList.remove('tron'); }; document.addEventListener('fullscreenchange', onFull);
 
-// ---- Hộp nhạc tự chơi: câu đầu bài Đêm thánh vô cùng (nhạc cổ, hết bản quyền), tiếng lấp lánh lúc cây hiện ra, hợp âm lúc sao sáng.
+// ---- Nhạc nền người chơi đã chọn lặp suốt cảnh này. Riêng lúc quay video thì dùng hộp nhạc tự chơi, vì chỉ nó thu được vào video: câu đầu bài Đêm thánh vô cùng (nhạc cổ, hết bản quyền), tiếng lấp lánh lúc cây hiện ra, hợp âm lúc sao sáng.
 // Đi qua âm lượng chung của trang nên nút tắt nhạc vẫn có tác dụng; nhánh tap để thu vào video
 const ac = sound?.ctx; let bus, tap;
 if (ac) { bus = ac.createGain(); bus.gain.value = 0.5; const d = ac.createDelay(1), f = ac.createGain(), l = ac.createBiquadFilter(); d.delayTime.value = 0.27; f.gain.value = 0.34; l.type = 'lowpass'; l.frequency.value = 2600; bus.connect(d); d.connect(l); l.connect(f); f.connect(d); tap = ac.createMediaStreamDestination?.(); for (const o of [bus, f]) { o.connect(sound.master); if (tap) o.connect(tap); } }
@@ -245,13 +246,13 @@ const hz = n => 440 * 2 ** ((n - 69) / 12);
 let voices = [];
 function bell(n, at, v = 0.2, len = 1.6) { for (const [m, k, d] of [[1, 1, len], [2.756, 0.32, len * 0.35], [5.4, 0.12, 0.12]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz(n) * m; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v * k, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0004, at + d); o.connect(g).connect(bus); o.start(at); o.stop(at + d + 0.05); voices.push(o); } }
 function hiss(at, len, from, to, v) { const n = ac.sampleRate * len, b = ac.createBuffer(1, n, ac.sampleRate), D = b.getChannelData(0); for (let i = 0; i < n; i++) D[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + len * 0.4); g.gain.linearRampToValueAtTime(0, at + len); s.connect(f).connect(g).connect(bus); s.start(at); voices.push(s); }
-function score() {
+function score(quay) {
   if (!ac) return;
   voices.forEach(o => { try { o.stop(); } catch {} }); voices = []; const t = ac.currentTime + 0.05, q = 0.42;
-  let at = t + 0.2; for (const [n, d] of [[67, 1.5], [69, 0.5], [67, 1], [64, 3], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3]]) { if (at - t < AT.end - 0.6) bell(n + 5, at, 0.17, 1.8); at += d * q; }
-  for (const [n, k] of [[48, 0], [55, 3], [48, 6], [55, 9], [43, 12], [50, 15], [48, 18], [55, 21]]) bell(n + 5, t + 0.2 + k * q, 0.16, 2.4);
+  if (quay) { let at = t + 0.2; for (const [n, d] of [[67, 1.5], [69, 0.5], [67, 1], [64, 3], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3]]) { if (at - t < AT.end - 0.6) bell(n + 5, at, 0.17, 1.8); at += d * q; }
+  for (const [n, k] of [[48, 0], [55, 3], [48, 6], [55, 9], [43, 12], [50, 15], [48, 18], [55, 21]]) bell(n + 5, t + 0.2 + k * q, 0.16, 2.4); }
   hiss(t + AT.fly, 2.2, 700, 3000, 0.06); for (let i = 0; i < 26; i++) bell(72 + [0, 2, 4, 7, 9, 12][i % 6], t + AT.fly + 0.2 + i * 0.085 + Math.random() * 0.04, 0.025, 0.5);
-  [60, 64, 67, 72, 76].forEach((n, i) => bell(n + 5, t + AT.star + i * 0.035, 0.16, 3)); hiss(t + AT.star - 0.25, 1.1, 400, 7000, 0.09);
+  if (quay) [60, 64, 67, 72, 76].forEach((n, i) => bell(n + 5, t + AT.star + i * 0.035, 0.16, 3)); hiss(t + AT.star - 0.25, 1.1, 400, 7000, 0.09);
 }
 function ting(n) { if (ac) { bell(n + 5, ac.currentTime, 0.12, 0.9); bell(n + 12, ac.currentTime + 0.05, 0.05, 0.6); } }
 function leng() { if (ac) for (let i = 0; i < 16; i++) bell(79 + [0, 4, 7, 12][i % 4], ac.currentTime + i * 0.085 + Math.random() * 0.03, 0.06, 0.35); } // chuông leng keng khi rung cây
@@ -261,16 +262,16 @@ let clip = null; const kieu = cv.captureStream && window.MediaRecorder && KIEU.f
 const quay = button(C.video, record, 'quay'), tiep = button(C.tiep, () => { if (recording) return; box.classList.add('tat'); im(0.5); setTimeout(() => { don(); xong(); }, calm ? 0 : 520); }, 'tiep');
 if (kieu) row.append(quay); row.append(tiep);
 const out = el('dialog', 'cay-video'), film = el('video'), info = el('p'), nut = el('div');
-film.playsInline = film.loop = film.controls = true; nut.append(button(C.luu, luu), button(C.dong, () => out.close(), 'quiet')); out.append(film, info, nut); out.addEventListener('close', () => { film.pause(); URL.revokeObjectURL(film.src); film.removeAttribute('src'); im(0); });
+film.playsInline = film.loop = film.controls = true; nut.append(button(C.luu, luu), button(C.dong, () => out.close(), 'quiet')); out.append(film, info, nut); out.addEventListener('close', () => { film.pause(); URL.revokeObjectURL(film.src); film.removeAttribute('src'); im(0); sound?.rest(false); });
 async function record() {
-  if (recording) return; recording = true; box.classList.add('dang-quay'); fit(); T = 0; ry = 0.4; vy = 0; rungAt = -9; to?.click(); score();
+  if (recording) return; recording = true; box.classList.add('dang-quay'); fit(); T = 0; ry = 0.4; vy = 0; rungAt = -9; to?.click(); sound?.rest(true); score(true);
   const st = cv.captureStream(30), parts = []; tap?.stream.getAudioTracks().forEach(a => st.addTrack(a.clone()));
   try {
     const r = new MediaRecorder(st, { mimeType: kieu, videoBitsPerSecond: 6e6 }), het = new Promise((ok, no) => { r.onstop = ok; r.onerror = e => no(e.error || Error('quay')); }); r.ondataavailable = e => e.data.size && parts.push(e.data); r.start(500);
     while (T < AT.end && box.isConnected) { tip.textContent = C.dangQuay.replace('{giây}', Math.ceil(AT.end - T)); await Promise.race([het, new Promise(ok => setTimeout(ok, 100))]); }
     if (r.state !== 'inactive') r.stop(); await het; if (!box.isConnected) return; clip = new Blob(parts, { type: kieu.split(';')[0] }); if (clip.size < 20000) throw Error('video rỗng');
     film.src = URL.createObjectURL(clip); info.textContent = C.xong.replace('{mb}', (clip.size / 1048576).toFixed(1)); im(0.3); out.showModal(); film.play().catch(() => {});
-  } catch (e) { console.warn('Không quay được:', e); tip.textContent = C.loi; quay.remove(); }
+  } catch (e) { console.warn('Không quay được:', e); tip.textContent = C.loi; quay.remove(); sound?.rest(false); }
   st.getTracks().forEach(k => k.stop()); recording = false; box.classList.remove('dang-quay'); if (tip.textContent !== C.loi) tip.textContent = C.goiY; fit();
 }
 async function luu() { // điện thoại: bảng chia sẻ có mục Lưu video, đăng story; máy tính: tải xuống
@@ -285,7 +286,7 @@ cv.addEventListener('webglcontextlost', () => { if (!dep) { don(); xong(); } });
 
 setName(name); setSmall(); fit(); document.fonts?.load('40px "Cherry Bomb One"', name + C.chuc).then(() => { if (!dep) { setName(name); setSmall(); } }).catch(() => {});
 box.append(title, cv, tools, tip, row, out); if (calm) box.classList.add('co', 'du');
-requestAnimationFrame(n => { last = n; draw(); gl.finish(); requestAnimationFrame(k => { last = k; if (!calm) score(); loop(k); }); }); // khung đầu nạp xong hình rồi mới bắt đầu tính giờ
+requestAnimationFrame(n => { last = n; draw(); gl.finish(); requestAnimationFrame(k => { last = k; if (!calm) score(); sound?.rest(false); loop(k); }); }); // khung đầu nạp xong hình rồi mới bắt đầu tính giờ
 box.tua = s => { T = s; }; // cho việc thử
 return box;
 }

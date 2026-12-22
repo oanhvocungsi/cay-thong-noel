@@ -28,6 +28,7 @@ function paint(x, i) { // gốc ở giữa hai chân, y hướng lên là âm, c
   }
 }
 export function readyFolk() { if (ready) return; ready = true; board.width = CW * 6; board.height = CH * 2; const x = board.getContext('2d'); for (let i = 0; i < SET; i++) { x.save(); x.translate((i % 6) * CW + CW / 2, Math.floor(i / 6) * CH + CH - 22); x.scale(K, K); paint(x, i); x.restore(); } }
+export const bangFolk = () => { readyFolk(); return board; }; // tấm thân vẽ sẵn, cho cảnh vẽ bằng WebGL
 // Vẽ một chú: X, Y là chỗ chân đứng, tall là chiều cao. pose: turn (xoay quanh giữa thân), flip (-1..1 lật ngang khi xoay vòng), squash, arms [trái, phải], stride (-1..1)
 export function drawFolk(x, i, X, Y, tall, { turn = 0, flip = 1, squash = 0, arms = [0, 0], stride = 0, alpha = 1 } = {}) {
   readyFolk(); const k = tall / 118, n = i % SET, [hi, lo] = WEAR[n % 6]; x.save(); x.globalAlpha = alpha; x.translate(X, Y - 52 * k); x.rotate(turn); x.scale(k * (1 + squash) * (flip < 0 ? -1 : 1) * Math.max(0.45, Math.abs(flip)), k * (1 - squash)); x.translate(0, 52 + squash * 50); x.lineCap = 'round';

@@ -2,8 +2,8 @@
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
 // Nhạc nền màn dọa: "Suspense background music" của Alec_Koff (Pixabay, dùng miễn phí). File đã cắt để giây 0 rơi đúng lúc vòng tròn hiện,
-// nhạc chuyển đoạn đúng lúc hiện từng câu hỏi; từ câu "Bạn đã sẵn sàng chưa?" lặp mãi đoạn 8 giây (4 ô nhịp) trong lúc chờ chọn
-const TRACK = 'media/doa.mp3', LOOP = [14.31, 22.31];
+// nhạc chuyển đoạn đúng lúc hiện từng câu hỏi; từ câu "Bạn đã sẵn sàng chưa?" lặp mãi đoạn 16 giây (8 ô nhịp) trong lúc chờ chọn
+const TRACK = 'media/doa.mp3', LOOP = [6.31, 22.31];
 // Lần từ chối thứ ba: nhạc dọa cắt sẵn để hai cú giật rơi đúng giây 1,7 (chữ KHÔNG) và 3,7 (CHỊU PHẠT ĐI)
 const PHAT = 'media/phat.mp3';
 const EYE = 'media/mat-do.mp4', NO = ['Chưa (nghi ngờ)', 'Vẫn chưa...', 'Chưa thật mà'];
@@ -212,7 +212,7 @@ export class Opening {
 function score(music, track) {
   const c = music.ctx, out = c.createGain(), bed = c.createGain(), fx = Object.create(music);
   fx.master = out;
-  out.gain.value = .55;
+  out.gain.value = .8;
   out.connect(music.master);
   bed.gain.value = 0;
   bed.connect(out);
@@ -225,8 +225,8 @@ function score(music, track) {
     song.then(buf => {
       if (off || src) return;
       const now = c.currentTime; // giải mã chậm thì bắt đầu muộn đúng chừng ấy để nhạc vẫn khớp hình
-      src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP[0]; src.loopEnd = LOOP[1]; src.connect(bed); src.start(now, Math.min(now - t0, LOOP[0]));
-      bed.gain.setValueAtTime(0, now); bed.gain.linearRampToValueAtTime(1, now + .25);
+      src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP[0]; src.loopEnd = LOOP[1]; src.connect(bed); src.start(now, Math.min(now - t0, LOOP[1]));
+      bed.gain.setValueAtTime(0, now); bed.gain.linearRampToValueAtTime(1.5, now + .25);
     }, () => {});
   };
   let blow = null;
