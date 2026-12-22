@@ -26,19 +26,23 @@ export function drawGift(x, cx, by, s, hue, { lid = 0, tilt = 0, glow = 0, squas
 // [lệch ngang, lệch xuống, cỡ, màu, giờ rơi] tính theo cỡ chuẩn U. Hộp cuối là hộp để mở
 const PILE = [[-0.23, 0.012, 0.13, 1, 0], [0.22, 0.01, 0.12, 2, 0.12], [-0.12, 0.0, 0.1, 3, 0.2], [0.34, 0.045, 0.14, 4, 0.3], [-0.35, 0.06, 0.115, 2, 0.4], [0.17, 0.062, 0.105, 1, 0.5], [-0.2, 0.075, 0.12, 4, 0.58], [0.01, 0.1, 0.19, 0, 0.8]];
 export class Pile {
-  hot(tree, U) { const [a, b, s] = PILE.at(-1); return { x: tree.cx + a * U, y: tree.groundY + b * U, s: s * U }; }
-  draw(x, t, age, tree, U, calm, hide) { // age: giây từ lúc quà bắt đầu rơi
+  box(i, tree, U) { const [a, b, s, hue] = PILE.at(i); return { x: tree.cx + a * U, y: tree.groundY + b * U, s: s * U, hue }; }
+  hot(tree, U) { return this.box(-1, tree, U); }
+  // Hộp nào nằm dưới ngón tay, tính cả nắp và nơ. Hộp vẽ sau nằm trên. Hộp nhỏ được nới vùng chạm
+  hit(tree, U, x, y) { for (let i = PILE.length - 1; i >= 0; i--) { const g = this.box(i, tree, U), r = Math.max(22, g.s * 0.55); if (Math.abs(x - g.x) < r && y < g.y + 10 && y > g.y - Math.max(44, g.s * 1.2)) return g; } }
+  draw(x, t, age, tree, U, calm, taken) { // taken: hộp đang được mở, không vẽ ở chỗ cũ nữa
+    const lay = i => taken && Math.abs(taken.x - (tree.cx + PILE[i][0] * U)) < 1 && taken.hue === PILE[i][3], hide = taken && lay(PILE.length - 1); // age: giây từ lúc quà bắt đầu rơi
     // Bảy hộp đã rơi xong đứng yên, chỉ hộp cuối còn rung và phát sáng.
     const settled = calm || age >= PILE.at(-2)[4] + 0.62;
     if (settled) {
       const d = x.getTransform().a;
-      if (this.u !== U || this.d !== d) {
-        this.u = U; this.d = d; this.paint = {};
+      if (this.u !== U || this.d !== d || taken && !this.taken) {
+        this.u = U; this.d = d; this.paint = {}; this.taken = taken;
         const layer = this.layer = document.createElement('canvas');
         layer.width = Math.ceil(U * d); layer.height = Math.ceil(U * 0.35 * d);
         const g = layer.getContext('2d');
         g.setTransform(d, 0, 0, d, U * d * 0.5, U * d * 0.24);
-        for (const [a, b, s, hue] of PILE.slice(0, -1)) drawGift(g, a * U, b * U, s * U, hue);
+        PILE.slice(0, -1).forEach(([a, b, s, hue], i) => { if (!lay(i)) drawGift(g, a * U, b * U, s * U, hue); });
       }
       x.globalAlpha = 1;
       x.drawImage(this.layer, tree.cx - U * 0.5, tree.groundY - U * 0.24, this.layer.width / d, this.layer.height / d);
@@ -56,7 +60,7 @@ export function drawDive(x, a, from, w, h, U, t, calm) {
   const k = eio(cl(a / 0.7)), S = U * 0.52, s = from.s + (S - from.s) * k, cx = from.x + (w / 2 - from.x) * k, by = from.y + (h * 0.5 + S * 0.5 - from.y) * k, jolt = calm ? 0 : Math.sin(a * 44) * 0.045 * cl((a - 0.45) * 4) * (1 - cl((a - 0.95) * 8)), lid = eio(cl((a - 0.95) / 0.4)), z = Math.exp(Math.max(0, a - 1.35) ** 2 * 3.4), mouth = by - s * 0.74;
   x.fillStyle = `rgba(30, 12, 46, ${0.72 * k})`; x.fillRect(0, 0, w, h); x.save(); x.translate(w / 2, mouth + (h / 2 - mouth) * cl((z - 1) / 4)); x.scale(z, z); x.translate(-cx, -mouth);
   if (lid) { x.save(); x.globalCompositeOperation = 'lighter'; x.translate(cx, mouth); for (let i = 0; i < 11; i++) { const n = -Math.PI / 2 + (i - 5) * 0.2 + Math.sin(t + i) * 0.04, l = S * 1.9 * lid; x.fillStyle = `rgba(255, 214, 120, ${0.11 + 0.05 * Math.sin(t * 5 + i * 2)})`; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(n - 0.05) * l, Math.sin(n - 0.05) * l); x.lineTo(Math.cos(n + 0.05) * l, Math.sin(n + 0.05) * l); x.fill(); } x.restore(); }
-  drawGift(x, cx, by, s, 0, { tilt: jolt, lid, glow: 0.8 }); x.restore();
+  drawGift(x, cx, by, s, from.hue || 0, { tilt: jolt, lid, glow: 0.8 }); x.restore();
   if (a > 1 && !calm) for (let i = 0; i < 46; i++) { const v = ((a - 1) * 0.8 + i * 0.137) % 1, n = i * 2.399, r = v * v * Math.max(w, h) * 0.7; dot(x, w / 2 + Math.cos(n) * r, h / 2 + Math.sin(n) * r, 2 + v * 9, [255, 224, 150], cl((a - 1) * 2) * (1 - v * 0.6)); }
   const fade = cl((a - 2.05) / 0.4); if (fade) { x.fillStyle = `rgba(255, 232, 178, ${fade})`; x.fillRect(0, 0, w, h); }
 }

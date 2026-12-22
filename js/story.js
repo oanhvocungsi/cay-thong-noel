@@ -1,6 +1,7 @@
 import { LO_SUOI as COPY, THU } from '../noi-dung.js';
 import { Hearth, ROOM_LIT_AT } from './hearth.js';
-import { postscript } from './loi.js';
+import { postscript, goiNhom } from './loi.js';
+import { khungTuyet } from './khung-tuyet.js';
 
 export function el(tag, cls = '', text = '') {
   const node = document.createElement(tag);
@@ -19,7 +20,7 @@ export function button(text, click, cls = '') {
 export function envelope() {
   const cover = el('div', 'envelope');
   cover.setAttribute('aria-hidden', 'true');
-  cover.append(el('i'), el('b'), el('span'));
+  cover.append(el('i'), el('b'), el('span'), el('u'));
   return cover;
 }
 
@@ -45,7 +46,6 @@ export class Story {
     this.root.hidden = false;
     this.root.tabIndex = -1;
     this.root.focus({ preventScroll: true });
-    document.querySelector('#tune').hidden = true;
     this.time = 0;
     this.nextCrackle = 0;
     this.view = 'fade';
@@ -63,9 +63,6 @@ export class Story {
       if (alpha === 1) {
         this.w.root.querySelector('.dust').hidden = true;
         this.album.box.querySelector('.scroll').hidden = true;
-        this.soundBar = document.querySelector('#sound');
-        this.wasHidden = this.soundBar.hidden;
-        this.soundBar.hidden = true;
         const music = this.w.sound;
         if (music.ctx) {
           music.bus.gain.cancelScheduledValues(music.ctx.currentTime);
@@ -78,7 +75,6 @@ export class Story {
     const age = this.time - 3.9;
     if (age < 0) return true;
     if (this.view === 'dark') {
-      this.soundBar.hidden = this.wasHidden;
       this.root.classList.add('lit');
       this.view = 'flame';
     }
@@ -110,7 +106,7 @@ export class Story {
   ask() {
     this.view = 'mood';
     const panel = el('div', 'moods'), choices = el('div', 'mood-choices');
-    const title = el('h2', '', COPY.hoi);
+    const title = el('h2', '', goiNhom(COPY.hoi, this.w.name));
     choices.append(...THU.map(letter => button(letter.mood, () => {
       this.letter = letter;
       this.w.sound.byFire({ reading: true });
@@ -139,15 +135,16 @@ export class Story {
     const finish = button(COPY.xem, () => this.write(Infinity), 'finish-letter');
     this.decorate?.(signature);
     signature.hidden = true;
-    const ps = el('p', 'ps', postscript(this.w.stats)); ps.hidden = true; /* tái bút theo lượt chơi, hiện khi viết xong */
+    const ps = el('p', 'ps', goiNhom(postscript(this.w.stats), this.w.name)); ps.hidden = true; /* tái bút theo lượt chơi, hiện khi viết xong */
     paper.append(prose, verse, ps, finish, signature);
     const scroll = el('div', 'letter-scroll');
     scroll.tabIndex = 0;
     scroll.append(paper);
+    khungTuyet(paper, this.w.calm);
     this.content.replaceChildren(scroll);
     this.view = 'writing';
     this.writeAt = this.time;
-    const text = this.letter.text.replace('{tên}', () => this.w.name);
+    const text = goiNhom(this.letter.text, this.w.name).replace('{tên}', () => this.w.name);
     const count = text.length + this.letter.poem.length;
     let last = -1;
     this.write = elapsed => {
@@ -171,9 +168,7 @@ export class Story {
   }
 
   stop() {
-    if (this.view === 'dark') this.soundBar.hidden = this.wasHidden;
     this.w.sound.quiet(false);
-    document.querySelector('#tune').hidden = this.w.sound.list.length < 2;
     this.root.remove();
     this.fire = this.write = null;
   }

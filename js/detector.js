@@ -27,5 +27,5 @@ export async function createDetector(inWorker, onReady) {
   await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
   await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
   })();
-  return { run, all, faces: n => tools.face?.setOptions({ numFaces: n }) }; // tìm nhiều mặt tốn máy hơn nên chỉ bật lúc chọn mũ, lúc chụp và trong phòng chụp
+  return { run, all, most: (what, n) => tools[what]?.setOptions(what === 'face' ? { numFaces: n } : { numHands: n }) };
 }

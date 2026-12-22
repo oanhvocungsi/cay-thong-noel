@@ -1,11 +1,14 @@
 // Chọn câu chữ theo dữ liệu. Không đụng tới trình duyệt nên kiểm tra được bằng node
-import { CHAO_GIO, CHUC_NOEL, TAI_BUT, KY_NGUOI_TUYET, SAO_GIAY } from '../noi-dung.js';
+import { CHAO_GIO, CHUC_NOEL, TAI_BUT, KY_NGUOI_TUYET, SAO_GIAY, NHOM } from '../noi-dung.js';
+import { splitNames } from './names.js';
 import { unlocked } from './keepsakes.js';
 
+// Chơi nhóm thì thư, lời chúc gọi "mấy bạn" thay cho "bạn"
+export const goiNhom = (s, name) => splitNames(name).length < 2 ? s : s.replace(/(?<!\p{L})(b)ạn(?!\p{L})/giu, (_, b) => b === 'B' ? NHOM.xung[0].toUpperCase() + NHOM.xung.slice(1) : NHOM.xung);
 // Bầu trời luôn theo giờ. Đúng ngày 25/12 thì đổi sang lời chúc Giáng sinh, có thêm dòng đầu riêng
 export function greet(hour, name, date) {
   const h = ((hour % 24) + 24) % 24, row = h < 5 ? CHAO_GIO.at(-1) : [...CHAO_GIO].reverse().find(([from]) => h >= from);
-  const noel = date?.getDate() === CHUC_NOEL.ngay && date.getMonth() + 1 === CHUC_NOEL.thang, ten = s => s.replaceAll('{tên}', name);
+  const noel = date?.getDate() === CHUC_NOEL.ngay && date.getMonth() + 1 === CHUC_NOEL.thang, ten = s => goiNhom(s, name).replaceAll('{tên}', name);
   return noel ? { scene: row[1], head: ten(CHUC_NOEL.dau), text: ten(CHUC_NOEL.loi) } : { scene: row[1], text: ten(row[2]) };
 }
 export function postscript(s = {}) {

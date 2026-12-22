@@ -2,6 +2,7 @@
 import { make, cloudStill, dot, rng, cl, eio, TAU } from './shapes.js';
 import { stamp, pixelHeart } from './stamps.js';
 import { firstLetter } from './letter.js';
+import { splitNames } from './names.js';
 import { drawFolk, readyFolk } from './snowfolk.js';
 const back = u => { u = cl(u); const c = 1.4; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; }, back1 = back;
 
@@ -69,11 +70,11 @@ export class Effects {
   }
   drawFlow(x, t, dt, age, k) {
     for (const p of this.flow) { if (!this.calm) p.y += p.v * dt; if (p.y > 1.08) { p.y = -0.08; p.x = Math.random(); } const a = cl(age * 1.8) * k * p.soft * (0.35 + 0.65 * Math.sin(t * p.rate + p.ph) ** 2); stamp(x, p.kind, (p.x + Math.sin(t * 0.6 + p.ph) * 0.025) * this.w, p.y * this.h, p.s, a, Math.sin(t * 0.8 + p.ph) * 0.15); }
-    if (this.letter) for (const c of this.coins) { // rơi và xoay vòng như đồng xu, chữ luôn đọc được
-      if (!this.calm) c.y += c.v * dt; if (c.y > 1.12) c.y = -0.12; const f = this.calm ? 1 : Math.cos(t * c.spin + c.ph), X = (c.x + Math.sin(t * 0.9 + c.ph) * 0.02) * this.w, Y = c.y * this.h; x.save(); x.globalAlpha = k * cl(age * 2); x.translate(X, Y); x.rotate(Math.sin(t * 0.9 + c.ph) * 0.18); x.scale(Math.max(0.08, Math.abs(f)), 1); x.drawImage(this.letter, -c.s, -c.s, c.s * 2, c.s * 2); x.restore();
+    if (this.letters) for (const [i, c] of this.coins.entries()) { // rơi và xoay vòng như đồng xu, chữ luôn đọc được
+      if (!this.calm) c.y += c.v * dt; if (c.y > 1.12) c.y = -0.12; const f = this.calm ? 1 : Math.cos(t * c.spin + c.ph), X = (c.x + Math.sin(t * 0.9 + c.ph) * 0.02) * this.w, Y = c.y * this.h; x.save(); x.globalAlpha = k * cl(age * 2); x.translate(X, Y); x.rotate(Math.sin(t * 0.9 + c.ph) * 0.18); x.scale(Math.max(0.08, Math.abs(f)), 1); x.drawImage(this.letters[i % this.letters.length], -c.s, -c.s, c.s * 2, c.s * 2); x.restore();
     }
   }
-  setName(name) { this.letter = pixelHeart(firstLetter(name)); }
+  setName(name) { this.letters = splitNames(name).map(n => pixelHeart(firstLetter(n))); }
   // Một nắm tuyết văng ra từ quả cầu mỗi lần lắc
   puff(x, y, r, n = 16) { for (let i = 0; i < n && this.snow.length < (this.lite ? 60 : 140); i++) { const a = Math.random() * TAU, v = this.u * (0.15 + Math.random() * 0.5); this.snow.push({ x: x + Math.cos(a) * r * 0.8, y: y + Math.sin(a) * r * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - this.u * 0.25, s: 2 + Math.random() * 4.5, a: 1, ph: a }); } }
   drawSnow(x, t, dt) { for (const p of this.snow) { p.vy = Math.min(p.vy + this.u * 1.1 * dt, this.u * 0.5); p.vx *= Math.exp(-dt * 1.5); p.x += (p.vx + Math.sin(t * 2 + p.ph) * 14) * dt; p.y += p.vy * dt; if (p.y > this.h * 0.9) p.a -= dt * 2; dot(x, p.x, p.y, p.s, [246, 248, 255], p.a); } this.snow = this.snow.filter(p => p.a > 0 && p.y < this.h + 20); }

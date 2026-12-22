@@ -74,7 +74,6 @@ export class Music {
     g.setTargetAtTime(v, n, seconds);
   }
   pick(i) { if (i === this.i && this.playing) return; this.i = i; if (this.playing) this.load(); }
-  next() { if (this.list.length < 2) return; this.i = (this.i + 1) % this.list.length; if (this.playing) this.load(); }
   toggle() { this.muted = !this.muted; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.04); for (const a of Object.values(this.audio)) a.muted = this.muted; return this.muted; }
   hush(hidden) { // trang bị ẩn thì ngừng, mở lại thì chơi tiếp
     const a = this.audio[this.list[this.i]?.tep]; if (hidden) { this.ctx?.suspend(); a?.pause(); } else if (this.ctx) { this.ctx.resume().catch(() => {}); if (this.playing && !this.resting) a?.play().catch(() => {}); }

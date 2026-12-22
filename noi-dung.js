@@ -4,6 +4,15 @@ export const LOI_CHUC = 'Giáng sinh an lành nhé!';
 // Câu nhắc trước bốn lần chụp: lúc đội mũ, người tuyết, trái tim, ông già Noel
 export const LOI_CHUP = ['Tạo dáng dễ thương nha!', 'Tạo dáng nào!', 'Iuu nè!', 'Hiii cái nào!'];
 
+// Chọn số người chơi ngay sau video mở đầu, rồi điểm danh trước camera
+export const NHOM = {
+  hoi: 'Bạn tham gia hành trình mấy người?', chon: ['Cá nhân', '2 người', '3 người'], doi: 'Đổi số người',
+  ten: ['Bạn tên gì?', 'Hai bạn tên gì?', 'Ba bạn tên gì?'], o: ['Nhập tên của bạn', 'Người 1', 'Người 2', 'Người 3'],
+  ma: 'Mã cây thư chung của nhóm', maGoi: 'Một mã cho cả nhóm. Ai có mã này cũng gửi thư được.',
+  vao: 'Cả nhóm đứng vào khung hình nhé', du: 'Đủ người rồi!', dangTai: 'Đang tải nhận diện, chờ xíu nha…',
+  xung: 'mấy bạn' // thư trong nhà lò sưởi gọi cả nhóm thế nào
+};
+
 // Danh sách nhạc. Bài đầu phát trước, nút đổi bài chuyển lần lượt.
 // Thêm bài: chép file vào thư mục media rồi thêm một dòng, ví dụ
 //   { ten: 'Tên bài', tep: 'media/ten-bai.mp3' },
@@ -209,10 +218,15 @@ export const MUA_ANH = {
   team: 'Từ team làm web 🎄', cuaBan: 'Ảnh của bạn', dong: 'Đóng', xoa: 'Xóa ảnh của tôi', daXoa: 'Đã xóa ảnh của bạn.',
   daXem: '📸 Ảnh của bạn đã rơi xuống cho {xem} người, nhận {tim} tim 💖'
 };
-// Trước cảnh kết: ảnh cười tươi nhất hóa thành cây thông
+// Trước cảnh kết: chọn một tấm ảnh, vẽ viền cắt ra, rồi hình đó được treo đầy cây thông
+export const CAT_ANH = {
+  tieuDe: 'Chọn tấm bạn ưng nhất', goiY: 'Lấy ngón tay vẽ một vòng quanh người', du: 'Đẹp rồi! Bấm Xong để treo lên cây',
+  nho: 'Vòng hơi nhỏ, bạn vẽ lại rộng hơn nhé', chua: 'Bạn vẽ một vòng, hoặc bấm Cả ảnh nhé', caAnh: 'Cả ảnh', lai: 'Vẽ lại', xong: 'Xong'
+};
 export const CAY_ANH = {
-  tieuDe: 'Ảnh của bạn hóa thành cây thông', anh: 'Tươi nhất nè!', chuc: 'Giáng sinh an lành',
-  goiY: 'Kéo để xoay cây, chạm để cây nổ pháo hoa', video: '🎬 Quay thành video', tiep: 'Tiếp tục',
+  tieuDe: 'Cây thông treo hình của bạn', chuc: 'Giáng sinh an lành',
+  goiY: 'Chạm vào hình để xem to, kéo để xoay cây', video: '🎬 Quay thành video', tiep: 'Tiếp tục',
+  mau: 'Đổi màu cây', rung: 'Rung cây', bang: 'Bật hoặc tắt ruy băng', tron: 'Xem trọn màn hình, chạm để quay lại',
   dangQuay: 'Đang quay, còn {giây} giây…', xong: 'Video dọc {mb} MB, chỉ nằm trên máy bạn. Lưu lại để đăng story nha!',
   luu: 'Lưu video', dong: 'Đóng', loi: 'Máy này chưa quay được video. Bạn quay màn hình giúp mình nhé.'
 };

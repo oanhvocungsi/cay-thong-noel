@@ -1,5 +1,6 @@
 // Cây thư trên Supabase. Trong code chỉ có khóa công khai, mọi việc đi qua hàm có kiểm tra mã (xem supabase/migrations)
 import { getLocal, setLocal } from './keepsakes.js';
+import { splitNames } from './names.js';
 
 export const SUPABASE = 'https://ritzrogufoztmfzwuybo.supabase.co';
 const KHOA = 'sb_publishable_EoCQCXdaWOADS2JIe5HQ6A_uPe5AONj';
@@ -53,7 +54,9 @@ export function readHash(hash) {
   return m ? { kind: m[1], key: m[2] } : null;
 }
 export const myTree = () => { try { return JSON.parse(getLocal('cay-toi') || 'null'); } catch { return null; } };
-export const setMyTree = t => setLocal('cay-toi', JSON.stringify(t));
+export const setMyTree = t => { for (const c of [myTree(), t]) if (c?.ma) add('cay-may', c, x => x.ma === c.ma); setLocal('cay-toi', JSON.stringify(t)); };
+// Cây dành cho tên đang nhập: chơi một mình thì dùng cây cá nhân đã có trên máy, chơi nhóm thì mỗi nhóm một mã chung
+export const treeOf = ten => { const nhom = splitNames(ten).length > 1; return [...list('cay-may'), myTree()].findLast(t => t?.ma && (nhom ? t.ten === ten : splitNames(t.ten || '').length === 1)) || null; };
 
 // Hộp thư lưu trên máy: các cây mình được tặng, thư kiểu link cũ (#thu=), những thư đã đọc, các cây mình tạo
 const list = k => { try { const v = JSON.parse(getLocal(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };

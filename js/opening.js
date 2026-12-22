@@ -1,9 +1,11 @@
-// Màn mở đầu bí ẩn: vòng tròn "Ai cười tươi nhất" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình tự vẽ, nhạc nền lấy từ media/doa.mp3
+// Màn mở đầu bí ẩn: vòng tròn "Tôi sẽ lấy đi điều vô giá nhất của bạn" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình tự vẽ, nhạc nền lấy từ media/doa.mp3
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
 // Nhạc nền màn dọa: "Suspense background music" của Alec_Koff (Pixabay, dùng miễn phí). File đã cắt để giây 0 rơi đúng lúc vòng tròn hiện,
 // nhạc chuyển đoạn đúng lúc hiện từng câu hỏi; từ câu "Bạn đã sẵn sàng chưa?" lặp mãi đoạn 8 giây (4 ô nhịp) trong lúc chờ chọn
 const TRACK = 'media/doa.mp3', LOOP = [14.31, 22.31];
+// Lần từ chối thứ ba: nhạc dọa cắt sẵn để hai cú giật rơi đúng giây 1,7 (chữ KHÔNG) và 3,7 (CHỊU PHẠT ĐI)
+const PHAT = 'media/phat.mp3';
 const EYE = 'media/mat-do.mp4', NO = ['Chưa (nghi ngờ)', 'Vẫn chưa...', 'Chưa thật mà'];
 const DEVIL = `<svg viewBox="0 0 100 100"><path d="M22 40C8 34 4 18 9 5c6 13 15 17 27 19zM78 40C92 34 96 18 91 5c-6 13-15 17-27 19z" fill="#8e0d17"/><circle cx="50" cy="56" r="37" fill="#dc1e28"/><ellipse cx="50" cy="31" rx="21" ry="7" fill="#ff7a55" opacity=".5"/><path d="M22 40l22 11M78 40L56 51" stroke="#25030a" stroke-width="6" stroke-linecap="round"/><path d="M26 51q8 12 18 4zM74 51q-8 12-18 4z" fill="#ffe27a"/><circle cx="36" cy="54" r="2.6" fill="#25030a"/><circle cx="64" cy="54" r="2.6" fill="#25030a"/>MOUTH</svg>`;
 export const GRIN = DEVIL.replace('MOUTH', '<path d="M26 68q24 10 48 0-4 19-24 19T26 68z" fill="#25030a"/><path d="M31 70l5 8 4-6zM69 70l-5 8-4-6z" fill="#fff3dc"/>');
@@ -126,6 +128,7 @@ export class Opening {
         img.removeAttribute('data-src');
         img.decode?.().catch(() => {});
       });
+      this.sound.load?.(PHAT);
       fetch(EYE).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.eye.src ||= URL.createObjectURL(b); }).catch(() => {});
     });
     at(WAITS.ready, () => this.say('Bạn đã sẵn\u00a0sàng chưa?'));
@@ -157,7 +160,8 @@ export class Opening {
   }
   punish() { // Giữ sẵn chỗ cho cả câu, từng tiếng nện chỉ làm hiện thêm chữ.
     this.step = 'dark2';
-    this.sound.tense(false);
+    this.sound.phat?.();
+    this.at(1450, () => this.sound.tense(false)); // nhạc hồi hộp chạy tiếp, nín một nhịp ngay trước cú giật
     const box = this.q('#scold'), words = ['Ai', 'cho', 'từ chối', 'KHÔNG', 'SẴN SÀNG?!'];
     const parts = words.map((word, i) => {
       const s = document.createElement('span');
@@ -192,7 +196,7 @@ export class Opening {
     this.at(5600, () => this.end());
   }
   cracked(n) { this.q('.crack-persist').dataset.stage = n; }
-  stop() { // cũng dùng khi bấm Bỏ qua
+  stop() {
     cancelAnimationFrame(this.frame);
     this.timers.forEach(clearTimeout);
     this.timers = [];
@@ -225,6 +229,9 @@ function score(music, track) {
       bed.gain.setValueAtTime(0, now); bed.gain.linearRampToValueAtTime(1, now + .25);
     }, () => {});
   };
+  let blow = null;
+  fx.load = url => { blow = fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))); blow.catch(() => {}); };
+  fx.phat = () => { const t0 = c.currentTime; blow?.then(buf => { const s = c.createBufferSource(), late = c.currentTime - t0; s.buffer = buf; s.connect(out); if (late < 1.5) s.start(0, late); }, () => {}); };
   fx.cut = () => {
     off = true;
     out.gain.setTargetAtTime(0, c.currentTime, .009);

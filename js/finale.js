@@ -6,6 +6,7 @@ import { Journey } from './after.js';
 import { basket } from './basket.js';
 import { score } from './people.js';
 import { inDai } from './dai-anh.js';
+import { goiNhom } from './loi.js';
 import { cl, dot } from './shapes.js';
 import { LOI_CHUC, DAY_ANH } from '../noi-dung.js';
 
@@ -35,7 +36,7 @@ export class Finale {
     const { shots } = this;
     const add = (node, label, cls = '', big = null) => { const f = document.createElement('figure'); f.className = `hang ${cls}`; f.innerHTML = '<s></s>'; const k = document.createElement('figcaption'); k.textContent = label; f.append(node, k); if (big) { f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', `Phóng to ảnh: ${label}`); f.onclick = big; f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(); } }; } f.ratio = node.width && node.height ? node.width / node.height : 0.75; this.cards.push(f); return f; };
     const copy = c => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); return n; }, zoom = c => c.toBlob(b => b && w.big(b), 'image/jpeg', 0.92);
-    this.best = shots.reduce((a, s) => !a || s.smile > a.smile ? s : a, null); box.querySelector('header p').innerHTML = this.best ? `Ai cười tươi nhất? Tấm đội vương miện nè: <b>${score(this.best.smile)}% tươi</b>` : LOI_CHUC;
+    this.best = shots.reduce((a, s) => !a || s.smile > a.smile ? s : a, null); box.querySelector('header p').innerHTML = this.best ? `${goiNhom('Điều vô giá tôi đã lấy của bạn', w.name)}: <b>nụ cười này, ${score(this.best.smile)}% tươi</b>` : LOI_CHUC;
     shots.forEach(s => { const f = add(copy(s.c), s.label, s === this.best ? 'best' : '', () => zoom(s.c)), e = document.createElement('em'); e.textContent = `${score(s.smile)}% tươi`; f.append(e); if (s === this.best) f.insertAdjacentHTML('beforeend', CROWN); });
     const tree = document.createElement('canvas');
     tree.width = 540; tree.height = 720;
@@ -57,7 +58,7 @@ export class Finale {
     };
     scroll.onscroll = this.checkHint;
     const foot = box.querySelector('footer'), b = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.textContent = text; k.className = cls; k.onclick = f; foot.append(k); return k; };
-    const save = b('Lưu ảnh kỷ niệm', async () => { save.disabled = true; try { await w.save(await this.poster(), w.name); } catch (e) { console.warn(e); w.toast('Chưa tạo được ảnh. Bạn chụp màn hình giúp mình nhé.'); } save.disabled = false; }); if (shots.length > 1) b(DAY_ANH.dai, () => inDai({ box, shots: shots.slice(0, 4), name: w.name, sound: w.sound, calm: w.calm, luu: blob => w.save(blob, w.name, 'dai-anh') }), 'quiet'); b('Chia sẻ', () => document.querySelector('#share').click(), 'quiet'); b('Chơi lại', () => w.again(), 'quiet');
+    const save = b('Lưu ảnh kỷ niệm', async () => { save.disabled = true; try { await w.save(await this.poster(), w.name); } catch (e) { console.warn(e); w.toast('Chưa tạo được ảnh. Bạn chụp màn hình giúp mình nhé.'); } save.disabled = false; }); if (shots.length > 1) b(DAY_ANH.dai, () => inDai({ box, shots: shots.slice(0, 4), name: w.name, sound: w.sound, calm: w.calm, luu: blob => w.save(blob, w.name, 'dai-anh') }), 'hong'); b('Chia sẻ', () => document.querySelector('#share').click(), 'quiet'); b('Chơi lại', () => w.again(), 'quiet');
     this.story = new Journey(this);
     this.layout();
     try {

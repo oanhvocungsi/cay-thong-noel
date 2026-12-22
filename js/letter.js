@@ -23,8 +23,8 @@ export class Letter {
   glyph(x, X, Y, size, a, glow = 0.4) { if (a <= 0.01 || size < 1) return; dot(x, X, Y, size * 1.5, [255, 214, 130], a * glow); x.globalAlpha = a; const z = size * 1.6; x.drawImage(this.img, X - z / 2, Y - z / 2, z, z); x.globalAlpha = 1; }
   // env: w, h, u (cỡ chuẩn), heart {x, y, scale} của trái tim lớn, gift {x, y, scale}, tree
   draw(x, t, dt, env) {
-    if (!this.ch || !this.mode) return; this.age += dt; const { w, h, u } = env, a = this.age, p = this.p, f = this.from, calm = this.calm;
-    const rest = { x: Math.min(w * 0.84, w / 2 + u * 0.62), y: h * (w > h ? 0.34 : 0.31) + (calm ? 0 : Math.sin(t * 1.9) * u * 0.012), s: u * 0.095 }, beat = calm ? 1 : 1 + 0.08 * Math.max(0, Math.sin(t * 6)) ** 4;
+    if (!this.ch || !this.mode) return; this.age += dt; const { w, h, u, side = 0 } = env, a = this.age, p = this.p, f = this.from, calm = this.calm;
+    const rest = { x: Math.min(w * 0.84, w / 2 + u * 0.62), y: h * (w > h ? 0.34 : 0.31) + side * u * 0.23 + (calm ? 0 : Math.sin(t * 1.9) * u * 0.012), s: u * 0.095 }, beat = calm ? 1 : 1 + 0.08 * Math.max(0, Math.sin(t * 6)) ** 4;
     if (this.mode === 'heart') { // hạt bay vào thành chữ, rồi chữ đập theo tim
       const q = env.heart; if (!q) return; Object.assign(p, { x: q.x, y: q.y, s: q.scale }); const z = p.s * 0.92, g = calm ? 1 : cl((a - 0.65) / 0.75), Y = p.y - p.s * 0.06;
       if (g > 0 && g < 1) for (const b of this.dust) { const k = eio(cl((g - b.d) / 0.6)); dot(x, p.x + mix(b.fx, b.x, k) * z, Y + mix(b.fy, b.y, k) * z, u * 0.013 * b.s, [255, 238, 178], cl(g * 5) * cl((1 - g) * 5)); }
@@ -36,7 +36,7 @@ export class Letter {
       if (a < GIFT.in + 0.1 && !calm) { // nhảy vòng cung lên trên hộp rồi lọt vào trong
         const k = eio(cl((a - 0.35) / 0.5)), sink = cl((a - 0.85) / (GIFT.in - 0.85)); Object.assign(p, { x: mix(f.x, B.x, k), y: mix(f.y, mouth - B.scale * 0.6, k) - Math.sin(Math.PI * k) * u * 0.12 + sink * sink * B.scale * 0.95, s: f.s * (1 - 0.45 * sink) }); const on = 1 - cl((a - GIFT.in + 0.08) / 0.12); this.heart(x, p, t, on); this.glyph(x, p.x, p.y - p.s * 0.06, p.s * 0.92, on);
       } else if (a >= GIFT.out || calm) { // nắp mở, chữ sáng bay lên
-        const k = calm ? 1 : cl((a - GIFT.out) / (GIFT.up - GIFT.out)), e = 1 - (1 - k) ** 3; Object.assign(p, { x: B.x, y: mix(mouth + B.scale * 0.5, B.y - B.scale * 1.3, e) + (calm ? 0 : Math.sin(t * 2.6) * u * 0.01 * k), s: mix(u * 0.05, u * 0.17, back(k)) });
+        const k = calm ? 1 : cl((a - GIFT.out) / (GIFT.up - GIFT.out)), e = 1 - (1 - k) ** 3; Object.assign(p, { x: B.x + side * u * 0.24 * e, y: mix(mouth + B.scale * 0.5, B.y - B.scale * 1.3, e) + (calm ? 0 : Math.sin(t * 2.6) * u * 0.01 * k), s: mix(u * 0.05, u * 0.17, back(k)) });
         for (let i = 0; i < 14 && !calm; i++) { const v = (t * 0.7 + i / 14) % 1, n = i * 2.4 + t; dot(x, p.x + Math.cos(n) * p.s * (0.5 + v * 0.5), p.y + Math.sin(n) * p.s * (0.5 + v * 0.5), u * 0.014 * (1 - v), [255, 224, 140], k * (1 - v)); } this.glyph(x, p.x, p.y, p.s, cl(k * 5), 0.75);
       }
     } else if (this.mode === 'climb' && !calm && env.tree) this.climb(x, t, env.tree, u);

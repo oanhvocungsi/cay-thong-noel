@@ -2,7 +2,7 @@
 import { quality } from './quality.js';
 import { Aurora } from './aurora.js';
 import { rng, make, cloudStill, dot, pick, cl, eio, TAU, HATS } from './shapes.js';
-import { buildRows } from './names.js';
+import { buildRows, splitNames } from './names.js';
 const FONT = '"Cherry Bomb One"';
 const SKY = { stops: ['#2a1a40', '#56305f', '#9a4f78', '#e08a92', '#ffd0b4'], cloud: ['#64376b', '#c8718a'], ridge: '#331f48', snow: ['#e9c3d4', '#7c5688'], glow: [255, 196, 130] }; // Hồng tuyết
 const eo = u => 1 - Math.pow(1 - cl(u), 3);
@@ -41,6 +41,7 @@ function paintSky(w, h, d, sky, horizon) {
 
 function Tree(opts) {
   Object.assign(this, { hat: HATS[0], name: 'Noel', wish: '', w: 390, h: 780, d: 2, scale: 1, foot: 0 }, opts);
+  this.cay = [this]; this.front = this;
   this.buildSteps = this.build();
   if (!opts?.progressive) this.prepare();
 }
@@ -61,10 +62,11 @@ Tree.prototype.build = function* () {
   const mx = canvas(1, 1).getContext('2d'); mx.font = `400 100px ${FONT}`;
   rows.forEach(r => { r.em = mx.measureText(r.text).width / 100; r.full = r.em + r.hearts * 1.06; });
   const widest = Math.max(...rows.map(r => r.full), 0.1), top = H * 0.175, bottom = H * (this.foot ? 0.8 : 0.765);
-  const fs = Math.min(w * 0.64 / widest, (bottom - top) / (rows.length * 1.1), w * 0.125);
-  const line = Math.min((bottom - top) / rows.length, fs * 1.36), total = line * rows.length, y0 = top + ((bottom - top) - total) * 0.55;
-  Object.assign(this, { fs, line, rows, cx: w / 2, topY: y0 - line * 0.15, baseY: y0 + total + line * 0.25 });
-  this.groundY = this.baseY + H * 0.035; this.horizon = this.baseY - H * 0.03; this.floor = H;
+  const o = this.o, tall = o ? o.base - o.top : bottom - top; // o: ô đất của cây này khi chơi nhóm { cx, w, top, base }, gốc cây nằm đúng base
+  const fs = o ? Math.min(o.w * 0.96 / (widest + 1), tall / (rows.length * 1.1 + 0.4), w * 0.125) : Math.min(w * 0.64 / widest, tall / (rows.length * 1.1), w * 0.125);
+  const line = Math.min(tall / rows.length, fs * 1.36), total = line * rows.length, y0 = o ? o.base - total - line * 0.25 : top + (tall - total) * 0.55;
+  Object.assign(this, { fs, line, rows, cx: o ? o.cx : w / 2, room: o ? o.w : w, topY: y0 - line * 0.15, baseY: y0 + total + line * 0.25 });
+  this.groundY = this.baseY + (o ? line * 0.9 : H * 0.035); this.horizon = o ? o.horizon : this.baseY - H * 0.03; this.floor = H;
   let prev = 0;
   rows.forEach((r, i) => { r.y = y0 + line * (i + 0.5); r.hw = Math.max(r.full * fs / 2 + fs * 0.5, prev + fs * 0.06); prev = r.hw; });
   this.maxHW = prev;
@@ -74,7 +76,7 @@ Tree.prototype.build = function* () {
     const a = Math.min(rows.length - 1, Math.floor(i)), b = Math.min(rows.length - 1, a + 1);
     return rows[a].hw + (rows[b].hw - rows[a].hw) * (i - a);
   };
-  this.skyImg = paintSky(w, h, d, SKY, this.horizon); this.aurora = new Aurora(w, this.horizon);
+  if (!this.bare) { this.skyImg = paintSky(w, h, d, SKY, this.horizon); this.aurora = new Aurora(w, this.horizon); }
   yield;
   yield* this.paintTree(R, half);
   yield;
@@ -85,7 +87,7 @@ Tree.prototype.build = function* () {
 
   const k = Math.min(1, this.scale + 0.2);
   this.crownPts = make(this.hat.top || this.hat.id, Math.round(1500 * k), 3); this.crownR = Math.min(fs * 0.95, w * 0.092);
-  const kinds = ['heart', 'gift', 'star', 'heart', 'star', 'gift', 'star', 'heart', 'gift'];
+  const kinds = ['heart', 'gift', 'star', 'heart', 'star', 'gift', 'star', 'heart', 'gift'].slice(0, o ? 5 : 9);
   this.icons = kinds.map((n, i) => ({ pts: make(n, Math.round(340 * (0.5 + this.scale / 2)), 20 + i), ring: i % 2, a: (Math.floor(i / 2) / (i % 2 ? 4 : 5)) * TAU + (i % 2 ? 0.6 : 0), per: i % 2 ? 14.5 : 13 }));
   this.man = make('snowman', Math.round(1100 * k), 5);
   this.flakes = Array.from({ length: Math.round(110 * Math.max(0.5, this.scale)) }, () => [R(), R(), 0.5 + R() * 1.3, R() * TAU]);
@@ -97,8 +99,8 @@ Tree.prototype.build = function* () {
 Tree.prototype.paintTree = function* (R, half) {
   // Chỉ lưu vùng có tán cây. Trên màn hình ngang, hai bên gần như trong suốt.
   const { w, h, d, fs, line, cx } = this;
-  const margin = Math.max(0, Math.floor((cx - this.maxHW * 1.1 - fs - 12) * d));
-  const tc = canvas(Math.round(w * d) - margin * 2, h * d), x = tc.getContext('2d');
+  const reach = this.maxHW * 1.1 + fs + 12, margin = Math.max(0, Math.floor((cx - reach) * d));
+  const tc = canvas(Math.min(w * d, Math.ceil((cx + reach) * d)) - margin, h * d), x = tc.getContext('2d');
   this.treeLeft = margin / d;
   x.setTransform(d, 0, 0, d, -margin, 0);
   x.lineCap = 'round';
@@ -165,16 +167,17 @@ Tree.prototype.paintExtras = function () {
   this.blush = strip(r.y, fs + 2);
   const x = this.blush.ctx; x.lineCap = 'round'; x.strokeStyle = x.shadowColor = '#ff5b63'; x.lineWidth = s; x.shadowBlur = s * 1.6 * d; x.globalAlpha = 0.72;
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const bx = cx + sd * (r.hw * 1.1 + fs * 0.2 + i * s * 1.75); x.beginPath(); x.moveTo(bx + s * 0.75, r.y - s * 1.15); x.lineTo(bx - s * 0.75, r.y + s * 1.15); x.stroke(); }
-  const base = this.groundY + (this.floor - this.groundY) * (this.foot ? 0.62 : 0.46);
+  if (this.bare) return;
+  const low = this.o?.low ?? this.groundY, base = low + (this.floor - low) * (this.foot ? 0.62 : 0.46);
   this.greeting = strip(base, h * 0.05 + 24);
   const y = this.greeting.ctx; y.textAlign = 'center'; y.fillStyle = '#fff'; y.shadowColor = 'rgba(20,16,48,.8)'; y.shadowBlur = 10 * d; let px = Math.min(w * 0.056, h * 0.04); y.font = `700 ${px}px "Baloo 2"`; // câu dài thì thu chữ lại cho vừa một dòng
   const room = w * 0.9 / y.measureText(this.wish).width; if (room < 1) y.font = `700 ${px *= room}px "Baloo 2"`;
-  y.fillText(this.wish, cx, base + px * 0.2);
+  y.fillText(this.wish, w / 2, base + px * 0.2);
 };
 
 // Hai vòng nghiêng bắt chéo nhau
 Tree.prototype.orbit = function (ic, a, out) {
-  const R = Math.min(this.maxHW * 1.22, this.w / 2 - this.fs * 0.45), x = Math.cos(a) * R, z = Math.sin(a);
+  const R = Math.min(this.maxHW * 1.22, this.room / 2 - this.fs * 0.45), x = Math.cos(a) * R, z = Math.sin(a);
   out.x = this.cx + x;
   out.y = this.topY + (this.baseY - this.topY) * 0.55 + x * (ic.ring ? 0.5 : -0.5) + z * this.h * 0.045;
   out.z = z;
@@ -209,14 +212,19 @@ Tree.prototype.dotK = function () { return 0.55 + 0.45 * this.scale; };
 Tree.prototype.crownTop = function () { return { x: this.cx, y: this.topY - this.crownR * this.hat.sit, scale: this.crownR }; };
 Tree.prototype.crownAt = function (t, from) {
   const { w, cx, T } = this, lerp = (a, b, k) => a + (b - a) * k, v = eio(cl((t - 0.9) / 1.3)), u = eio(cl((t - T.crown) / (T.land - T.crown))), E = this.crownTop(), side = Math.min(w * 0.31, this.maxHW + this.crownR);
-  const S = { x: lerp(from.x, cx + side, v), y: lerp(from.y, this.floor * 0.155, v), scale: lerp(from.scale, Math.min(w * 0.1, this.floor * 0.07), v) }, q = k => (1 - u) * (1 - u) * S[k] + 2 * u * (1 - u) * (k === 'x' ? cx + side * 0.6 : this.floor * 0.02) + u * u * E[k];
+  const rest = this.o ? { x: cx, y: this.topY - this.crownR * 3, scale: this.crownR * 1.2 } : { x: cx + side, y: this.floor * 0.155, scale: Math.min(w * 0.1, this.floor * 0.07) }; // chỗ mũ chờ tên hiện xong
+  const S = { x: lerp(from.x, rest.x, v), y: lerp(from.y, rest.y, v), scale: lerp(from.scale, rest.scale, v) }, q = k => (1 - u) * (1 - u) * S[k] + 2 * u * (1 - u) * (k === 'x' ? lerp(cx, rest.x, 0.6) : this.o ? this.topY - this.crownR * 5 : this.floor * 0.02) + u * u * E[k];
   return { x: q('x'), y: q('y') + Math.sin(t * 2) * 3 * v * (1 - u), scale: lerp(S.scale, E.scale, u) * (t > T.land ? 1 + 0.18 * Math.exp(-(t - T.land) * 5) * Math.cos((t - T.land) * 16) : 1), v, u };
 };
 
 // from: chỗ vương miện đang đội trên đầu người xem. Bỏ trống khi vẽ ảnh để lưu, lúc đó vương miện đã ở trên ngọn
-Tree.prototype.draw = function (ctx, t, from) {
+Tree.prototype.draw = function (ctx, t, from) { this.drawSky(ctx, t); this.drawBody(ctx, t, from?.[0]); this.drawFront(ctx, t); };
+Tree.prototype.drawSky = function (ctx, t) {
+  const { w, h } = this; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(this.skyImg, 0, 0, w, h); this.aurora.draw(ctx, t, 0.95 * cl((t - 0.6) / 2.4)); this.back?.(ctx, t);
+};
+Tree.prototype.drawBody = function (ctx, t, from) {
   const { w, h, cx, T, fs } = this, grow = eio(cl((t - T.grow) / (T.grown - T.grow))), hT = this.baseY - this.topY, k = this.dotK();
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(this.skyImg, 0, 0, w, h); this.aurora.draw(ctx, t, 0.95 * cl((t - 0.6) / 2.4)); this.back?.(ctx, t);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const flash = t > T.land ? Math.exp(-(t - T.land) * 2.6) : 0, lit = cl((t - T.name) / 1.5) * (0.75 + 0.25 * cl((t - T.land) * 2)) + flash * 0.5;
   if (!this.halo) {
     this.halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -247,9 +255,9 @@ Tree.prototype.draw = function (ctx, t, from) {
   }
   ctx.restore();
 
-  const manA = cl((t - T.icons - 0.5) / 0.9);
+  const manA = this.bare ? 0 : cl((t - T.icons - 0.5) / 0.9);
   if (manA) {
-    const ms = Math.min(fs * 0.95, w * 0.085), x = Math.max(ms * 1.15, cx - this.maxHW * 0.78);
+    const ms = Math.min(fs * 0.95, w * 0.085), x = Math.max(ms * 1.15, cx - this.maxHW * (this.o ? 1.05 : 0.78));
     ctx.globalAlpha = 1; ctx.fillStyle = `rgba(40,36,80,${0.35 * manA})`; ctx.beginPath(); ctx.ellipse(x, this.groundY + ms * 0.62, ms * 0.8, ms * 0.14, 0, 0, TAU); ctx.fill();
     cloudStill(ctx, this.man, { x, y: this.groundY - ms * 0.42 + (1 - eo(manA)) * 8, scale: ms, ry: 0.35 + Math.sin(t * 0.6) * 0.12, rx: -0.05, t, d: this.d }, 2.5 * k, manA);
   }
@@ -264,13 +272,41 @@ Tree.prototype.draw = function (ctx, t, from) {
     const s = 0.72 + 0.28 * back(u); ctx.save(); ctx.globalAlpha = cl(u * 2.6); ctx.translate(cx, r.y); ctx.scale(s, s); ctx.drawImage(r.img, -r.W / 2, r.base - r.y - r.up, r.W, r.H); ctx.restore();
   });
 
-  const top = this.crownTop(); if (flash) glow(top.x, top.y, w * 0.5, w * 0.5, flash * 0.95);
+  const top = this.crownTop(); if (flash) glow(top.x, top.y, this.room * 0.5, this.room * 0.5, flash * 0.95);
   if (!from) cloudStill(ctx, this.crownPts, { ...top, scale: top.scale, ry: 0.2, rx: -0.28, rz: -0.16, t, d: this.d }, 2.6 * k, 1);
   else if (t > T.crown && t < T.land) for (let i = 1; i < 26; i++) { const p = this.crownAt(t - i * 0.018, from); dot(ctx, p.x + Math.sin(i * 9) * p.scale * 0.4, p.y + Math.cos(i * 7) * p.scale * 0.3 + i * 0.5, 2.4 * k, [255, 214, 120], 0.7 - i * 0.026); }
 
+};
+Tree.prototype.drawFront = function (ctx, t) { // tuyết rơi và lời chúc, nằm trên mọi cây
+  const { w, h, T } = this, k = this.dotK();
   for (const [a, b, s, ph] of this.flakes) dot(ctx, ((a + Math.sin(t * 0.5 + ph) * 0.02 + 1) % 1) * w, ((b + t * 0.035 * s) % 1.05) * h, s * 1.25 * k, [244, 247, 255], 0.75);
   const g = cl((t - T.greet) / 0.8);
   if (g) { ctx.globalAlpha = g; ctx.drawImage(this.greeting.img, 0, this.greeting.y + (1 - eo(g)) * 6, w, this.greeting.img.height / this.d); }
   ctx.globalAlpha = 1;
 };
+
+// Ô đất cho từng cây, theo thứ tự người đứng từ trái sang. Màn dọc ba người thì cây giữa đứng trước, hai cây kia lùi ra sau
+export function plots(n, w, H, foot) {
+  const low = H * (foot ? 0.79 : 0.76); if (w > H * 1.1 || n < 3) { const each = Math.min(w * 0.98 / n, H * 0.62); return Array.from({ length: n }, (_, i) => ({ cx: w / 2 + (i - (n - 1) / 2) * each, w: each * 0.95, top: H * 0.2, base: low - (n === 3 && i !== 1 ? H * 0.03 : 0) })); }
+  return [0.25, 0.5, 0.75].map((x, i) => i === 1 ? { cx: w / 2, w: w * 0.6, top: H * 0.47, base: low } : { cx: w * x, w: w * 0.47, top: H * 0.15, base: H * 0.45 });
+}
+// Chơi nhóm: mỗi người một cây trên cùng một bầu trời. Dùng như một Tree, thêm cay (từng cây) và front (cây đứng trước)
+class Grove {
+  constructor(opts, names) {
+    const { w, h, foot = 0 } = opts, H = h - foot, P = plots(names.length, w, H, foot), scale = (opts.scale ?? 1) * 0.6; this.w = w; this.cx = w / 2;
+    for (const p of P) Object.assign(p, { horizon: Math.min(...P.map(q => q.base)) - H * 0.02, low: Math.max(...P.map(q => q.base)) + H * 0.025 });
+    this.cay = names.map((name, i) => new Tree({ ...opts, scale, name, o: P[i], bare: i > 0, progressive: true })); if (!opts.progressive) this.prepare();
+  }
+  prepare(budget = Infinity) {
+    const end = performance.now() + budget; for (const c of this.cay) if (!c.prepare(Math.max(0, end - performance.now()))) return false;
+    if (!this.T) { // cả nhóm chung một nhịp, theo cây nhiều tầng nhất
+      const slow = this.cay.reduce((a, c) => c.T.nameEnd > a.T.nameEnd ? c : a); this.T = slow.T; for (const c of this.cay) c.T = { ...slow.T, step: c.T.step };
+      this.order = [...this.cay].sort((a, b) => a.baseY - b.baseY); this.front = this.order.at(-1); this.groundY = this.front.groundY; this.topY = Math.min(...this.cay.map(c => c.topY)); this.baseY = this.front.baseY;
+    }
+    return true;
+  }
+  half(y) { return Math.max(0, ...this.cay.map(c => y < c.topY || y > c.groundY ? 0 : Math.abs(c.cx - this.cx) + c.half(Math.min(y, c.baseY)))); }
+  draw(ctx, t, from) { const [a] = this.cay; a.back = this.back; a.drawSky(ctx, t); for (const c of this.order) c.drawBody(ctx, t, from?.[this.cay.indexOf(c)]); a.drawFront(ctx, t); }
+}
+export const plant = opts => { const names = splitNames(opts.name); return names.length > 1 ? new Grove(opts, names) : new Tree(opts); };
 export { Tree };

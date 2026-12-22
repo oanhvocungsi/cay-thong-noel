@@ -1,9 +1,9 @@
 // Ảnh dọc 9:16 để lưu: vẽ lại cả cây, tên, má hồng và lời chúc, không chụp màn hình
-import { Tree } from './tree.js';
+import { plant } from './tree.js';
 export const inApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
 export async function makeCard(name, wish, hat) {
   const w = 360, h = 640, d = 3, c = document.createElement('canvas'); c.width = w * d; c.height = h * d;
-  const x = c.getContext('2d'), tree = new Tree({ name, wish, hat, w, h, d, progressive: true });
+  const x = c.getContext('2d'), tree = plant({ name, wish, hat, w, h, d, progressive: true });
   while (!tree.prepare(5)) await new Promise(requestAnimationFrame);
   x.scale(d, d); tree.draw(x, tree.T.end + 1);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Không tạo được ảnh')), 'image/png'));

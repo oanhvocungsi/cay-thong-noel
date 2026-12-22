@@ -5,6 +5,9 @@ import { allLetters, myTree } from './cloud.js';
 import { ending } from './ending.js';
 import { MuaAnh, moiChiaSe, taiDs } from './mua-anh.js';
 import { cayAnh } from './cay-anh.js';
+import { catAnh } from './cat-anh.js';
+import { khungTuyet } from './khung-tuyet.js';
+import { goiNhom } from './loi.js';
 import { MUA_ANH } from '../noi-dung.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
 
@@ -58,7 +61,6 @@ export class Journey extends Story {
     this.hint.hidden = true;
     if (story) this.w.sound.byFire({ reading: !!this.letter });
     else this.w.sound.quiet(false);
-    document.querySelector('#tune').hidden = story || this.w.sound.list.length < 2;
     this.tabs.hidden = false;
     this.mark(album ? 0 : story && this.letter ? 2 : story ? -1 : 1);
     if (album) {
@@ -92,12 +94,12 @@ export class Journey extends Story {
   }
 
   makeWish() {
-    const form = panel(C.hoiUoc), wish = field(C.uoc, limits.wish, true);
+    const form = panel(goiNhom(C.hoiUoc, this.w.name)), wish = field(C.uoc, limits.wish, true);
     wish.input.value = this.wish;
     wish.count();
     const row = el('div', 'post-actions');
     row.append(el('button', '', C.gap), button(C.sau, () => this.send(), 'later'));
-    form.append(wish.group, row);
+    form.append(wish.group, row); khungTuyet(form, this.w.calm);
     form.onsubmit = async e => {
       e.preventDefault();
       const value = wish.input.value.trim();
@@ -132,17 +134,19 @@ export class Journey extends Story {
     this.switchTo('story');
     this.present('mail', sendMail(() => this.finale()));
   }
-  // Gửi thư xong: ảnh cười tươi nhất hóa thành cây thông, rồi mới tới cảnh kết. Không có ảnh hoặc máy không vẽ được thì vào thẳng cảnh kết
+  // Gửi thư xong: chọn một tấm ảnh, vẽ viền cắt ra, hình đó treo đầy cây thông, rồi mới tới cảnh kết. Không có ảnh hoặc máy không vẽ được 3D thì vào thẳng cảnh kết
   finale() {
-    const best = this.album.best || this.w.photos.shots[0]; let show = null;
-    if (best) try { show = cayAnh({ shot: best, name: this.w.name, sound: this.w.sound, calm: this.w.calm, xong: () => this.ketThuc() }); } catch (e) { console.warn('Bỏ qua cảnh ảnh hóa cây:', e); }
-    this.root.classList.add('toi');
+    const { shots } = this.w.photos; this.root.classList.add('toi');
+    if (!shots.length || !document.createElement('canvas').getContext('webgl2')) return this.ketThuc();
+    this.tabs.hidden = true; this.present('cat', catAnh({ shots, best: this.album.best, calm: this.w.calm, xong: hinh => this.treoCay(hinh) }));
+  }
+  treoCay(hinh) {
+    let show = null; try { show = cayAnh({ hinh, name: this.w.name, sound: this.w.sound, calm: this.w.calm, xong: () => this.ketThuc() }); } catch (e) { console.warn('Bỏ qua cảnh treo hình lên cây:', e); }
     if (!show) return this.ketThuc();
-    this.w.sound.rest(true); this.tabs.hidden = true; document.querySelector('#tune').hidden = true;
-    this.present('cay', show);
+    this.w.sound.rest(true); this.present('cay', show);
   }
   ketThuc() { // cảnh kết, nhạc vẫn chạy. Dưới lời chúc là hộp thư người khác gửi cho bạn
-    this.w.sound.rest(false); this.tabs.hidden = true; document.querySelector('#tune').hidden = this.w.sound.list.length < 2;
+    this.w.sound.rest(false); this.tabs.hidden = true;
     const shots = this.w.photos.shots, list = taiDs(); let share = { mo: () => {} };
     const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), ['Xem lại ảnh', () => this.switchTo('photos'), 'later'], ['Chơi lại', () => this.w.again?.(), 'later']],
       { hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
