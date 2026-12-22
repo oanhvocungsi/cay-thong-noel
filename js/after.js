@@ -134,12 +134,12 @@ export class Journey extends Story {
   finale() { // cảnh kết, nhạc vẫn chạy. Dưới lời chúc là hộp thư người khác gửi cho bạn
     this.w.sound.quiet(false); this.tabs.hidden = true;
     const shots = this.w.photos.shots, list = taiDs(); let share = { mo: () => {} };
-    const end = ending(this.w.name, [['Cây thư của tôi', () => end.openMail(), 'warm'], ...(shots.length ? [[MUA_ANH.nut, () => share.mo()]] : []), ['Xem lại ảnh', () => this.switchTo('photos')], ['Chơi lại', () => this.w.again?.(), 'later']],
+    const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), ['Xem lại ảnh', () => this.switchTo('photos'), 'later'], ['Chơi lại', () => this.w.again?.(), 'later']],
       { hat: this.w.hat || 'santa', calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
-    // Mưa ảnh: ảnh người chơi trước rơi xuống lúc lời chúc hiện; xong lời chúc thì mời chia sẻ ảnh của mình
-    const rain = new MuaAnh(end, { calm: this.w.calm, toast: (t, s) => this.w.toast(t, s) }), done = parseFloat(end.querySelector('.post-actions')?.style.getPropertyValue('--d')) || 8;
+    // Mưa ảnh: ảnh người chơi trước rơi xuống lúc lời chúc hiện; nút Chia sẻ ảnh mở khung chọn ảnh của mình
+    const rain = new MuaAnh(end, { calm: this.w.calm, toast: (t, s) => this.w.toast(t, s) });
     setTimeout(() => list.then(items => rain.start(items)), this.w.calm ? 0 : 5600);
-    share = moiChiaSe(end, { shots, name: this.w.name, delay: done, rain, toast: (t, s) => this.w.toast(t, s) });
+    share = moiChiaSe(end, { shots, name: this.w.name, rain, toast: (t, s) => this.w.toast(t, s) });
     this.present('end', end);
   }
 

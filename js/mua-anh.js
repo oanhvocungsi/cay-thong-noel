@@ -1,5 +1,5 @@
 // Mưa ảnh ở cảnh kết: ảnh người chơi trước chia sẻ rơi xuống sau lời chúc. Chạm vào ảnh để xem to, thả tim.
-// Cuối cảnh mời người xem chia sẻ một tấm ảnh trong hành trình (dây ảnh, ảnh chụp chung) kèm vài lời.
+// Nút Chia sẻ ảnh ở cảnh kết mở khung chọn một tấm ảnh trong hành trình (dây ảnh, ảnh chụp chung) kèm vài lời.
 import { anhDs, anhGui, anhTai, anhTim, anhXem, anhXoa, anhUrl, anhCuaMinh } from './cloud.js';
 import { MUA_ANH as M } from '../noi-dung.js';
 
@@ -58,16 +58,11 @@ export class MuaAnh {
   }
 }
 
-// Mời chia sẻ: thẻ nhỏ hiện sau lời chúc, chọn ảnh rồi viết vài lời
-export function moiChiaSe(box, { shots, name, delay = 0, rain, toast }) {
+// Chia sẻ ảnh: chọn ảnh rồi viết vài lời
+export function moiChiaSe(box, { shots, name, rain, toast }) {
   if (!shots.length) return { mo: () => {} };
-  const card = el('div', 'mua-moi'); card.style.setProperty('--d', delay + 's');
-  card.append(el('p', 'moi', M.moi), el('p', 'phu', M.moiPhu));
-  const row = el('div', 'mua-nut'); row.append(nut(M.chon, () => mo(), 'warm'), nut(M.deSau, () => card.remove(), 'quiet')); card.append(row);
-  const host = box.querySelector('.post-actions'); // nằm ngay trên hàng nút, theo dòng bố cục nên không đè lên gì
-  if (host) host.prepend(card); else box.append(card);
   function mo() {
-    card.remove(); box.querySelector('.mua-gui')?.remove();
+    box.querySelector('.mua-gui')?.remove();
     const sheet = el('div', 'mua-gui'), panel = el('div', 'khung'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', M.tieuDe);
     const thumbs = el('div', 'thumbs'); let pick = shots.reduce((b, s, i) => (s.smile || 0) > (shots[b].smile || 0) ? i : b, 0);
     shots.forEach((s, i) => { const b = nut('', () => { pick = i; mark(); }), c = el('canvas'), h = 132, w = Math.round(h * s.c.width / s.c.height); c.width = w; c.height = h; c.getContext('2d').drawImage(s.c, 0, 0, w, h); b.append(c); if (s.label) b.setAttribute('aria-label', s.label); thumbs.append(b); });

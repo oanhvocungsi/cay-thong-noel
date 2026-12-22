@@ -22,12 +22,12 @@ const T = { sky: 1.2, sun: 1.6, town: 2.2, lamps: 4, folk: 4.6, line1: 5.8 }, ST
 const words = (box, text, at, step) => { let i = 0; for (const line of text.split('\n')) { const row = el('div', 'ln'); for (const w of line.split(' ')) { const s = el('span', '', w); s.style.setProperty('--d', (at + i++ * step).toFixed(2) + 's'); row.append(s, ' '); } box.append(row); } return at + (i - 1) * step; };
 
 // mail: { load, onReply, onShare, ma } để hiện hộp thư dưới lời chúc
-export function ending(name, actions, { hat = 'santa', calm = false, hour = new Date().getHours(), mail } = {}) {
-  const { scene, text } = greet(hour, name), night = scene === 'toi' || scene === 'khuya';
+export function ending(name, actions, { hat = 'santa', calm = false, date = new Date(), hour = date.getHours(), mail } = {}) {
+  const { scene, text, head = LINE1 } = greet(hour, name, date), night = scene === 'toi' || scene === 'khuya';
   const flat = text.replace(/\n/g, ' '), box = el('section', `ending ${scene}${calm ? ' fast' : ''}`), c = el('canvas'), say = el('h2', 'falling'), row = el('div', 'post-actions');
-  c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', LINE1 + ' ' + flat);
+  c.setAttribute('aria-hidden', 'true'); say.tabIndex = -1; say.setAttribute('aria-label', head + ' ' + flat);
   const l1 = el('div', 'l1'), l2 = el('div', 'l2'); l1.setAttribute('aria-hidden', 'true'); l2.setAttribute('aria-hidden', 'true');
-  const line2 = words(l1, LINE1, T.line1, STEP1) + 0.35, done = words(l2, text, line2, STEP2) + 0.7; say.append(l1, l2);
+  const line2 = words(l1, head, T.line1, STEP1) + 0.35, done = words(l2, text, line2, STEP2) + 0.7; say.append(l1, l2);
   row.style.setProperty('--d', done + 's');
   row.append(...actions.map(([label, f, cls]) => button(label, f, cls)));
   box.append(c, say);
@@ -35,10 +35,9 @@ export function ending(name, actions, { hat = 'santa', calm = false, hour = new 
   if (mail) {
     const got = mail.load().catch(() => ({ letters: [], failed: true })), mb = new Mailbox({ get village() { return v; } }, box, calm);
     box.openMail = async () => { const r = await got; mb.open({ name, letters: r.letters, failed: r.failed, onStart: () => {}, start: M.quay, onReply: mail.onReply, ...(mail.ma && { empty: M.chuaCo.replace('{mã}', mail.ma), share: () => shareCode(mail.ma, s => mb.toast(s)), shareLabel: M.chiaSe }) }); };
-    const call = button('', () => box.openMail(), 'mail-call');
-    call.append(el('span', 'icon', '📬'), el('span', '', M.goi)); call.style.setProperty('--d', done + 's');
-    got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) call.append(el('b', '', M.moi.replace('{số}', n))); });
-    box.append(call);
+    const call = button(M.nut, () => box.openMail(), 'thu'); call.setAttribute('aria-label', M.goi);
+    got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) { call.append(el('b', '', n)); call.setAttribute('aria-label', M.goi + ', ' + M.moi.replace('{số}', n)); } });
+    row.prepend(call);
   }
   box.append(row);
 
@@ -47,10 +46,15 @@ export function ending(name, actions, { hat = 'santa', calm = false, hour = new 
     W = innerWidth; H = innerHeight; const d = pixelRatio(W, H, devicePixelRatio); c.width = W * d; c.height = H * d;
     x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); v = new Village(W, H, d, { noSky: true });
     const g = x.createLinearGradient(0, 0, 0, v.hz); SKY[scene].forEach((s, i) => g.addColorStop(i / 2, s)); sky = g;
-    fx = new Effects(); fx.resize(W, H, Math.min(W, H * 0.56)); fx.calm = calm; au = night ? new Aurora(W, v.hz) : null; readyFolk();
+    fx = new Effects(); fx.resize(W, H, Math.min(W, H * 0.56)); fx.calm = calm; au = night ? new Aurora(W, v.hz) : null; readyFolk(); if (box.isConnected) fitText();
   };
+  // Lời chúc nằm gọn trong khoảng trời phía trên ngọn cây, dài quá thì chữ nhỏ lại chứ không đè lên cây
+  function fitText() {
+    if (!v?.big) return; const top = v.big.by - v.big.s - Math.min(W, H * 0.56) * 0.06; box.style.setProperty('--ngon', Math.round(top) + 'px');
+    for (let k = 1; k > 0.62; k -= 0.06) { say.style.setProperty('--co', k.toFixed(2)); if (l1.offsetHeight + l2.offsetHeight + 12 <= say.clientHeight) break; }
+  }
   let fitAt = 0; const onResize = () => { cancelAnimationFrame(fitAt); fitAt = requestAnimationFrame(fit); }; // kéo đổi cỡ cửa sổ chỉ dựng lại làng một lần mỗi khung
-  fit(); addEventListener('resize', onResize);
+  fit(); addEventListener('resize', onResize); document.fonts?.ready.then(fitText);
   const raw = () => (performance.now() - start) / 1000, age = () => raw() + skip;
   box.addEventListener('pointerdown', e => { if (!e.target.closest('button')) skip = Math.max(skip, done - raw()); });
   if (calm) skip = done;
@@ -89,6 +93,6 @@ export function ending(name, actions, { hat = 'santa', calm = false, hour = new 
     }
     if (t > T.folk) { fx.fly(x, t - T.folk - 0.5); fx.shower = calm ? 0 : 0.35 * quality.density; fx.drawFire(x, dt); }
   };
-  requestAnimationFrame(frame);
+  requestAnimationFrame(() => { fitText(); requestAnimationFrame(frame); });
   return box;
 }

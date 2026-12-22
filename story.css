@@ -194,15 +194,10 @@
 .tree-code { margin: 4px auto 8px; padding: 6px 22px; width: fit-content; border: 2px dashed #ffd27a; border-radius: 14px; color: #ffe08a; font: 400 clamp(30px, 8vw, 42px)/1.2 "Cherry Bomb One", system-ui, sans-serif; letter-spacing: .02em; }
 .post-field .who { display: block; margin-top: 4px; color: #ffe08a; font-size: 15px; }
 
-/* ---- Hộp thư dưới lời chúc ở cảnh kết: bấm vào thì khung hình kéo lại gần cây thông */
+/* ---- Hộp thư ở cảnh kết: bấm vào thì khung hình kéo lại gần cây thông */
 .ending canvas { transform-origin: var(--mt-o, 50% 50%); transition: transform 1.8s cubic-bezier(.65, 0, .35, 1); }
 .ending.mt-zoom canvas { transform: scale(var(--mt-z)); }
-.ending.mt-zoom > :is(h2, .mail-call, .post-actions) { visibility: hidden; }
-.mail-call { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; max-width: min(520px, 100%); min-height: 0; padding: 8px 18px; border: 1px solid #ffe08a88; border-radius: 22px; background: #2b1838cc; color: #fff3d8; font: 400 clamp(19px, 4.6vw, 26px)/1.25 "Patrick Hand", cursive; white-space: normal; box-shadow: 0 8px 26px #1d0b2b99; opacity: 0; animation: light-in .6s var(--d) forwards; }
-.mail-call .icon { --r: 9deg; display: block; font-size: 30px; line-height: 1; animation: env-swing 2.4s ease-in-out infinite; }
-.mail-call b { padding: 2px 12px; border-radius: 999px; background: #e2343f; color: #fff; font: 700 14px/1.5 "Baloo 2", system-ui, sans-serif; }
-.mail-call:active { transform: scale(.97); }
-.ending.fast .mail-call { animation-delay: 0s !important; animation-duration: .01s !important; }
+.ending.mt-zoom > :is(h2, .post-actions) { visibility: hidden; }
 
 /* ---- Mở web lần sau: bảng chọn muốn đi đâu */
 .ret-menu { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; padding: var(--top, 16px) 18px var(--bottom, 16px); background: radial-gradient(ellipse at 50% 55%, #1d0b2b66, #1d0b2bcc); animation: light-in .6s both; }
@@ -217,22 +212,22 @@
 #ma-note { margin: 0; font-size: 14px; line-height: 1.35; color: #e4d9ee; }
 #ma-note.bad { color: #ffc2b5; font-weight: 700; }
 #ma-note.ok { color: #b9f2c9; font-weight: 700; }
-/* Cảnh kết xếp theo hàng: lời chúc trên cùng, hộp thư và nút ở dưới, không bao giờ đè nhau */
-.ending { grid-template-rows: 1fr auto auto; align-content: stretch; padding-top: calc(max(var(--top, 0px), 10px) + 46px); }
-#world .ending h2.falling { position: static; align-self: start; margin-top: 3vh; padding: 0 2px; }
-@media (max-height: 700px) { .falling .l1 { font-size: clamp(24px, 6vw, 34px); margin-bottom: 8px; } .falling .l2 { font-size: clamp(18px, 4.4vw, 22px); line-height: 1.35; } .ending { gap: 10px; } }
+/* Cảnh kết: lời chúc nằm trong khoảng trời phía trên ngọn cây (--ngon tính trong ending.js), nút ở dưới gốc, cây thông luôn hiện trọn. Màn ngang thì chữ và nút dồn sang trái */
+#world .ending h2.falling { --tren: calc(max(var(--top, 0px), 10px) + 50px); top: var(--tren); height: calc(var(--ngon, 45vh) - var(--tren) - 14px); display: grid; align-content: center; z-index: 1; pointer-events: none; /* đứng trên lớp ảnh rơi */ }
+.falling .l1 { font-size: calc(clamp(28px, 7.4vw, 44px) * var(--co, 1)); margin-bottom: 6px; } .falling .l2 { font-size: calc(clamp(21px, 5.3vw, 28px) * var(--co, 1)); line-height: 1.38; }
+@media (min-aspect-ratio: 11/10) {
+  .ending { --cao: max(42vh, 190px); } #world .ending h2.falling { left: 4vw; right: auto; width: min(34vw, 460px); height: var(--cao); padding: 0; text-align: left; align-content: end; }
+  .falling .l2 { margin: 0; }
+  #world .ending > .post-actions { position: absolute; left: 4vw; top: calc(max(var(--top, 0px), 10px) + 50px + var(--cao) + 16px); width: min(36vw, 480px); justify-content: start; }
+}
 .falling .l2 .ln { display: block; }
 .ending:is(.sang, .trua, .chieu) .falling .l2 { text-shadow: 0 1px 3px #1a0a24, 0 0 16px #1a0a24d9; }
 /* Mưa ảnh ở cảnh kết: ảnh người chơi trước rơi phía sau lời chúc, chạm để xem to và thả tim */
 .mua { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-#world .ending > :is(h2, .mail-call, .post-actions) { position: relative; z-index: 1; }
-#world .ending h2.falling { position: relative; pointer-events: none; } /* đứng trên lớp ảnh rơi */
-@media (max-height: 480px) {
-  #world .ending h2.falling { top: auto; }
-  .ending .mail-call { min-height: 48px; }
-  .ending { overflow-y: auto; }
-}
-.ending.mt-zoom :is(.mua, .mua-moi) { visibility: hidden; }
+.ending .post-actions { position: relative; z-index: 1; gap: 6px 10px; width: min(100%, 440px); } .ending .post-actions .thu { background: #2b1838e6; color: #fff3d8; box-shadow: inset 0 0 0 1.5px #ffe08a88, 0 6px 18px #1d0b2b66; }
+.ending .post-actions :is(.thu, .khoe) { flex: 1 1 40%; min-height: 54px; padding: 8px 10px; border-radius: 27px; } .ending .post-actions .later { min-height: 40px; padding: 6px 12px; text-shadow: 0 1px 6px #1a0a24, 0 0 2px #1a0a24; }
+.ending .thu { position: relative; } .ending .thu b { position: absolute; right: 6px; top: -10px; min-width: 26px; padding: 0 7px; border-radius: 999px; background: #e2343f; color: #fff; font: 700 15px/26px "Baloo 2", system-ui, sans-serif; box-shadow: 0 2px 8px #1a0a2480; }
+.ending.mt-zoom .mua { visibility: hidden; }
 .pola { position: absolute; left: var(--x); top: 0; width: clamp(78px, 12vmin, 124px); min-height: 0; padding: 5px 5px 20px; border: 0; border-radius: 3px; background: #fffaf0; color: #5a3a2a; box-shadow: 0 6px 18px #1a0a2466; pointer-events: auto; translate: 0 -130%; animation: roi var(--dur) linear forwards; }
 .pola.ngang { width: clamp(118px, 19vmin, 190px); } /* ảnh ngang chụp trên máy tính: khung rộng ra, không cắt ảnh */
 .pola img { display: block; width: 100%; height: auto; min-height: 60px; border-radius: 2px; background: #e8dcc8; }
@@ -249,22 +244,13 @@
 .pola-to .loi { margin: 0; font: 400 22px/1.25 "Patrick Hand", cursive; overflow-wrap: anywhere; }
 .pola-to .ten { margin: 4px 0 0; font: 400 17px/1.2 "Patrick Hand", cursive; opacity: .8; }
 .pola-to .nhan { display: inline-block; margin: 6px 0 0; padding: 2px 10px; border-radius: 999px; background: #ffd66b; color: #3a1d08; font: 700 13px/1.4 "Baloo 2", system-ui, sans-serif; }
-:is(.mua-xem, .mua-moi, .mua-gui) .mua-nut { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+:is(.mua-xem, .mua-gui) .mua-nut { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .mua-xem .tim { min-width: 92px; font-size: 18px; } .mua-xem .tim.pop { animation: tim-pop .4s cubic-bezier(.34, 1.6, .64, 1); }
 @keyframes pola-in { from { opacity: 0; scale: .9; rotate: 4deg; } }
 @keyframes tim-pop { 50% { scale: 1.18; } }
-/* Thẻ mời chia sẻ, hiện sau khi lời chúc rơi xong */
-.post-actions:has(> .mua-moi) > button { display: none; } /* thẻ mời chiếm chỗ hàng nút, chọn xong thì nút hiện lại */
-.mua-moi { flex-basis: 100%; order: -1; justify-self: center; width: min(100%, 380px); margin: 0 auto 4px; padding: 12px 16px; display: grid; gap: 6px; text-align: center; border: 1px solid #ffe08a88; border-radius: 22px; background: #2b1838f2; box-shadow: 0 10px 30px #0007; color: #fff3d8; visibility: hidden; animation: moi-in .6s var(--d) cubic-bezier(.23, 1, .32, 1) forwards; }
-.mua-moi .moi { margin: 0; font: 400 19px/1.2 "Cherry Bomb One", system-ui, sans-serif; color: #ffe08a; }
-.mua-moi .phu { margin: 0 0 4px; font: 600 14px/1.4 "Baloo 2", system-ui, sans-serif; }
-@media (max-height: 800px) { .mua-moi .phu { display: none; } .mua-moi { gap: 8px; padding: 10px 14px; } }
-@keyframes moi-in { from { visibility: visible; opacity: 0; transform: translateY(12px); } to { visibility: visible; opacity: 1; transform: none; } }
-.ending.fast .mua-moi { animation-delay: 0s !important; animation-duration: .01s !important; }
 @media (prefers-reduced-motion: reduce) {
   /* .fireside đã tắt hoạt ảnh nên cần hiện ngay trạng thái cuối. */
-  .ending.fast .falling .ln span, .ending.fast .mail-call, .ending.fast .post-actions { opacity: 1; }
-  .ending.fast:not(.mt-zoom) .mua-moi { visibility: visible; }
+  .ending.fast .falling .ln span, .ending.fast .post-actions { opacity: 1; }
 }
 /* Khung chọn ảnh và viết lời */
 .mua-gui { display: grid; place-items: end center; }

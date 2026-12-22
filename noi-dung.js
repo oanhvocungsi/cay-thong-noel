@@ -159,6 +159,11 @@ export const CHAO_GIO = [
   [17, 'toi', 'Tối rồi nè {tên}, về nhà ăn cơm ấm bụng với cả nhà nha! Hôm nay bạn vất vả rồi, giờ thả lỏng, cười thật nhiều vào nghen. Giáng sinh an lành, thương bạn nhiều lắm á!'],
   [22, 'khuya', 'Khuya rồi nè, ngủ ngon nha {tên}. Cùng vào thế giới mộng mơ chơi tiếp nha, cho dev tụi mình vào với nhaa =] hehe']
 ];
+// Riêng ngày 25/12: câu này thay cho lời chào theo giờ, và 'dau' thay cho dòng "Đến đây là phải kết thúc rồi!"
+export const CHUC_NOEL = {
+  ngay: 25, thang: 12, dau: 'Giáng sinh vui vẻ nha {tên}!',
+  loi: 'Hôm nay là ngày của những cái ôm. Nhớ ăn món thật ngon, nhắn cho người mình thương một câu, rồi cười thật nhiều nghen!'
+};
 export const GUI_MA = {
   maNhan: 'Mã cây của người nhận', guiCho: 'Gửi cho: {tên}', khongCo: 'Chưa có cây nào mang mã này.', daGui: 'Thư đã treo lên cây của {tên} rồi!',
   luuY: 'Chỉ chủ cây đọc được thư này.', guiTiep: 'Viết thư khác'
@@ -177,7 +182,7 @@ export const MA_TEN = {
 };
 // Hộp thư dưới lời chúc ở cảnh kết
 export const HOP_THU = {
-  goi: 'Có những lời yêu thương gửi tới bạn nè', moi: '{số} thư mới', quay: 'Quay lại',
+  goi: 'Có những lời yêu thương gửi tới bạn nè', nut: '📬 Thư gửi bạn', moi: '{số} thư mới', quay: 'Quay lại',
   chuaCo: 'Chưa có thư từ bạn bè. Gửi mã "{mã}" cho mọi người nhé!', chiaSe: 'Gửi mã cho bạn bè'
 };
 // Mở web lần sau: hỏi muốn đi đâu
@@ -195,9 +200,7 @@ export const TRINH_DUYET = {
 };
 // Mưa ảnh ở cảnh kết: người chơi chia sẻ một tấm ảnh trong hành trình, rơi xuống cho người chơi sau
 export const MUA_ANH = {
-  moi: '📸 Chia sẻ niềm vui nhé?',
-  moiPhu: 'Gửi một tấm ảnh trong hành trình kèm vài lời, ảnh sẽ rơi xuống cho mọi người chơi sau.',
-  nut: '📸 Chia sẻ ảnh', chon: 'Chọn ảnh', deSau: 'Để sau',
+  nut: '📸 Chia sẻ ảnh', deSau: 'Để sau',
   tieuDe: 'Chọn tấm ảnh bạn thích nhất', loi: 'Viết vài lời dễ thương…', ten: 'Tên hiện dưới ảnh',
   luuY: 'Ảnh hiện công khai cho người chơi sau. Bạn xóa được bất cứ lúc nào.',
   gui: 'Gửi ảnh', dangGui: 'Đang gửi…', xong: 'Ảnh của bạn đã bay vào mưa ảnh! Người chơi sau sẽ thấy nè 💖',

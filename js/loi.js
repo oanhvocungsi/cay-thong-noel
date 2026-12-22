@@ -1,10 +1,12 @@
 // Chọn câu chữ theo dữ liệu. Không đụng tới trình duyệt nên kiểm tra được bằng node
-import { CHAO_GIO, TAI_BUT, KY_NGUOI_TUYET, SAO_GIAY } from '../noi-dung.js';
+import { CHAO_GIO, CHUC_NOEL, TAI_BUT, KY_NGUOI_TUYET, SAO_GIAY } from '../noi-dung.js';
 import { unlocked } from './keepsakes.js';
 
-export function greet(hour, name) {
+// Bầu trời luôn theo giờ. Đúng ngày 25/12 thì đổi sang lời chúc Giáng sinh, có thêm dòng đầu riêng
+export function greet(hour, name, date) {
   const h = ((hour % 24) + 24) % 24, row = h < 5 ? CHAO_GIO.at(-1) : [...CHAO_GIO].reverse().find(([from]) => h >= from);
-  return { scene: row[1], text: row[2].replaceAll('{tên}', name) };
+  const noel = date?.getDate() === CHUC_NOEL.ngay && date.getMonth() + 1 === CHUC_NOEL.thang, ten = s => s.replaceAll('{tên}', name);
+  return noel ? { scene: row[1], head: ten(CHUC_NOEL.dau), text: ten(CHUC_NOEL.loi) } : { scene: row[1], text: ten(row[2]) };
 }
 export function postscript(s = {}) {
   if (s.tui?.mat != null) return TAI_BUT.keo;

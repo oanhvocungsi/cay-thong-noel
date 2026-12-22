@@ -8,6 +8,12 @@ test('câu chào đổi đúng mốc giờ', () => {
   assert.deepEqual([0, 4, 5, 9, 10, 12, 13, 16, 17, 21, 22, 23].map(at), ['khuya', 'khuya', 'sang', 'sang', 'trua', 'trua', 'chieu', 'chieu', 'toi', 'toi', 'khuya', 'khuya']);
   assert.ok(greet(8, 'Na').text.includes('Na') && !greet(8, 'Na').text.includes('{tên}'));
 });
+test('đúng ngày 25/12 thì chúc Giáng sinh, hôm khác theo giờ như cũ', () => {
+  const o = (d, h) => greet(h, 'Na', new Date(2026, 11, d, h));
+  for (const h of [0, 8, 12, 15, 19, 23]) { assert.match(o(25, h).head, /Giáng sinh vui vẻ nha Na/); assert.equal(o(25, h).scene, greet(h, 'Na').scene); }
+  for (const d of [24, 26]) { assert.equal(o(d, 12).head, undefined); assert.match(o(d, 12).text, /Trưa/); }
+  assert.equal(greet(12, 'Na', new Date(2026, 10, 25, 12)).head, undefined);
+});
 test('tái bút lấy dòng đầu tiên khớp', () => {
   assert.match(postscript({ tui: { mat: 3 }, nut: 2 }), /Kẹo/);
   assert.match(postscript({ nut: 2.5, chung: false }), /Tò mò/);
