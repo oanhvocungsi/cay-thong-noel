@@ -1,5 +1,5 @@
 // Chụp ảnh trong lúc chơi: nhắc tạo dáng, đếm 3 giây, chụp trọn màn hình, chớp sáng, ảnh thu nhỏ bay vào túi thư đỏ ở góc. Ảnh chỉ nằm trong bộ nhớ của trang
-export const LEAD = 1, COUNT = 3, SHOT = LEAD + COUNT, DONE = SHOT + 1.15, PW = 540, PH = 720; // giây: đọc lời nhắc, rồi đếm 3 2 1
+export const LEAD = 1, COUNT = 3, SHOT = LEAD + COUNT, DONE = SHOT + 1.15, PW = 720, PH = 960; // giây: đọc lời nhắc, rồi đếm 3 2 1
 const BAG = '<svg viewBox="0 0 100 100"><path d="M20 40h60l8 46q0 8-8 8H20q-8 0-8-8z" fill="#d8283c"/><path d="M12 80q38 12 76 0l0 6q0 8-8 8H20q-8 0-8-8z" fill="#a5142c"/><path d="M22 18q28 12 56 0l4 24q-32 9-64 0z" fill="#e8394b"/><path d="M17 36h66v12H17z" fill="#fff"/><path d="M50 56l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#ffd27a"/></svg>';
 export class Photos {
   constructor(sound, calm) {

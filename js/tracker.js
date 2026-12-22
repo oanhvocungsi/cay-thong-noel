@@ -26,6 +26,16 @@ export class Tracker {
     // Giới hạn nhận diện trên luồng chính để còn thời gian vẽ giữa hai lần nhận diện.
     return performance.now() - (this.sentAt ?? -100) >= (this.w ? 28 : 65);
   }
+  // Camera quay nét để chụp ảnh đẹp, còn nhận diện chỉ cần bản thu nhỏ (cạnh dài 640) nên không chậm đi
+  small(video) {
+    const k = 640 / Math.max(video.videoWidth, video.videoHeight), w = Math.round(video.videoWidth * k), h = Math.round(video.videoHeight * k);
+    if (k < 1) try {
+      const c = this.mini ||= new OffscreenCanvas(w, h), x = this.miniX ||= c.getContext('2d', { alpha: false });
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      x.drawImage(video, 0, 0, w, h); return c.transferToImageBitmap();
+    } catch { /* máy cũ thì gửi nguyên cỡ */ }
+    return createImageBitmap(video);
+  }
   async send(what, video) {
     if (!this.ready[what] || !this.canSend(video)) return false;
     this.source = video.srcObject;
@@ -33,7 +43,7 @@ export class Tracker {
     this.sentAt = performance.now();
     this.busy = true;
     if (!this.w) { if (!this.run) { this.busy = false; return false; } try { this.done({ what, ...this.run(what, video) }); } catch (e) { this.done({ what, error: String(e) }); } return true; }
-    try { const image = await createImageBitmap(video); if (this.w) this.w.postMessage({ what, image }, [image]); else { image.close(); this.busy = false; } } catch { this.busy = false; }
+    try { const image = await this.small(video); if (this.w) this.w.postMessage({ what, image }, [image]); else { image.close(); this.busy = false; } } catch { this.busy = false; }
     return true;
   }
 }
