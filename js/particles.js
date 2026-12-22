@@ -84,7 +84,7 @@ export class Cloud {
   put(side, v) { this.u['at' + side].value.set(v.x, v.y, v.scale); setRot(this.u['rot' + side].value, v); }
   set(o) { for (const k in o) this.u[k].value = o[k]; }
   twin(scene) { // dùng chung điểm hạt, chỉ khác chỗ đặt, để vẽ cho người thứ hai, thứ ba
-    const c = Object.create(Cloud.prototype); c.g = this.g; c.u = Object.fromEntries(Object.entries(this.u).map(([k, { value: v }]) => [k, { value: v?.clone ? v.clone() : v }])); c.u.res = this.u.res; c.u.dpr = this.u.dpr; c.mesh = new THREE.Points(this.g, material(c.u, MORPH)); c.mesh.frustumCulled = false; c.mesh.visible = false; scene.add(c.mesh); return c;
+    const c = Object.create(Cloud.prototype); c.g = this.g; c.u = Object.fromEntries(Object.entries(this.u).map(([k, { value: v }]) => [k, { value: v?.clone ? v.clone() : v }])); c.u.res = this.u.res; c.u.dpr = this.u.dpr; c.mesh = new THREE.Points(this.g, material(c.u, MORPH)); c.mesh.frustumCulled = false; scene.add(c.mesh); return c;
   }
   follow(a) { for (const k of ['t', 'm', 'open', 'spread', 'size', 'alpha', 'white', 'ft', 'stir']) this.u[k].value = a.u[k].value; }
 }
@@ -112,9 +112,9 @@ export class Stage {
     const small = Math.min(screen.width, screen.height) < 600;
     this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 7600 : 9600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
     this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
-    this.extra = [0, 1].map(() => ({ crown: this.crown.twin(this.scene), beard: this.beard.twin(this.scene), main: this.main.twin(this.scene) }));
+    this.extra = [0, 1].map(() => ({ crown: new Cloud(this.crown.n, 3, this.res, this.scene), beard: this.beard.twin(this.scene), main: this.main.twin(this.scene) }));
     this.gold.visible = this.snow.visible = false;
-    this.clouds = [this.main, this.beard, this.crown];
+    this.clouds = [this.main, this.beard, this.crown, ...this.extra.flatMap(Object.values)]; for (const E of this.extra) for (const c of Object.values(E)) c.set({ alpha: 0 });
   }
   field(shader, n, u) {
     const R = rng(n), g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), s = new Float32Array(n * 4);

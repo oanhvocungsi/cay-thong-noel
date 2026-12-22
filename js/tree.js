@@ -295,7 +295,7 @@ class Grove {
   constructor(opts, names) {
     const { w, h, foot = 0 } = opts, H = h - foot, P = plots(names.length, w, H, foot), scale = (opts.scale ?? 1) * 0.6; this.w = w; this.cx = w / 2;
     for (const p of P) Object.assign(p, { horizon: Math.min(...P.map(q => q.base)) - H * 0.02, low: Math.max(...P.map(q => q.base)) + H * 0.025 });
-    this.cay = names.map((name, i) => new Tree({ ...opts, scale, name, o: P[i], bare: i > 0, progressive: true })); if (!opts.progressive) this.prepare();
+    this.cay = names.map((name, i) => new Tree({ ...opts, scale, name, hat: opts.hat[i] || opts.hat[0], o: P[i], bare: i > 0, progressive: true })); if (!opts.progressive) this.prepare();
   }
   prepare(budget = Infinity) {
     const end = performance.now() + budget; for (const c of this.cay) if (!c.prepare(Math.max(0, end - performance.now()))) return false;
@@ -308,5 +308,6 @@ class Grove {
   half(y) { return Math.max(0, ...this.cay.map(c => y < c.topY || y > c.groundY ? 0 : Math.abs(c.cx - this.cx) + c.half(Math.min(y, c.baseY)))); }
   draw(ctx, t, from) { const [a] = this.cay; a.back = this.back; a.drawSky(ctx, t); for (const c of this.order) c.drawBody(ctx, t, from?.[this.cay.indexOf(c)]); a.drawFront(ctx, t); }
 }
-export const plant = opts => { const names = splitNames(opts.name); return names.length > 1 ? new Grove(opts, names) : new Tree(opts); };
+// hat: danh sách mũ, mỗi người một cái
+export const plant = opts => { const names = splitNames(opts.name); return names.length > 1 ? new Grove(opts, names) : new Tree({ ...opts, hat: opts.hat[0] }); };
 export { Tree };

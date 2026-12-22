@@ -6,6 +6,8 @@ import { nearChin } from '../js/gestures.js';
 import { Tracker, tiles } from '../js/tracker.js';
 import { goiNhom, greet } from '../js/loi.js';
 
+// Vài file chạm tới trang web ngay lúc nạp, nên dựng một trang giả rồi mới nạp
+const nap = async f => { const any = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : any, apply: () => any, set: () => true }), G = { document: { createElement: () => any, querySelector: () => any }, window: any, requestIdleCallback() {}, matchMedia: () => any, addEventListener() {}, location: {} }; for (const k in G) globalThis[k] = G[k]; try { return await import(f); } finally { for (const k in G) delete globalThis[k]; } };
 test('tên nhóm ghép rồi tách ra đúng như cũ, tên một người giữ nguyên', () => {
   for (const l of [['Bảo An'], ['Nam', 'Linh'], ['Nam', 'Bảo Linh', 'Huy']]) assert.deepEqual(splitNames(joinNames(l)), l);
   assert.equal(joinNames(['Nam', 'Linh', 'Huy']), 'Nam, Linh và Huy');
@@ -40,6 +42,19 @@ test('khuất mặt một lúc rồi quay lại vẫn đúng tên cũ', () => {
   const P = new People(); P.clear(2); run(P, () => [face(0.7), face(0.3)], 0, 1.5); P.seat(); const seatAt = x => P.list.find(p => Math.abs(p.pose.x - (1 - x) * 640) < 40)?.seat, was = seatAt(0.3);
   run(P, () => [face(0.7)], 1.5, 4); assert.equal(P.list.length, 1); run(P, () => [face(0.7), face(0.32)], 4, 6.5); assert.equal(seatAt(0.32), was);
 });
+test('bàn tay của ai người đó dùng, tay ở quá xa thì không tính', () => {
+  const P = new People(); P.clear(2); run(P, () => [face(0.75), face(0.25)], 0, 1.5); assert.equal(P.owner(160, 300), -1, 'chưa điểm danh'); P.seat();
+  const [trai, phai] = [0, 1].map(i => P.at(i).pose); assert.ok(trai.x < phai.x); assert.equal(P.owner(trai.x + 50, trai.chin + 40), 0); assert.equal(P.owner(phai.x - 50, phai.chin + 40), 1); assert.equal(P.owner(phai.x, phai.chin + phai.scale * 12), -1);
+});
+test('số người xem tăng vọt rồi chậm lại, không bao giờ giảm', async () => {
+  const { nguoiXem, soGon, xuongDong } = await nap('../js/len-song.js'); let cu = -1; for (let t = 0; t < 40; t += 0.25) { const n = nguoiXem(t); assert.ok(n >= cu); cu = n; }
+  assert.ok(nguoiXem(2) < 1500 && nguoiXem(8) > 5000 && nguoiXem(14) > 20000); assert.equal(soGon(950.4), '950'); assert.equal(soGon(25120), '25.120');
+  assert.deepEqual(xuongDong({ measureText: s => ({ width: s.length }) }, 'một hai ba bốn', 7), ['một hai', 'ba bốn']);
+});
+test('phụ kiện, nền và câu bình luận: mã không trùng, món nào cũng có tên, câu nào cũng có chữ', async () => {
+  const { PHU_KIEN } = await nap('../js/phu-kien.js'), { LEN_SONG: L } = await import('../noi-dung.js'); assert.ok(PHU_KIEN.length >= 10); assert.equal(new Set(PHU_KIEN.map(m => m.id)).size, PHU_KIEN.length); for (const m of PHU_KIEN) assert.ok(m.ten && m.o.length === 4 && m.ve);
+  assert.ok(L.nguoi.length > 12 && L.binhLuan.length > 25); for (const s of [...L.binhLuan, ...L.khen, ...Object.values(L.phanUng)]) assert.ok(s.trim() && [...s].length < 60, s);
+});
 test('soi một nửa khung hình thì người ở nửa kia không bị coi là đã đi', () => {
   const P = new People(); P.clear(2); let n = 0;
   for (let t = 0; t < 2; t += 0.1) P.push(++n % 2 ? [face(0.2)] : [face(0.8)], map, t, n % 2 ? { x: 0, y: 0, w: 0.55, h: 1 } : { x: 0.45, y: 0, w: 0.55, h: 1 });
@@ -53,13 +68,6 @@ test('chưa thấy đủ người thì soi thêm từng phần phóng to, đủ 
 test('vuốt cằm: người nào trong nhóm làm cũng được', () => {
   const at = (x, y) => [{ lm: Array.from({ length: 21 }, () => ({ x, y, z: 0 })) }], F = [face(0.2), face(0.7)];
   assert.ok(F.some(f => nearChin(at(0.7, f.chin.y), f, 1.33))); assert.ok(!F.some(f => nearChin(at(0.45, 0.9), f, 1.33)));
-});
-// Vài file chạm tới trang web ngay lúc nạp, nên dựng một trang giả rồi mới nạp
-const nap = async f => { const any = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : any, apply: () => any, set: () => true }), G = { document: { createElement: () => any, querySelector: () => any }, window: any, requestIdleCallback() {}, matchMedia: () => any, addEventListener() {}, location: {} }; for (const k in G) globalThis[k] = G[k]; try { return await import(f); } finally { for (const k in G) delete globalThis[k]; } };
-test('vẽ viền cắt ảnh: nét run được làm mượt mà diện tích gần như giữ nguyên, vòng quá nhỏ thì biết là nhỏ', async () => {
-  const { muot, dienTich } = await nap('../js/cat-anh.js'), ve = (r, run) => Array.from({ length: 200 }, (_, i) => { const g = i / 200 * Math.PI * 2, q = r + Math.sin(i * 7) * run; return [0.5 + Math.cos(g) * q, 0.7 + Math.sin(g) * q]; });
-  const p = muot(ve(0.3, 0.004)); assert.ok(Math.abs(dienTich(p) / (Math.PI * 0.09) - 1) < 0.05); assert.ok(p.length > 60 && p.length < 900);
-  assert.ok(dienTich(muot(ve(0.03, 0))) < 0.012); assert.equal(muot([[0.5, 0.5]]).length, 1); assert.equal(dienTich([]), 0);
 });
 test('video mở đầu: đứng quá 6 giây thì đi tiếp, đang chạy hoặc vừa quay lại trang thì không', async () => {
   const { Intro } = await nap('../js/intro.js');

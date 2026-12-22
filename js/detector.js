@@ -17,7 +17,7 @@ export async function createDetector(inWorker, onReady) {
   const tools = {}, pt = p => ({ x: p.x, y: p.y, z: p.z });
   const run = (what, image) => {
     const t = performance.now();
-    if (what === 'face') { const r = tools.face.detectForVideo(image, t), like = (i, n) => r.faceBlendshapes?.[i]?.categories.find(c => c.categoryName === n)?.score || 0; return { faces: r.faceLandmarks.map((f, i) => ({ top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]), smile: Math.min(1, (like(i, 'mouthSmileLeft') + like(i, 'mouthSmileRight')) / 2 + like(i, 'jawOpen') * 0.12) })), ms: performance.now() - t }; }
+    if (what === 'face') { const r = tools.face.detectForVideo(image, t), like = (i, n) => r.faceBlendshapes?.[i]?.categories.find(c => c.categoryName === n)?.score || 0; return { faces: r.faceLandmarks.map((f, i) => ({ top: pt(f[10]), chin: pt(f[152]), a: pt(f[234]), b: pt(f[454]), lip: pt(f[0]), low: pt(f[17]), nose: pt(f[1]), e1: pt(f[33]), e2: pt(f[263]), smile: Math.min(1, (like(i, 'mouthSmileLeft') + like(i, 'mouthSmileRight')) / 2 + like(i, 'jawOpen') * 0.12) })), ms: performance.now() - t }; }
     const r = tools.hand.recognizeForVideo(image, t);
     return { hands: r.landmarks.map((lm, i) => ({ lm: lm.map(pt), label: r.gestures[i]?.[0]?.categoryName, score: r.gestures[i]?.[0]?.score || 0 })), ms: performance.now() - t };
   };

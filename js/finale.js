@@ -47,7 +47,7 @@ export class Finale {
       const card = add(icon, note.slice(icon.textContent.length + 1), 'memo');
       card.style.backgroundColor = ['#fff1a6', '#ffc9cd', '#bcebdc'][i];
     });
-    const surprise = add(basket(), DAY_ANH.nhan, 'surprise', () => this.story.start());
+    const surprise = add(basket(), DAY_ANH.nhan, 'surprise', () => this.story.nhanQua());
     surprise.setAttribute('aria-label', DAY_ANH.nhan);
     const scroll = box.querySelector('.scroll'), hint = document.createElement('button');
     hint.className = 'more-below'; hint.type = 'button'; hint.textContent = DAY_ANH.cuon + ' ↓';

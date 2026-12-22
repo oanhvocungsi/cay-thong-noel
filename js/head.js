@@ -22,6 +22,12 @@ export function facePose(face, map) {
   return { x: (lip[0] + low[0]) / 2, y: (lip[1] + low[1]) / 2, scale, ex, ey, ez, sy: Math.max(0.75, Math.min(1.35, Math.hypot(...sub(chin, low)) / (scale * 0.46))) };
 }
 
+// Chỗ đeo kính, mũi đỏ, bịt tai: gốc ở giữa hai mắt, đơn vị là nửa bề ngang mặt. nose: chóp mũi tính theo đơn vị đó
+export function eyePose(face, map) {
+  if (!face.e1) return null; const P = k => map(face[k].x, face[k].y, face[k].z), across = sub(P('a'), P('b')), { ex, ey, ez } = basis(across, sub(P('chin'), P('top'))), scale = Math.hypot(...across) / 2, u = P('e1'), v = P('e2'), x = (u[0] + v[0]) / 2, y = (u[1] + v[1]) / 2, n = P('nose'), dx = (n[0] - x) / scale, dy = (n[1] - y) / scale;
+  return { x, y, scale, ex, ey, ez, nose: [dx * ex[0] + dy * ex[1], dx * ey[0] + dy * ey[1]] };
+}
+
 // Lọc rung: đứng yên thì lọc mạnh, di chuyển nhanh thì bám sát
 export class PoseFilter {
   constructor() { this.p = null; }

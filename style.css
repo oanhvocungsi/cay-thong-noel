@@ -221,6 +221,7 @@ main, #intro { height: 100%; }
 #ask, #hats { position: fixed; left: 0; right: 0; bottom: var(--bottom); display: grid; justify-items: center; gap: 10px; pointer-events: none; }
 #ask { bottom: calc(var(--bottom) + var(--lane, 0px)); } #say { animation: sayin .45s cubic-bezier(.34, 1.4, .64, 1); } #hats { animation: trayin .5s var(--ease); } @keyframes sayin { from { opacity: 0; transform: translateY(18px) scale(.94); } } @keyframes trayin { from { opacity: 0; transform: translateY(40px); } }
 #hats button { pointer-events: auto; }
+#hat-ai { display: flex; gap: 8px; } #hat-ai[hidden] { display: none; } #hat-ai button { min-height: 40px; padding: 5px 16px; border-radius: 20px; font-size: 16px; background: rgba(42, 26, 64, .82); color: #fff6f2; box-shadow: inset 0 0 0 1.5px rgba(255, 246, 242, .3); } #hat-ai button[aria-pressed="true"] { background: #ffd27a; color: #3a1d2c; } #hat-ai .chot::after { content: " ✓"; } #hat-ai .chot { background: #2f9e68; }
 #hats .row { display: flex; align-items: center; gap: 10px; }
 .hat { width: min(64px, calc((100vw - 68px) / 5)); height: auto; aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 20px; background: rgba(42, 26, 64, .7); box-shadow: inset 0 0 0 2px rgba(255, 246, 242, .14); transition: transform .16s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease); }
 .hat canvas { width: 100%; height: 100%; display: block; }

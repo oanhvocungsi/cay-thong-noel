@@ -78,7 +78,6 @@ export class Story {
       this.root.classList.add('lit');
       this.view = 'flame';
     }
-    if (this.view === 'cay') return true;
     if (this.view !== 'end') this.fire.draw(age); // cảnh kết che kín lò sưởi, khỏi vẽ
     if (this.time >= this.nextCrackle) this.crackle();
     if (this.view === 'flame' && age >= ROOM_LIT_AT) {

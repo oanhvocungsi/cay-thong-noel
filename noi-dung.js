@@ -218,14 +218,24 @@ export const MUA_ANH = {
   team: 'Từ team làm web 🎄', cuaBan: 'Ảnh của bạn', dong: 'Đóng', xoa: 'Xóa ảnh của tôi', daXoa: 'Đã xóa ảnh của bạn.',
   daXem: '📸 Ảnh của bạn đã rơi xuống cho {xem} người, nhận {tim} tim 💖'
 };
-// Trước cảnh kết: chọn một tấm ảnh, vẽ viền cắt ra, rồi hình đó được treo đầy cây thông
-export const CAT_ANH = {
-  tieuDe: 'Chọn tấm bạn ưng nhất', goiY: 'Lấy ngón tay vẽ một vòng quanh người', du: 'Đẹp rồi! Bấm Xong để treo lên cây',
-  nho: 'Vòng hơi nhỏ, bạn vẽ lại rộng hơn nhé', chua: 'Bạn vẽ một vòng, hoặc bấm Cả ảnh nhé', caAnh: 'Cả ảnh', lai: 'Vẽ lại', xong: 'Xong'
+// Hóa trang rồi lên sóng (livestream giả), nằm giữa ngôi nhà và dây ảnh. Thêm bớt câu thoải mái, {tên} là tên người chơi
+export const LEN_SONG = {
+  ten: 'Lên sóng', chonDo: 'Hóa trang thật xinh rồi lên sóng nha', the: ['Mũ', 'Phụ kiện', 'Nền'], boMu: 'Không mũ', de: 'Để sau', len: 'Lên sóng',
+  nen: { khong: 'Không nền', sao: 'Sao rơi', tim: 'Tim rơi', anh: 'Ảnh rơi', tuyet: 'Tuyết lớn', men: 'Người tuyết', keo: 'Kẹo ngọt', kim: 'Kim tuyến', cuc: 'Cực quang', den: 'Đèn ấm' },
+  bao: 'Live này để xem web đánh giá độ hot của bạn, không phải livestream thật đâu nha!', batDau: 'Lên sóng!', go: 'Cả xóm Noel đang gõ…', doHot: 'Độ hot', nguoiXem: 'người xem',
+  moi: 'Bạn muốn lưu lại kỉ niệm bằng một tấm ảnh không?', chup: 'Chụp ảnh', tim: 'Thả tim', nhanAnh: 'Lên sóng xóm Noel', lai: 'Chụp lại', doiDo: 'Đổi đồ', tiep: 'Tiếp',
+  moc: [[1000, '1.000 người xem!'], [5000, '5.000 rồi, tăng vọt luôn!'], [10000, '10.000 người xem!!'], [20000, 'Top 1 xóm Noel!!!']],
+  // Mười hai tên đầu khớp với mười hai người tuyết
+  nguoi: ['Bé Nón Đỏ', 'Quý Ông Mũ Cao', 'Tím Mộng Mơ', 'Hồng Chụp Tai', 'Tuần Lộc Vàng', 'Xanh Len Ấm', 'Đỏ Chụp Tai', 'Nón Ngọc', 'Tím Mũ Cao', 'Hồng Sừng Nhỏ', 'Cam Nón Noel', 'Xanh Huyền Thoại', 'Ông Già Noel', 'Bà Già Noel', 'Cô Tiên Tuyết', 'Hoàng Tử Băng', 'Công Chúa Kẹo', 'Bông Tuyết Nhỏ', 'Yêu Tinh Gói Quà', 'Thiên Thần Ngủ Quên', 'Chú Lùn Thứ Tám', 'Cây Thông Già'],
+  khen: ['siêu dễ thương', 'đẹp quáaa', 'đỉnh của chóp', 'nhan sắc tuyệt trần', 'xinh xỉu', 'cute hết nấc', 'mê chữ ê kéo dài', 'visual gì đây trời', 'cười là tan tuyết', '10 điểm không có nhưng', 'sáng nhất đêm nay', 'yêu luôn á'],
+  binhLuan: ['iu quáaa', 'Trời ơi ai mà xinh dữ vậy', 'Bạn có người yêu chưa dạ?', '{tên} ơi nhìn qua đây nè', 'Cho xin info đi mà', 'Đẹp vậy ai chịu nổi', 'Thả tim mỏi tay rồi nè', 'Đang ăn cơm phải bỏ đũa vô coi', 'Mẹ ơi con tìm thấy dâu rể rồi', 'Hát một bài đi {tên}', 'Góc nào cũng đẹp, tức ghê', 'Bạn xài filter gì dạ? À không xài hả', 'Chụp màn hình làm hình nền rồi', 'Tui đứng ngoài tuyết coi mà thấy ấm', 'Giáng sinh an lành nha {tên}', 'Chúc năm mới có người nắm tay', 'Năm sau nhớ live nữa nghen', 'Xinh như quà chưa mở', 'Ai cho dễ thương vậy, xin phép chưa', 'Quà năm nay của tui là được coi live này', 'Follow liền, khỏi suy nghĩ', 'Ủa sao tim tui đập lẹ vậy ta', 'Nhớ mặc ấm nha, bệnh là tụi tui buồn', 'Chưa ngủ là vì {tên} đó', 'Người gì đâu mà sáng hơn đèn cây thông', 'Cười thêm cái nữa đi, năn nỉ', 'Chúc {tên} ăn hoài không mập', 'Có ny chưa để tui báo ông già Noel', 'Mới vô, ai vậy? Mê luôn', 'Coi từ Bắc Cực, sóng hơi yếu mà vẫn thấy đẹp', 'Ước gì được đứng kế bên', 'Bớt đẹp lại cho người khác sống với', 'Tặng {tên} một xe kẹo', 'Hai mươi bốn giờ đẹp luôn hả', 'Tuyết tan là tại {tên} đó'],
+  phanUng: { cuoi: 'Trời ơi cười vậy ai chịu nổi!!', rau: 'Ủa ông già Noel, quà con đâu?', nhom: 'Nhóm này nhìn là biết quậy', dung: 'Đứng hình rồi hả? Nhúc nhích coi', mui: 'Mũi đỏ kìa, họ hàng tui đó', kinh: 'Đeo kính vô ngầu xỉu luôn', canh: 'Thiên thần đi lạc xuống đây hả', tho: 'Tai thỏ cưng xỉu, cho sờ miếng', anh: 'Ủa ảnh rơi đầy trời, lượm một tấm nha' }
 };
+
+// Sau dây ảnh: mọi tấm ảnh bay lên treo thành cây thông
 export const CAY_ANH = {
-  tieuDe: 'Cây thông treo hình của bạn', chuc: 'Giáng sinh an lành',
-  goiY: 'Chạm vào hình để xem to, kéo để xoay cây', video: '🎬 Quay thành video', tiep: 'Tiếp tục',
+  tieuDe: 'Cây thông treo ảnh của bạn', chuc: 'Giáng sinh an lành', dongAnh: 'Đóng ảnh',
+  goiY: 'Chạm vào ảnh để xem to, kéo để xoay cây', video: '🎬 Quay thành video', tiep: 'Tiếp tục',
   mau: 'Đổi màu cây', rung: 'Rung cây', bang: 'Bật hoặc tắt ruy băng', tron: 'Xem trọn màn hình, chạm để quay lại',
   dangQuay: 'Đang quay, còn {giây} giây…', xong: 'Video dọc {mb} MB, chỉ nằm trên máy bạn. Lưu lại để đăng story nha!',
   luu: 'Lưu video', dong: 'Đóng', loi: 'Máy này chưa quay được video. Bạn quay màn hình giúp mình nhé.'

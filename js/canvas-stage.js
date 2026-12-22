@@ -9,7 +9,6 @@ class Cloud {
     this.seed = seed;
     this.points = source?.points || {};
     this.u = uniforms(['size', 'alpha', 'm', 'open', 't']);
-    this.mesh = { visible: !source };
   }
   set(values) {
     for (const key in values) if (this.u[key]) this.u[key].value = values[key];
@@ -21,7 +20,7 @@ class Cloud {
   }
   draw(x) {
     const { alpha, size, t, m, open } = this.u;
-    if (!this.mesh.visible || alpha.value <= 0.01) return;
+    if (alpha.value <= 0.01) return;
     const mix = eio(m.value);
     for (const side of ['A', 'B']) {
       const pose = this[side], opacity = alpha.value * (side === 'B' ? mix : 1 - mix);
@@ -40,7 +39,7 @@ export class CanvasStage {
     this.crown = new Cloud(1050, 3);
     this.beard = new Cloud(1400, 5);
     this.extra = [0, 1].map(() => Object.fromEntries(['main', 'crown', 'beard'].map(k => [
-      k, new Cloud(this[k].n, this[k].seed, this[k])
+      k, new Cloud(this[k].n, this[k].seed, k === 'crown' ? null : this[k]) // mũ thì mỗi người một kiểu, râu và khăn dùng chung hình
     ])));
     this.clouds = [this.main, this.beard, this.crown, ...this.extra.flatMap(Object.values)];
     this.snow = { u: uniforms(['t', 'amount', 'pull', 'size']) };

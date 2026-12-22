@@ -104,8 +104,9 @@ export class Music {
   slam(d) { if (!this.ctx) return; const t = this.ctx.currentTime, m = this.master; this.noise(t, d, 900, 0.25, m); this.noise(t + d * 0.4, d * 0.6, 2400, 0.3, m); this.kick(t + d, m); this.kick(t + d + 0.03, m); this.tone(28, t + d, 0.9, 0.5, 'triangle', 0, m); this.noise(t + d, 0.38, 420, 0.9, m); for (const n of [64, 71, 78]) this.bell(n, t + d, 1.1, 0.07, m); }
   sting(k) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const n of [40, 52, 59, 63]) this.tone(n + k, t, 0.75, 0.085, 'sawtooth', 1300, this.master); this.kick(t, this.master); }
   hit(k) { if (!this.ctx) return; const t = this.ctx.currentTime, m = this.master; this.kick(t, m); this.kick(t + 0.02, m); this.noise(t, 0.16 + k * 0.05, 340 + k * 60, 0.6 + k * 0.1, m); this.tone(30 - k, t, 0.5 + k * 0.2, 0.36, 'triangle', 0, m); for (const n of [43, 49, 50]) this.tone(n + k, t, 0.22 + k * 0.12, 0.07, 'sawtooth', 1500, m); if (k === 4) { this.noise(t + 0.03, 0.5, 4200, 0.5, m); this.growl(0); } } // chữ nện xuống, chữ sau nặng hơn chữ trước
-  tap() { if (this.ctx?.state === 'running') this.bell(86, this.ctx.currentTime, 0.16, 0.05, this.master); }
-  whoosh() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.38, 2600, 0.22, this.master); this.bell(98, t + 0.02, 0.9, 0.04, this.master); }
+  // Tiếng nút: như gõ nhẹ lên gỗ, trầm và ngắn. Không dùng chuông vì nghe lâu bị chói
+  tap() { if (this.ctx?.state !== 'running') return; const t = this.ctx.currentTime; this.tone(64, t, 0.11, 0.13, 'sine', 900, this.master); this.tone(52, t, 0.07, 0.10, 'triangle', 500, this.master); }
+  whoosh() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.34, 900, 0.16, this.master); this.tone(60, t + 0.03, 0.3, 0.05, 'sine', 900, this.master); }
   thud() { if (!this.ctx) return; const t = this.ctx.currentTime; this.kick(t, this.master); this.tone(31, t, 0.5, 0.34, 'triangle', 0, this.master); this.noise(t, 0.14, 300, 0.4, this.master); }
   whirl(d) { if (!this.ctx) return; const t = this.ctx.currentTime, n = 30; for (let i = 0; i < n; i++) { const u = i / n, k = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, at = t + d * (0.5 + (u - k) * 0.6 + (u - 0.5) * 0.9); this.noise(at, 0.05, 1500 + 900 * Math.sin(Math.PI * u), 0.2, this.master); } this.noise(t, d, 480, 0.3, this.master); } // tiếng bánh xe lạch cạch
   growl(k) { // tiếng gầm: răng cưa trầm rung nhanh, có phần trung cho loa điện thoại
@@ -126,8 +127,8 @@ export class Music {
     clearTimeout(this.pulse); if (!on || !this.ctx) return; let i = 0;
     const beat = () => { const gap = Math.max(0.6, 0.92 - i++ * 0.03); if (this.ctx.state === 'running') { const t = this.ctx.currentTime + 0.03; this.thump(t, 0.5, 62); this.thump(t + Math.min(0.27, gap * 0.31), 0.33, 52); } this.pulse = setTimeout(beat, gap * 1000); }; beat();
   }
-  lamp(i, n) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96]; if (i < n - 1) this.bell(up[i % 10] + 12, t, 0.7, 0.09, this.master); else for (const k of [72, 76, 79, 84, 91]) this.bell(k + 12, t, 1.6, 0.06, this.master); }
+  lamp(i, n) { if (!this.ctx) return; const t = this.ctx.currentTime, up = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96]; if (i < n - 1) this.bell(up[i % 10] + 12, t, 0.7, 0.09, this.master); else for (const k of [72, 76, 79, 84, 91]) this.bell(k - 5, t, 1.6, 0.06, this.master); }
   boing(k) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.osc('triangle', 240 + k * 70, t, 0.34, this.env(t, 0.34, 0.28, this.master)); o.frequency.exponentialRampToValueAtTime(820 + k * 160, t + 0.14); o.frequency.exponentialRampToValueAtTime(360, t + 0.34); }
   angry() { if (!this.ctx) return; const t = this.ctx.currentTime; [0, 0.2, 0.4].forEach((d, i) => { this.kick(t + d, this.master); this.noise(t + d, 0.16, 500, 0.5, this.master); for (const n of [43, 44, 50]) this.tone(n - i * 2, t + d, i === 2 ? 1 : 0.18, 0.12, 'sawtooth', 1500, this.master); }); }
-  tick() { if (this.ctx) this.bell(91, this.ctx.currentTime, 0.4, 0.09, this.master); }
+  tick() { if (this.ctx) this.tone(69, this.ctx.currentTime, 0.18, 0.12, 'sine', 1200, this.master); }
 }
