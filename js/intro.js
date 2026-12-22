@@ -59,7 +59,7 @@ export class Intro {
     if (this.mode === 'form') { this.acc = (this.acc || 0) + dt; if (this.acc < 1 / 31) return; dt = this.acc; this.acc = 0; } // lúc nhập tên chỉ vẽ nền 30 lần/giây, máy yếu đỡ nửa phần việc
     this.prepare();
     const { x, w, h, movie } = this; x.globalAlpha = 1; x.clearRect(0, 0, w, h); const seen = this.clock > BURST;
-    if (this.mode === 'play') { this.clock = movie.currentTime; if (this.clock >= TOWN) this.street(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);
+    if (this.mode === 'play') { this.stuck = movie.currentTime === this.seen ? (this.stuck || 0) + dt : 0; this.seen = movie.currentTime; if (this.stuck > 6) return this.jump(); /* mạng yếu, video đứng 6 giây thì tự đi tiếp */ this.clock = movie.currentTime; if (this.clock >= TOWN) this.street(); } else this.clock = Math.max(this.clock + dt, movie.paused ? 0 : movie.currentTime);
     const n = this.village.lights.length; if (this.mode !== 'play') this.town += dt; const age = this.mode === 'play' ? -1 : this.town, on = i => eio(cl((age - DARK - i * STEP) / 0.26));
     if (this.mode === 'town') { const k = Math.min(n - 1, Math.floor((age - DARK) / STEP)); while (this.last < k) this.onLamp(++this.last, n); if (age > DARK + n * STEP + REST) this.form(); }
     if (seen) this.village.draw(this.v, t, on); this.veil += ((this.mode === 'form' ? 0.5 : 0.46 - 0.4 * cl((age - DARK) / (n * STEP))) - this.veil) * (1 - Math.exp(-dt * 5));

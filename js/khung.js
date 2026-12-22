@@ -13,7 +13,7 @@ export class Khung {
     this.box.replaceChildren(); let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // Dây võng qua vài nhịp, mỗi nhịp khoảng 230 điểm ảnh
     const n = Math.max(2, Math.round(W / 230)), sw = W / n, sag = Math.min(32, H * 0.05), at = t => { const k = Math.min(n - 1, Math.floor(t * n)); return [t * W, 5 + Math.sin(Math.PI * (t * n - k)) * sag]; };
-    const x = layer('tren', TOP), free = X => X < W - 128; // chừa góc phải cho hai nút nhạc
+    const x = layer('tren', TOP), phone = matchMedia('(pointer: coarse), (max-width: 600px)').matches, free = X => phone || X < W - 128; // máy tính: chừa góc phải cho hai nút nhạc
     PINE.forEach((tone, k) => { // ba lớp lá: tối ở sau, sáng ở trước, vài lá dính tuyết
       for (let i = 0, m = W * 2.6; i < m; i++) {
         const [px, py] = at(R()), a = Math.PI / 2 + (R() - 0.5) * 2.7, L = (9 + R() * 13) * (k ? 1 : 1.25), y0 = py + (R() - 0.5) * 8, x1 = px + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L * 0.9;

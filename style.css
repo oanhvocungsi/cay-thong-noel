@@ -309,3 +309,10 @@ main, #intro { height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   #opening * { animation-delay: 0s !important; }
 }
+/* Điện thoại: bỏ nút nhạc, đổi bài, thanh tiến độ và Bỏ qua cho khỏi che cành thông. Chọn hoặc tắt nhạc ở màn nhập tên. js/khung.js dùng cùng điều kiện này */
+@media (pointer: coarse), (max-width: 600px) {
+  #sound, #steps, #pass { display: none !important; }
+  #opening { --safe-start: calc(var(--top) + 14px); } .edge i { top: calc(var(--top) + 6px); }
+  .edge i:nth-child(n+3) { top: auto; }
+  .cay-anh .goi-y { padding: 0 18px; text-align: center; }
+}
