@@ -14,6 +14,8 @@ import tuiMu from './tro/tui-mu.js';
 import chupChung from './tro/chup-chung.js';
 
 const el = (html, cls = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+// Người tuyết ló ra ở ô chưa chơi: chỉ thấy nửa người, tối hơn vì phòng chưa bật đèn. wave 0..1 là mức đang vẫy tay
+const peek = (x, i, t = 0, wave = 0) => { x.clearRect(0, 0, 168, 168); drawFolk(x, i * 5 + 1, 84 + Math.sin(t * 0.7 + i * 2) * 5, 206 + (i % 3) * 4, 166, { arms: [0.5, 1.15 + 0.5 * wave * Math.sin(t * 11)], turn: 0.1 * Math.sin(t * 0.7 + i * 2) }); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(38, 24, 84, .26)'; x.fillRect(0, 0, 168, 168); x.globalCompositeOperation = 'source-over'; };
 const button = (text, f, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = f; return b; };
 const NEED = 3, GAMES = [lyBach, demMu, dungBam, docNghi, tuiMu, chupChung], SPOT = [[66, 196], [210, 196], [66, 298], [210, 298], [66, 400], [210, 400]];
 const bulbs = Array.from({ length: 13 }, (_, i) => { const u = i / 12, left = u < 0.5, k = left ? u * 2 : (1 - u) * 2, x = left ? 18 + 162 * k : 342 - 162 * k; return `<circle class="bulb" style="--i:${i}" cx="${x}" cy="${174 - 144 * k}" r="5" fill="${['#ffce70', '#ff7882', '#96e2b4', '#ffb0d6'][i % 4]}"/>`; }).join('');
@@ -49,13 +51,15 @@ export class World {
   }
   panel(k) { if (this.shown && this.shown !== k) this.sound.whoosh(); for (const s of ['home', 'play', 'result', 'line']) this.q(`.${s}`).hidden = s !== k; this.shown = k; this.root.dataset.view = k; }
   home() {
-    this.panel('home'); this.sound.quiet(false); const played = Object.keys(this.lit).length, n = Object.values(this.lit).filter(v => v === 'thang').length, open = n >= NEED || played >= GAMES.length, box = this.q('.home');
+    this.panel('home'); this.sound.quiet(false); const played = Object.keys(this.lit).length, n = Object.values(this.lit).filter(v => v === 'thang').length, open = n >= NEED || played >= GAMES.length, box = this.q('.home'); this.peeks = [];
     const tip = open ? n < 6 ? 'Cửa chính mở rồi! Vào luôn, hoặc chơi tiếp cho sáng hết nhà.' : 'Cả ngôi nhà sáng đèn. Vào thôi!' : played ? `<b>Thắng thêm ${NEED - n}\u00a0ô</b> hoặc <b>chơi đủ 6\u00a0ô</b> là cửa chính mở.` : `Chạm một ô "?" để chơi. <b>Thắng ${NEED}\u00a0ô</b> hoặc <b>chơi đủ 6\u00a0ô</b> là cửa chính mở.`;
     box.innerHTML = `${DECOR}<header><h2>Ngôi nhà bí ẩn</h2><p>${tip}</p></header><div class="house">${HOUSE}</div>`; const H = box.querySelector('.house');
     GAMES.forEach((g, i) => {
-      const done = this.lit[g.id], b = button(done ? '' : '?', () => this.start(g.id), `win${done === 'thang' ? ' on' : done ? ' off' : ''}${!played && !i ? ' first' : ''}${this.fresh === g.id ? ' new' : ''}`);
+      const done = this.lit[g.id], b = button('', () => this.start(g.id), `win${done === 'thang' ? ' on' : done ? ' off' : ' ngu'}${!played && !i ? ' first' : ''}${this.fresh === g.id ? ' new' : ''}`);
       b.style.left = `${SPOT[i][0] / 3.6}%`; b.style.top = `${SPOT[i][1] / 6.2}%`; b.setAttribute('aria-label', done ? `${g.ten}, ${done === 'thang' ? 'đã thắng' : 'chưa thắng'}, chơi lại` : `Ô bí ẩn số ${i + 1}`);
-      if (done) { const c = document.createElement('canvas'); c.width = c.height = 168; drawFolk(c.getContext('2d'), i * 5 + 1, 84, 158, 138, done === 'thang' ? { arms: [0.5, 1.5] } : { arms: [-0.3, -0.3], turn: -0.12 }); b.append(c); b.append(done === 'thang' ? el('★', 'star') : el('Thử lại', 'retry')); } H.append(b);
+      const c = document.createElement('canvas'); c.width = c.height = 168;
+      if (!done) { const x = c.getContext('2d'); peek(x, i, i); this.peeks.push([x, i]); b.append(c, el('?', 'hoi')); }
+      else { drawFolk(c.getContext('2d'), i * 5 + 1, 84, 158, 138, done === 'thang' ? { arms: [0.5, 1.5] } : { arms: [-0.3, -0.3], turn: -0.12 }); b.append(c); b.append(done === 'thang' ? el('★', 'star') : el('Thử lại', 'retry')); } H.append(b);
     }); this.fresh = '';
     const d = button('', () => open ? this.finish() : (this.sound.boing(0), this.toast(`Cửa đang khóa. Thắng ${NEED} ô hoặc chơi đủ 6 ô nhé.`, 2.5)), `door${open ? ' open' : ''}`); d.innerHTML = open ? '<span>Vào<br>xem</span>' : `<span>${n}/${NEED}</span>`; d.setAttribute('aria-label', open ? 'Vào xem món quà cuối' : `Cửa chính, đã thắng ${n} trên ${NEED} ô`); H.append(d);
     this.hadCam ||= this.cam.on; // nút bật/tắt camera hai chiều, chỉ hiện khi người xem đã dùng camera trong lượt này
@@ -105,6 +109,7 @@ export class World {
   update(dt) {
     this.t += dt; const due = this.jobs.filter(j => j.at <= this.t); if (due.length) { this.jobs = this.jobs.filter(j => j.at > this.t); due.forEach(j => j.ok()); }
     if (this.faceCb) this.cam.look(); for (const f of [...this.frames]) f(dt, this.t); if (this.shown === 'line') return this.final.update(dt, this.t);
+    if (this.shown === 'home' && !this.calm && this.t - (this.peekAt || 0) > 0.06) { this.peekAt = this.t; this.peeks.forEach(([x, i]) => peek(x, i, this.t, Math.max(0, Math.sin(this.t * 0.9 - i * 1.05)) ** 6)); } // mỗi lúc một chú vẫy tay
     const { x, W, H } = this; x.clearRect(0, 0, W, H);
     for (let i = 0, n = quality.count(this.flakes.length); i < n; i++) {
       const f = this.flakes[i];
