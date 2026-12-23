@@ -134,7 +134,7 @@ export class Journey extends Story {
       u.loi = value; this.moi = true; form.inert = true; wish.input.blur();
       if (!setLocal(u.key, value)) this.w.toast(C.tam);
       if (this.san) {
-        const khung = form.getBoundingClientRect(); this.tabs.hidden = true; form.classList.add('gap-lai'); await document.fonts.load('24px "Patrick Hand"', value).catch(() => {});
+        const khung = form.getBoundingClientRect(); this.tabs.hidden = true; form.classList.add('gap-lai'); await Promise.race([document.fonts.load('24px "Patrick Hand"', value).catch(() => {}), new Promise(r => setTimeout(r, 500))]); // phông chưa về kịp thì dùng phông khác, không để màn hình trống
         await this.san.gapGiay(i, { ten: n > 1 ? u.ten : '', loi: value, khung, treo: n > 1 }); if (!form.isConnected) return; this.tabs.hidden = false;
       }
       tiep();
