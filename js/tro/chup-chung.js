@@ -1,5 +1,5 @@
-// Rủ thêm một người vào khung hình trong 10 giây, rồi vào phòng chụp chọn đồ và nền (bảng chọn dùng chung với js/len-song.js). Một mình vẫn được chụp
-import lenSong from '../len-song.js';
+// Rủ thêm một người vào khung hình trong 10 giây, rồi vào phòng chụp chọn đồ và nền (bảng chọn ở js/hoa-trang.js). Một mình vẫn được chụp
+import { hoaTrang } from '../hoa-trang.js';
 import { CHUP_CHUNG as C } from '../../noi-dung.js';
 const LONG = 10;
 export default {
@@ -24,7 +24,7 @@ export default {
     const b = g.booth, nhan = ok ? 'Có đôi có cặp' : 'Một mình vẫn vui', nut = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.className = cls; k.textContent = text; k.onclick = f; return k; };
     if (!await g.till(done => b.start(ok ? 2 : 1).then(done))) return g.snap(nhan, true); g.stop.push(() => b.stop());
     let ai = 0, tam = 0; b.nen('star'); for (let i = 0; i < b.nhom; i++) b.mac(i, { scarf: true }); // mũ là mũ đang đội trong hành trình, mặc sẵn khăn để vào là thấy đẹp ngay
-    while (await lenSong.hoaTrang(g, nut, b.nhom > 1, () => ai, i => { ai = i; }, tam ? { loi: C.them, de: C.xong, len: C.chupThem, cls: 'chup-chung' } : { loi: C.moi, de: '', len: ok ? C.chup : C.chupMot, cls: 'chup-chung' })) { await g.till(done => b.shoot(nhan).then(done)); tam++; }
+    while (await hoaTrang(g, nut, b.nhom > 1, () => ai, i => { ai = i; }, tam ? { loi: C.them, de: C.xong, len: C.chupThem } : { loi: C.moi, len: ok ? C.chup : C.chupMot })) { await g.till(done => b.shoot(nhan).then(done)); tam++; }
     b.stop(); return true;
   }
 };

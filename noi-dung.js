@@ -251,18 +251,10 @@ export const CHUP_CHUNG = {
   moi: 'Chọn phụ kiện với nền rồi chụp chung nha', them: 'Ảnh đã vào túi rồi! Đổi đồ chụp thêm không?',
   chup: '📸 Chụp chung', chupMot: '📸 Chụp', chupThem: '📸 Chụp thêm', xong: 'Xong rồi'
 };
-// Hóa trang rồi lên sóng (livestream giả), nằm giữa ngôi nhà và dây ảnh. Thêm bớt câu thoải mái, {tên} là tên người chơi
-export const LEN_SONG = {
-  ten: 'Lên sóng', chonDo: 'Hóa trang thật xinh rồi lên sóng nha', the: ['Mũ', 'Phụ kiện', 'Nền'], boMu: 'Không mũ', de: 'Để sau', len: 'Lên sóng',
-  nen: { khong: 'Không nền', sao: 'Sao rơi', tim: 'Tim rơi', tuyet: 'Tuyết lớn', men: 'Người tuyết', keo: 'Kẹo ngọt', kim: 'Kim tuyến', cuc: 'Cực quang', den: 'Đèn ấm' },
-  bao: 'Live này để xem web đánh giá độ hot của bạn, không phải livestream thật đâu nha!', batDau: 'Lên sóng!', go: 'Cả xóm Noel đang gõ…', doHot: 'Độ hot', nguoiXem: 'người xem',
-  moi: 'Bạn muốn lưu lại kỉ niệm bằng một tấm ảnh không?', chup: 'Chụp ảnh', tim: 'Thả tim', nhanAnh: 'Lên sóng xóm Noel', lai: 'Chụp lại', doiDo: 'Đổi đồ', tiep: 'Tiếp',
-  moc: [[1000, '1.000 người xem!'], [5000, '5.000 rồi, tăng vọt luôn!'], [10000, '10.000 người xem!!'], [20000, 'Top 1 xóm Noel!!!']],
-  // Mười hai tên đầu khớp với mười hai người tuyết
-  nguoi: ['Bé Nón Đỏ', 'Quý Ông Mũ Cao', 'Tím Mộng Mơ', 'Hồng Chụp Tai', 'Tuần Lộc Vàng', 'Xanh Len Ấm', 'Đỏ Chụp Tai', 'Nón Ngọc', 'Tím Mũ Cao', 'Hồng Sừng Nhỏ', 'Cam Nón Noel', 'Xanh Huyền Thoại', 'Ông Già Noel', 'Bà Già Noel', 'Cô Tiên Tuyết', 'Hoàng Tử Băng', 'Công Chúa Kẹo', 'Bông Tuyết Nhỏ', 'Yêu Tinh Gói Quà', 'Thiên Thần Ngủ Quên', 'Chú Lùn Thứ Tám', 'Cây Thông Già'],
-  khen: ['siêu dễ thương', 'đẹp quáaa', 'đỉnh của chóp', 'nhan sắc tuyệt trần', 'xinh xỉu', 'cute hết nấc', 'mê chữ ê kéo dài', 'visual gì đây trời', 'cười là tan tuyết', '10 điểm không có nhưng', 'sáng nhất đêm nay', 'yêu luôn á'],
-  binhLuan: ['iu quáaa', 'Trời ơi ai mà xinh dữ vậy', 'Bạn có người yêu chưa dạ?', '{tên} ơi nhìn qua đây nè', 'Cho xin info đi mà', 'Đẹp vậy ai chịu nổi', 'Thả tim mỏi tay rồi nè', 'Đang ăn cơm phải bỏ đũa vô coi', 'Mẹ ơi con tìm thấy dâu rể rồi', 'Hát một bài đi {tên}', 'Góc nào cũng đẹp, tức ghê', 'Bạn xài filter gì dạ? À không xài hả', 'Chụp màn hình làm hình nền rồi', 'Tui đứng ngoài tuyết coi mà thấy ấm', 'Giáng sinh an lành nha {tên}', 'Chúc năm mới có người nắm tay', 'Năm sau nhớ live nữa nghen', 'Xinh như quà chưa mở', 'Ai cho dễ thương vậy, xin phép chưa', 'Quà năm nay của tui là được coi live này', 'Follow liền, khỏi suy nghĩ', 'Ủa sao tim tui đập lẹ vậy ta', 'Nhớ mặc ấm nha, bệnh là tụi tui buồn', 'Chưa ngủ là vì {tên} đó', 'Người gì đâu mà sáng hơn đèn cây thông', 'Cười thêm cái nữa đi, năn nỉ', 'Chúc {tên} ăn hoài không mập', 'Có ny chưa để tui báo ông già Noel', 'Mới vô, ai vậy? Mê luôn', 'Coi từ Bắc Cực, sóng hơi yếu mà vẫn thấy đẹp', 'Ước gì được đứng kế bên', 'Bớt đẹp lại cho người khác sống với', 'Tặng {tên} một xe kẹo', 'Hai mươi bốn giờ đẹp luôn hả', 'Tuyết tan là tại {tên} đó'],
-  phanUng: { cuoi: 'Trời ơi cười vậy ai chịu nổi!!', rau: 'Ủa ông già Noel, quà con đâu?', nhom: 'Nhóm này nhìn là biết quậy', dung: 'Đứng hình rồi hả? Nhúc nhích coi', mui: 'Mũi đỏ kìa, họ hàng tui đó', kinh: 'Đeo kính vô ngầu xỉu luôn', canh: 'Thiên thần đi lạc xuống đây hả' }
+// Bảng chọn đồ ở phòng chụp chung
+export const HOA_TRANG = {
+  the: ['Mũ', 'Phụ kiện', 'Nền'], boMu: 'Không mũ',
+  nen: { khong: 'Không nền', sao: 'Sao rơi', tim: 'Tim rơi', tuyet: 'Tuyết lớn', men: 'Người tuyết', keo: 'Kẹo ngọt', kim: 'Kim tuyến', cuc: 'Cực quang', den: 'Đèn ấm' }
 };
 
 // Sau dây ảnh: mọi tấm ảnh bay lên treo thành cây thông

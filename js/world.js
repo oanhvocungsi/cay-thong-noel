@@ -12,7 +12,6 @@ import dungBam from './tro/dung-bam.js';
 import docNghi from './tro/doc-nghi.js';
 import tuiMu from './tro/tui-mu.js';
 import chupChung from './tro/chup-chung.js';
-import lenSong from './len-song.js';
 
 const el = (html, cls = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
 // Người tuyết ló ra ở ô chưa chơi: chỉ thấy nửa người, tối hơn vì phòng chưa bật đèn. wave 0..1 là mức đang vẫy tay
@@ -62,7 +61,7 @@ export class World {
       if (!done) { const x = c.getContext('2d'); peek(x, i, i); this.peeks.push([x, i]); b.append(c, el('?', 'dau-hoi')); }
       else { drawFolk(c.getContext('2d'), i * 5 + 1, 84, 158, 138, done === 'thang' ? { arms: [0.5, 1.5] } : { arms: [-0.3, -0.3], turn: -0.12 }); b.append(c); b.append(done === 'thang' ? el('★', 'star') : el('Thử lại', 'retry')); } H.append(b);
     }); this.fresh = '';
-    const d = button('', () => open ? this.start(lenSong.id, lenSong) : (this.sound.boing(0), this.toast(`Cửa đang khóa. Thắng ${NEED} ô hoặc chơi đủ 6 ô nhé.`, 2.5)), `door${open ? ' open' : ''}`); d.innerHTML = open ? '<span>Vào<br>xem</span>' : `<span>${n}/${NEED}</span>`; d.setAttribute('aria-label', open ? 'Vào xem món quà cuối' : `Cửa chính, đã thắng ${n} trên ${NEED} ô`); H.append(d);
+    const d = button('', () => open ? this.finish() : (this.sound.boing(0), this.toast(`Cửa đang khóa. Thắng ${NEED} ô hoặc chơi đủ 6 ô nhé.`, 2.5)), `door${open ? ' open' : ''}`); d.innerHTML = open ? '<span>Vào<br>xem</span>' : `<span>${n}/${NEED}</span>`; d.setAttribute('aria-label', open ? 'Vào xem món quà cuối' : `Cửa chính, đã thắng ${n} trên ${NEED} ô`); H.append(d);
     this.hadCam ||= this.cam.on; // nút bật/tắt camera hai chiều, chỉ hiện khi người xem đã dùng camera trong lượt này
     const camBtn = () => { const b = button(this.cam.on ? 'Camera đang bật. Tắt' : 'Bật lại camera', async () => { if (this.cam.on) { this.cam.stop(); this.toast('Đã tắt camera. Các trò vẫn chơi được.', 3); } else if (!(await this.cam.open())) return this.toast('Chưa bật được camera. Bạn kiểm tra quyền camera nhé.', 3); b.replaceWith(camBtn()); }, 'camoff quiet'); return b; };
     if (this.hadCam) box.append(camBtn());
@@ -70,8 +69,8 @@ export class World {
 
   // ---- Chạy trò. Mỗi trò là { id, ten, moi, run(g) } và run trả về { thang, tieu, giai }
   stopGame() { this.ends?.forEach(f => f()); this.ends = []; this.dead?.(); this.dead = null; this.jobs = []; this.frames.clear(); this.faceCb = null; }
-  async start(id, g = GAMES.find(q => q.id === id)) {
-    this.stopGame(); const box = this.q('.play'), area = el('', 'area'); this.panel('play'); box.innerHTML = ''; box.dataset.game = id;
+  async start(id) {
+    this.stopGame(); const g = GAMES.find(q => q.id === id), box = this.q('.play'), area = el('', 'area'); this.panel('play'); box.innerHTML = ''; box.dataset.game = id;
     let alive = true; const gone = new Promise((_, no) => { this.dead = () => { alive = false; no(EXIT); }; }); gone.catch(() => {}); const safe = p => Promise.race([p, gone]), back = () => this.single ? this.leave() : this.home();
     box.append(button(this.single ? 'Thoát' : 'Về nhà', () => { this.stopGame(); back(); }, 'back quiet'), area);
     const world = this, api = {
@@ -89,8 +88,8 @@ export class World {
       intro: async (title, text, go = 'Chơi luôn', art = '') => { const d = el(`${art}<h2>${title}</h2><p class="rule">${text}</p>`, 'card'); area.append(d); await api.choose([go], { cls: 'one' }).finally(() => d.remove()); },
       snap: (label, full) => { if (!this.cam.on || !this.cam.video.videoWidth) return false; this.photos.add(candid(this.cam.video, full), label, this.booth.smile(), false); this.root.classList.remove('flash'); void this.root.offsetWidth; this.root.classList.add('flash'); return true; }
     };
-    try { const r = await g.run(api); if (!alive) return; this.stopGame(); g === lenSong ? this.finish() : this.result(g, r); } catch (e) {
-      if (e === EXIT || !alive) return; console.error(e); this.stopGame(); if (g === lenSong) return this.finish(); this.toast('Trò này vừa trục trặc, tính cho bạn luôn nhé.', 3); this.lit[id] ||= 'xong'; back();
+    try { const r = await g.run(api); if (!alive) return; this.stopGame(); this.result(g, r); } catch (e) {
+      if (e === EXIT || !alive) return; console.error(e); this.stopGame(); this.toast('Trò này vừa trục trặc, tính cho bạn luôn nhé.', 3); this.lit[id] ||= 'xong'; back();
     }
   }
   result(g, { thang, tieu, giai, anh, them }) { // them: phần thêm vào thẻ kết quả, như bảng xếp hạng

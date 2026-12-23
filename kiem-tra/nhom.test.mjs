@@ -46,14 +46,8 @@ test('bàn tay của ai người đó dùng, tay ở quá xa thì không tính',
   const P = new People(); P.clear(2); run(P, () => [face(0.75), face(0.25)], 0, 1.5); assert.equal(P.owner(160, 300), -1, 'chưa điểm danh'); P.seat();
   const [trai, phai] = [0, 1].map(i => P.at(i).pose); assert.ok(trai.x < phai.x); assert.equal(P.owner(trai.x + 50, trai.chin + 40), 0); assert.equal(P.owner(phai.x - 50, phai.chin + 40), 1); assert.equal(P.owner(phai.x, phai.chin + phai.scale * 12), -1);
 });
-test('số người xem tăng vọt rồi chậm lại, không bao giờ giảm', async () => {
-  const { nguoiXem, soGon, xuongDong } = await nap('../js/len-song.js'); let cu = -1; for (let t = 0; t < 40; t += 0.25) { const n = nguoiXem(t); assert.ok(n >= cu); cu = n; }
-  assert.ok(nguoiXem(2) < 1500 && nguoiXem(8) > 5000 && nguoiXem(14) > 20000); assert.equal(soGon(950.4), '950'); assert.equal(soGon(25120), '25.120');
-  assert.deepEqual(xuongDong({ measureText: s => ({ width: s.length }) }, 'một hai ba bốn', 7), ['một hai', 'ba bốn']);
-});
-test('phụ kiện, nền và câu bình luận: mã không trùng, món nào cũng có tên, câu nào cũng có chữ', async () => {
-  const { PHU_KIEN } = await nap('../js/phu-kien.js'), { LEN_SONG: L } = await import('../noi-dung.js'); assert.ok(PHU_KIEN.length >= 7); assert.equal(new Set(PHU_KIEN.map(m => m.id)).size, PHU_KIEN.length); for (const m of PHU_KIEN) assert.ok(m.ten && m.o.length === 4 && m.ve);
-  assert.ok(L.nguoi.length > 12 && L.binhLuan.length > 25); for (const s of [...L.binhLuan, ...L.khen, ...Object.values(L.phanUng)]) assert.ok(s.trim() && [...s].length < 60, s);
+test('phụ kiện: mã không trùng, món nào cũng có tên', async () => {
+  const { PHU_KIEN } = await nap('../js/phu-kien.js'); assert.ok(PHU_KIEN.length >= 7); assert.equal(new Set(PHU_KIEN.map(m => m.id)).size, PHU_KIEN.length); for (const m of PHU_KIEN) assert.ok(m.ten && m.o.length === 4 && m.ve);
 });
 test('soi một nửa khung hình thì người ở nửa kia không bị coi là đã đi', () => {
   const P = new People(); P.clear(2); let n = 0;
