@@ -4,7 +4,7 @@ import { allLetters, coCay, datCay, myTree, treeOf, setMyTree, inbox, anhCuaToi,
 import { getLocal, setLocal } from './keepsakes.js';
 import { slug, maHopLe } from './loi.js';
 import { lay } from './kyniem.js';
-import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU, TRINH_DUYET, MUA_ANH, NHOM } from '../noi-dung.js';
+import { CAY_TOI, MA_TEN, LAN_SAU, CAY_THU, HOP_THU, TRINH_DUYET, MUA_ANH, NHOM, CHIA_WEB } from '../noi-dung.js';
 // Mạch chính: làng tuyết -> video -> nhập tên -> bảy pha cử chỉ -> cây mang tên -> lưu, chia sẻ, chơi lại
 import { ASK, WHY, LOI_CHUC, LOI_CHUP, NHAC, CHON_NHAC } from '../noi-dung.js';
 import { Intro } from './intro.js';
@@ -50,7 +50,7 @@ const tracker = new Tracker(), hold = new Hold(0.35), filter = new PoseFilter(),
 const intro = new Intro($('#movie'), $('#night'), $('#village'), showForm, (i, n) => music.lamp(i, n));
 const people = new People(), photos = new Photos(music, calm); let piles = []; let snapAt = null, snapped = false, snapThen = null, snapName = '', diveT = 0, hot = null;
 const khung = new Khung($('#khung'));
-const booth = { on: false, back: '', nen: null, ve: null, tuoi: 0 };
+const booth = { on: false, nen: new Map(), ve: null, tuoi: 0 }; // nen: các nền đang bật, theo thứ tự bật
 // Đồ từng người đang mặc, xếp theo chỗ đứng. Chơi một mình thì ai trong hình cũng mặc theo bộ đầu. hm, bM, sM: mũ, râu, khăn đã tụ lại tới đâu (0..1)
 const moiBo = (hat = 0) => ({ hat, hm: 0, beard: false, bM: 0, scarf: false, sM: 0, mon: new Map(), chot: false });
 let bo = [moiBo(), moiBo(), moiBo()], cayMu = [HATS[0]], dangChon = 0, tay = [], khoaLuc = 0;
@@ -159,7 +159,7 @@ function showForm() { prepareStage(); tracker.start(); opening.stop(); nhacDau()
 function hoiNhom() { $('#form').hidden = true; $('#nhom').hidden = false; $('#nhom-t').focus({ preventScroll: true }); }
 function chonNhom(n) {
   nhom = n; $('#nhom').hidden = true; const form = $('#form'); form.hidden = false; form.dataset.n = n; oTen.forEach((o, i) => { o.hidden = i >= n; o.placeholder = NHOM.o[n > 1 ? i + 1 : 0]; });
-  form.querySelector('label[for="name"]').textContent = NHOM.ten[n - 1]; form.querySelector('label[for="ma"]').textContent = n > 1 ? NHOM.ma : MA_TEN.nhan; note(ASK); fillMa(); if (matchMedia('(pointer: fine)').matches) oTen[0].focus();
+  form.querySelector('label[for="name"]').textContent = NHOM.ten[n - 1]; form.querySelector('label[for="ma"]').textContent = n > 1 ? NHOM.ma : MA_TEN.nhan; $('#ma-bong').innerHTML = n > 1 ? NHOM.maGoi : MA_TEN.goi; note(ASK); fillMa(); if (matchMedia('(pointer: fine)').matches) oTen[0].focus();
 }
 $('#nhom-t').textContent = NHOM.hoi; $('#doi-nhom').textContent = NHOM.doi; $('#doi-nhom').onclick = hoiNhom;
 const tenGo = () => joinNames(oTen.slice(0, nhom).map(o => cleanName(o.value)));
@@ -212,8 +212,8 @@ function fillMa() {
 }
 function checkMa() {
   clearTimeout(maTimer); if (treeOf(tenGo())) return; const m = $('#ma').value.trim().toLowerCase();
-  const goi = nhom > 1 ? NHOM.maGoi : MA_TEN.goi; if (!m) return maNote(goi); if (!maHopLe(m)) return maNote(CAY_TOI.maSai, 'bad');
-  maNote(goi);
+  if (!m) return maNote(''); if (!maHopLe(m)) return maNote(CAY_TOI.maSai, 'bad');
+  maNote('');
   maTimer = setTimeout(() => coCay(m).then(r => { if (!treeOf(tenGo()) && $('#ma').value.trim().toLowerCase() === m) r?.ten ? maNote(trung(m), 'bad') : maNote(MA_TEN.trong, 'ok'); }).catch(() => {}), 400);
 }
 $('#ma').addEventListener('input', () => { maTay = !!$('#ma').value; checkMa(); });
@@ -527,7 +527,7 @@ function placeOpen() { if (!tree) return; const c = tree.front; hot = piles[tree
 function dive(g) { if (mode !== 'tree' || !ended) return; mode = 'dive'; diveT = 0; placeOpen(); if (g?.s) hot = g; $('#open').hidden = true; $('#end').classList.remove('on'); $('#end').inert = true; $('#gl').style.opacity = 0; music.slam(0.7); buzz(30); }
 function updateDive(dt) { diveT += dt; hx.clearRect(0, 0, W, H); tree.cay.forEach((c, i) => piles[i].draw(hx, t, 99, c, quaU(c), true, hot)); drawDive(hx, calm ? Math.min(diveT, 1.4) : diveT, hot, W, H, unit(), t, calm); if (diveT > (calm ? 0.8 : DIVE)) enter(); }
 function enter(solo) { if (camNghi) tamNgatCam(false); people.clear(Math.max(2, nhom)); mode = 'world'; tree = null; tc.width = 1; hx.clearRect(0, 0, W, H); tc.hidden = true; world.open({ name, hat: cayMu.map(h => h.id).join(','), refused: opening.times, solo }); }
-const world = new World({ root: $('#world'), sound: music, calm, photos, toast, link: () => link, card: () => getCard(), inApp, save: async (blob, name, kind) => { const r = await saveCard(blob, name, kind); if (r === 'saved') toast('Đã tải ảnh xuống'); if (r === 'show') showPhoto(blob); }, big: blob => showPhoto(blob), again: () => $('#again').click(),
+const world = new World({ root: $('#world'), sound: music, calm, photos, toast, link: () => link, chiaSe: shareWeb, card: () => getCard(), inApp, save: async (blob, name, kind) => { const r = await saveCard(blob, name, kind); if (r === 'saved') toast('Đã tải ảnh xuống'); if (r === 'show') showPhoto(blob); }, big: blob => showPhoto(blob), again: () => $('#again').click(),
   cam: { get on() { return !!stream; }, video: cam, stop: () => stopCamera(), open: () => startStream().then(() => true, () => { stopCamera(); return false; }), look: () => stream && tracker.send('face', cam), faces: n => tracker.faces(n) },
   booth: { start: boothStart, mac: boothMac, nen: boothNen, stop: boothStop, shoot: label => new Promise(ok => snap(label, ok)), smile: () => people.smile, dem: () => people.count(t), get state() { return booth; }, bo: k => bo[k], set ve(f) { booth.ve = f; }, get nhom() { return nhom; }, get ten() { return ten; } } });
 $('#open').onclick = $('#hint').onclick = () => dive();
@@ -542,10 +542,12 @@ function showPhoto(blob) { const img = $('#photo img'); if (img.src) URL.revokeO
 $('#close').onclick = () => $('#photo').close(); $('#photo').addEventListener('close', () => { const img = $('#photo img'); if (img.src) { URL.revokeObjectURL(img.src); img.removeAttribute('src'); } });
 const link = location.origin + location.pathname;
 async function copyLink() { try { await navigator.clipboard.writeText(link); toast('Đã sao chép link'); } catch { toast(`Bạn sao chép link này nhé: ${link}`, 10); } }
-$('#share').onclick = async () => {
+async function shareWeb() {
   if (!navigator.share) return copyLink();
-  try { await navigator.share({ title: document.title, text: 'Bạn đang tham gia một hành trình đặc biệt. Mở thử nhé!', url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
-};
+  try { await navigator.share({ title: document.title, text: CHIA_WEB.loi, url: link }); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
+}
+$('#share').onclick = $('#chia-web button').onclick = shareWeb;
+$('#chia-web span').textContent = CHIA_WEB.o; $('#chia-web b').textContent = link.replace(/^https?:\/\/|\/$/g, ''); $('#chia-web button').textContent = CHIA_WEB.nut;
 $('#again').onclick = () => { // giữ tên cũ trong ô, không phát lại video
   stopCamera(); boothStop(); world.close(); photos.reset(); $('#open').hidden = true; ended = false; mode = 'intro'; $('#experience').hidden = true; stage = tree = null; intro.mode = 'form'; intro.town = 99; $('#end').inert = true; $('#end').classList.remove('on'); $('#go span').textContent = 'Chơi với camera'; note(ASK);
   $('#intro').hidden = $('#intro').inert = false; resize(); showForm(); requestAnimationFrame(() => $('#intro').classList.remove('off'));
@@ -680,7 +682,7 @@ function veTenMu() {
 // ---- Phòng hóa trang và màn lên sóng: camera tràn màn hình, mỗi người một bộ đồ, nền động. Nút bấm và lớp livestream nằm trong js/len-song.js
 async function boothStart() {
   await prepareStage(); stage ||= loaded; if (!stage || !stream) return false;
-  $('#experience').hidden = false; Object.assign(booth, { on: true, back: '', nen: null, ve: null, tuoi: 0 }); bo = bo.map(d => moiBo(Math.max(0, d.hat))); fitLayers(); fx.clear(); fx.resize(W, H, unit()); fx.setName(name); filter.p = beardFilter.p = null; phase = ''; people.clear(nhom); tracker.faces(soMat());
+  $('#experience').hidden = false; Object.assign(booth, { on: true, nen: new Map(), ve: null, tuoi: 0 }); bo = bo.map(d => moiBo(Math.max(0, d.hat))); fitLayers(); fx.clear(); fx.resize(W, H, unit()); fx.setName(name); filter.p = beardFilter.p = null; phase = ''; people.clear(nhom); tracker.faces(soMat());
   for (const c of [0, 1, 2]) { const M = may(c); M.crown.shape('A', 'dust'); M.crown.shape('B', HATS[boCua(c).hat].id); M.beard.shape('A', 'dust'); M.beard.shape('B', 'beard'); M.main.shape('A', 'dust'); M.main.shape('B', 'scarf'); for (const k of ['crown', 'beard', 'main']) M[k].set({ m: 0, alpha: 0 }); }
   stage.snow.visible = stage.gold.visible = false; document.body.classList.add('live', 'booth'); $('#gl').style.opacity = 1; return true;
 }
@@ -689,16 +691,20 @@ function boothMac(k, { hat, beard, scarf, mon, bo: khac = [] }) {
   const d = bo[k]; if (hat != null && hat !== d.hat) doiMu(k, hat); if (beard != null) d.beard = beard; if (scarf != null) d.scarf = scarf;
   if (mon) { if (d.mon.get(mon)?.on) d.mon.get(mon).on = false; else { for (const q of khac) if (d.mon.has(q)) d.mon.get(q).on = false; d.mon.set(mon, { on: true, a: d.mon.get(mon)?.a || 0 }); } } music.tick();
 }
-function boothNen(back) {
-  if (back === booth.back) return; for (const k of ['men', 'flow', 'hang', 'sky']) if (fx.on[k]) fx.stop(k); booth.nen = null; booth.back = back; music.tick();
-  if (back === 'star') { fx.start('hang'); fx.start('sky'); } else if (back === 'men' || back === 'flow') fx.start(back); else if (back) booth.nen = new NenDong(back, W, H, photos.shots, quality.level === 0);
+// Bật tắt từng nền, bật được nhiều nền cùng lúc. '' là tắt hết. Quá ba nền (máy yếu là hai) thì nền bật sớm nhất nhường chỗ, kẻo rối mắt và giật
+const NEN_FX = { star: ['hang', 'sky'], men: ['men'], flow: ['flow'] };
+function boothNen(k) {
+  const B = booth.nen, tat = q => { B.delete(q); NEN_FX[q]?.forEach(f => fx.stop(f)); }; music.tick();
+  if (!k) return [...B.keys()].forEach(tat); if (B.has(k)) return tat(k);
+  if (B.size >= (quality.level ? 3 : 2)) tat(B.keys().next().value);
+  NEN_FX[k]?.forEach(f => fx.start(f)); B.set(k, NEN_FX[k] ? null : new NenDong(k, W, H, quality.level === 0));
 }
-function boothStop() { if (!booth.on) return; booth.on = false; booth.ve = booth.nen = null; phase = ''; photos.end(); fx.clear(); hx.clearRect(0, 0, W, H); $('#gl').style.opacity = 0; document.body.classList.remove('booth', 'live'); for (const c of stage?.clouds || []) c.set({ alpha: 0 }); tracker.faces(1); }
+function boothStop() { if (!booth.on) return; booth.on = false; booth.ve = null; booth.nen.clear(); phase = ''; photos.end(); fx.clear(); hx.clearRect(0, 0, W, H); $('#gl').style.opacity = 0; document.body.classList.remove('booth', 'live'); for (const c of stage?.clouds || []) c.set({ alpha: 0 }); tracker.faces(1); }
 function updateBooth(dt) {
   booth.tuoi += dt; if (stream) tracker.send('face', cam); const { pose } = headPose(dt), len = (v, on) => on ? Math.min(1, v + dt / 0.9) : Math.max(0, v - dt / 0.3);
   for (const d of bo) { d.hm = Math.min(1, d.hm + dt / MORPH); d.bM = len(d.bM, d.beard); d.sM = len(d.sM, d.scarf); for (const q of d.mon.values()) q.a = len(q.a, q.on); }
   macDo(dt, pose, { khan: true }); hx.clearRect(0, 0, W, H); const mat = people.list.filter(p => p.ok && t - p.at < 1).map(p => ({ x: p.beard.x, y: p.beard.y - p.beard.scale * 0.5, r: p.beard.scale * 1.7 }));
-  fx.shower = booth.back === 'star' && !calm ? 1.2 : 0; fx.draw(hx, t, dt); if (booth.back === 'star') fx.fall(hx, t, 1, y => mat[0] && Math.abs(y - mat[0].y) < mat[0].r * 1.4 ? mat[0].r * 0.9 : 0); booth.nen?.draw(hx, t, calm ? 0 : dt, mat);
+  fx.shower = booth.nen.has('star') && !calm ? 1.2 : 0; fx.draw(hx, t, dt); if (booth.nen.has('star')) fx.fall(hx, t, 1, y => mat[0] && Math.abs(y - mat[0].y) < mat[0].r * 1.4 ? mat[0].r * 0.9 : 0); for (const n of booth.nen.values()) n?.draw(hx, t, calm ? 0 : dt, mat);
   people.list.forEach((p, i) => { const s = nhom > 1 ? p.seat : i; if (!p.ok || s == null || !p.eye) return; const e = { ...p.kinh.push(p.eye, dt) }; p.nose = p.nose ? p.nose.map((v, j) => v + (p.eye.nose[j] - v) * (1 - Math.exp(-dt * 14))) : p.eye.nose; e.nose = p.nose; for (const [id, q] of boCua(s).mon) if (q.a > 0) deoDo(hx, id, e, q.a * p.in, t); });
   booth.ve?.(hx, t, dt, mat);
 }

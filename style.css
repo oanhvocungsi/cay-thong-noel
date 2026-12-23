@@ -280,7 +280,8 @@ main, #intro { height: 100%; }
 @media (min-aspect-ratio: 11/10) {
   .hat { width: clamp(44px, 7.5vw, 64px); }
 }
-@media (max-height: 780px) { .north { display: none; } }
+@media (max-height: 860px) { .north { display: none; } }
+@media (max-height: 780px) { #form { gap: 6px; padding-block: 14px; } #form > p:first-of-type { display: none; } #form label[for="name"] { font-size: 28px; margin: 0; } #form .o-ten input { min-height: 46px; } #form #ma { min-height: 42px; } .nhac-row { gap: 6px; } .nhac-row button { min-height: 38px; } #go { min-height: 52px; } #note { font-size: 14.5px; line-height: 1.3; } }
 @media (max-height: 580px) {
   .north, #form > p:first-of-type { display: none; }
   #form { padding-block: 14px; gap: 6px; }

@@ -8,7 +8,7 @@ import { cayAnh } from './cay-anh.js';
 import { locXoay } from './loc-xoay.js';
 import { khungTuyet } from './khung-tuyet.js';
 import { goiNhom } from './loi.js';
-import { MUA_ANH } from '../noi-dung.js';
+import { MUA_ANH, CHIA_WEB } from '../noi-dung.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
 
 export class Journey extends Story {
@@ -148,7 +148,7 @@ export class Journey extends Story {
   ketThuc() { // cảnh kết, nhạc vẫn chạy. Dưới lời chúc là hộp thư người khác gửi cho bạn
     this.w.sound.rest(false); this.tabs.hidden = true;
     const shots = this.w.photos.shots, list = taiDs(); let share = { mo: () => {} };
-    const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), ['Xem lại ảnh', () => this.switchTo('photos'), 'later'], ['Chơi lại', () => this.w.again?.(), 'later']],
+    const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), [CHIA_WEB.ket, () => this.w.chiaSe(), 'khoe'], ['Xem lại ảnh', () => this.switchTo('photos'), 'later'], ['Chơi lại', () => this.w.again?.(), 'later']],
       { hat: (this.w.hat || 'santa').split(',')[0], calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
     // Mưa ảnh: ảnh người chơi trước rơi xuống lúc lời chúc hiện; nút Chia sẻ ảnh mở khung chọn ảnh của mình
     const rain = new MuaAnh(end, { calm: this.w.calm, toast: (t, s) => this.w.toast(t, s) });

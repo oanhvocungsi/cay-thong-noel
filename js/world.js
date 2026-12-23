@@ -93,9 +93,9 @@ export class World {
       if (e === EXIT || !alive) return; console.error(e); this.stopGame(); if (g === lenSong) return this.finish(); this.toast('Trò này vừa trục trặc, tính cho bạn luôn nhé.', 3); this.lit[id] ||= 'xong'; back();
     }
   }
-  result(g, { thang, tieu, giai, anh }) {
+  result(g, { thang, tieu, giai, anh, them }) { // them: phần thêm vào thẻ kết quả, như bảng xếp hạng
     const s = g.id, box = this.q('.result'); if (this.lit[s] !== 'thang') this.lit[s] = thang ? 'thang' : 'xong'; this.fresh = s; this.panel('result'); this.sound.quiet(false); thang ? this.sound.lamp(1, 2) : this.sound.boing(2);
-    box.innerHTML = `<div class="card ${thang ? 'good' : 'oops'}"><div class="pic"></div><h2>${tieu}</h2><p>${giai}</p><p class="wish">${CHUC_TRO[g.id][thang ? 'dung' : 'sai']}</p><div class="row"></div></div>`; const pic = box.querySelector('.pic'), c = document.createElement('canvas'), last = this.photos.shots.at(-1);
+    box.innerHTML = `<div class="card ${thang ? 'good' : 'oops'}"><div class="pic"></div><h2>${tieu}</h2><p>${giai}</p><p class="wish">${CHUC_TRO[g.id][thang ? 'dung' : 'sai']}</p><div class="row"></div></div>`; if (them) { box.querySelector('.row').before(them); box.firstChild.classList.add('co-bang'); } const pic = box.querySelector('.pic'), c = document.createElement('canvas'), last = this.photos.shots.at(-1);
     if (anh && last) { c.width = last.c.width; c.height = last.c.height; c.getContext('2d').drawImage(last.c, 0, 0); c.className = 'mini'; }
     else { c.width = c.height = 260; drawFolk(c.getContext('2d'), thang ? 7 : 2, 130, 240, 205, { arms: thang ? [1.7, 1.7] : [-0.3, -0.3], turn: thang ? 0 : -0.1 }); }
     pic.append(c); const first = button(this.single ? 'Chơi cả hành trình' : thang ? 'Bật đèn ô này' : 'Về ngôi nhà', () => this.single ? this.leave() : this.home()); box.querySelector('.row').append(first, button('Gửi để lừa bạn bè', () => this.share(g), 'quiet'), button('Chơi lại', () => this.start(g.id), 'text')); first.focus({ preventScroll: true });

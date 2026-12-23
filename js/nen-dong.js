@@ -1,4 +1,4 @@
-// Nền động cho phòng hóa trang: ảnh rơi, tuyết lớn, kẹo ngọt, kim tuyến, cực quang, đèn ấm. Vẽ trước camera nên tránh đè lên mặt
+// Nền động cho phòng hóa trang: tuyết lớn, kẹo ngọt, kim tuyến, cực quang, đèn ấm. Vẽ trước camera nên tránh đè lên mặt
 import { Aurora } from './aurora.js';
 import { cl, rng, TAU } from './shapes.js';
 const to = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
@@ -13,11 +13,10 @@ const MEM = x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.ad
 const DEN = ['255,190,96', '255,120,120', '255,226,160', '255,150,190'].map(c => x => { const g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, `rgba(${c},.55)`); g.addColorStop(0.8, `rgba(${c},.36)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 
 export class NenDong {
-  // kieu: anh, tuyet, keo, kim, cuc, den. shots: ảnh trong hành trình, cho kiểu ảnh rơi
-  constructor(kieu, w, h, shots = [], nhe = false) {
+  // kieu: tuyet, keo, kim, cuc, den
+  constructor(kieu, w, h, nhe = false) {
     Object.assign(this, { kieu, w, h, tuoi: 0 }); const R = rng(kieu.length * 97 + 5), U = Math.min(w, h * 0.56), rong = w > h ? 1.6 : 1, n = k => Math.round(k * rong * (nhe ? 0.6 : 1));
-    const bay = (so, hinh, co, v, xoay = 0.5) => Array.from({ length: n(so) }, (_, i) => ({ im: hinh[i % hinh.length], x: R(), y: R(), s: U * (co[0] + (co[1] - co[0]) * R() ** 1.6), v: v[0] + (v[1] - v[0]) * R(), a: R() * TAU, w: (R() - 0.5) * xoay, ph: R() * TAU, lat: kieu === 'kim' || kieu === 'anh' }));
-    if (kieu === 'anh') { const L = (shots.length ? shots : [{ c: to(8, 8, () => {}) }]).slice(0, 8).map(({ c }) => { const r = c.width / c.height, H = 190, W = Math.round(H * Math.max(0.62, Math.min(1.35, r))), k = Math.max(W / c.width, H / c.height); return to(W + 20, H + 44, x => { x.fillStyle = '#fffaf0'; x.fillRect(0, 0, W + 20, H + 44); x.beginPath(); x.rect(10, 10, W, H); x.clip(); x.drawImage(c, 10 + (W - c.width * k) / 2, 10 + (H - c.height * k) / 2, c.width * k, c.height * k); }); }); this.L = bay(9, L, [0.075, 0.12], [0.07, 0.12], 0.7); }
+    const bay = (so, hinh, co, v, xoay = 0.5) => Array.from({ length: n(so) }, (_, i) => ({ im: hinh[i % hinh.length], x: R(), y: R(), s: U * (co[0] + (co[1] - co[0]) * R() ** 1.6), v: v[0] + (v[1] - v[0]) * R(), a: R() * TAU, w: (R() - 0.5) * xoay, ph: R() * TAU, lat: kieu === 'kim' }));
     if (kieu === 'tuyet') this.L = [...bay(70, [to(64, 64, MEM)], [0.008, 0.04], [0.06, 0.16], 0), ...bay(15, [to(128, 128, BONG)], [0.03, 0.065], [0.05, 0.1], 0.8)];
     if (kieu === 'keo') this.L = bay(22, KEO.map(f => to(128, 136, f)), [0.05, 0.095], [0.07, 0.14], 1.4);
     if (kieu === 'kim') this.L = bay(90, ['#ffe28a', '#ffc233', '#fff4cf', '#f29a2e'].map(c => to(20, 32, x => { x.fillStyle = c; x.fillRect(2, 2, 16, 28); })), [0.012, 0.024], [0.1, 0.2], 3);
@@ -30,7 +29,7 @@ export class NenDong {
     for (const p of this.L) {
       p.y += p.v * dt; p.a += p.w * dt; if (p.y > 1.15) { p.y = -0.15; p.x = Math.random(); } if (p.y < -0.15) { p.y = 1.15; p.x = Math.random(); }
       const X = (p.x + Math.sin(t * 0.7 + p.ph) * 0.03) * this.w, Y = p.y * this.h; let a = a0; for (const m of mat) a *= 0.12 + 0.88 * cl((Math.hypot(X - m.x, Y - m.y) - m.r * 0.8) / (m.r * 0.7)); if (a < 0.02) continue;
-      const g = p.lat ? Math.cos(t * 2.1 + p.ph) : 1, r = p.im.height / p.im.width; x.save(); x.globalAlpha = this.kieu === 'den' ? a * (0.6 + 0.4 * Math.sin(t + p.ph)) : a; x.translate(X, Y); x.rotate(this.kieu === 'anh' ? Math.sin(t * 0.8 + p.ph) * 0.35 : p.a); x.scale(this.kieu === 'anh' ? 0.75 + 0.25 * Math.abs(g) : Math.max(0.12, Math.abs(g)), 1); x.drawImage(p.im, -p.s, -p.s * r, p.s * 2, p.s * 2 * r); x.restore();
+      const g = p.lat ? Math.cos(t * 2.1 + p.ph) : 1, r = p.im.height / p.im.width; x.save(); x.globalAlpha = this.kieu === 'den' ? a * (0.6 + 0.4 * Math.sin(t + p.ph)) : a; x.translate(X, Y); x.rotate(p.a); x.scale(Math.max(0.12, Math.abs(g)), 1); x.drawImage(p.im, -p.s, -p.s * r, p.s * 2, p.s * 2 * r); x.restore();
     }
   }
 }

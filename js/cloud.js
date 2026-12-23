@@ -46,6 +46,11 @@ export const anhCuaMinh = {
   tha: id => add('anh-tim', id, x => x === id, 200)
 };
 
+// Bảng xếp hạng kẹo ở trò túi mù. Mỗi tên trên máy này giữ một khóa chủ để nâng kỷ lục của chính mình
+export const keoBang = keo => rpc('keo_bang', { p_keo: keo || 0 }, 6000);
+export const keoGhi = (ten, keo, so, chu) => rpc('keo_ghi', { p_ten: ten, p_keo: keo, p_so: so, p_chu: chu || null });
+export const keoCuaMinh = { tim: ten => list('keo-cua-toi').find(x => x.ten === ten), giu: o => add('keo-cua-toi', o, x => x.ten === o.ten) };
+
 // Link sau dấu #, không gửi lên máy chủ GitHub: #cay=mã đọc để tặng, #viet=mã viết để rủ bạn bè viết chung
 export const link = (k, v) => location.origin + location.pathname + '#' + k + '=' + v;
 // #gui=mã cây để viết thư cho người đó, #chu=mã chủ để mở cây của mình trên máy khác

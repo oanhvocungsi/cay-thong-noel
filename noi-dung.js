@@ -8,7 +8,7 @@ export const LOI_CHUP = ['Tạo dáng dễ thương nha!', 'Tạo dáng nào!', 
 export const NHOM = {
   hoi: 'Bạn tham gia hành trình mấy người?', chon: ['Cá nhân', '2 người', '3 người'], doi: 'Đổi số người',
   ten: ['Bạn tên gì?', 'Hai bạn tên gì?', 'Ba bạn tên gì?'], o: ['Nhập tên của bạn', 'Người 1', 'Người 2', 'Người 3'],
-  ma: 'Mã cây thư chung của nhóm', maGoi: 'Một mã cho cả nhóm. Ai có mã này cũng gửi thư được.',
+  ma: 'Mã cây thư chung của nhóm', maGoi: '<b>Cả nhóm hãy nhớ mã này nha!</b> Bạn bè dùng mã này để gửi thư cho nhóm 💌',
   vao: 'Cả nhóm đứng vào khung hình nhé', du: 'Đủ người rồi!', dangTai: 'Đang tải nhận diện, chờ xíu nha…',
   xung: 'mấy bạn' // thư trong nhà lò sưởi gọi cả nhóm thế nào
 };
@@ -35,6 +35,26 @@ export const CHUC_TRO = {
   'doc-nghi': { dung: 'Chúc bạn gặp được người hiểu mình mà chẳng cần nói ra.', sai: 'Không sao, có người hiểu bạn mà đâu cần tính toán.' },
   'tui-mu': { dung: 'Chúc bạn túi tiền luôn đầy ụ và có thể khao chủ web đi ăn chè nhaa!', sai: 'Ui tiếc thế, chẳng còn gì à! Lêu lêu, không có kẹo!' },
   'chup-chung': { dung: 'Chúc bạn lúc nào cũng có người bên cạnh để cười cùng.', sai: 'Chúc bạn Noel năm sau khỏi phải chạy đi tìm người chụp chung nha!' }
+};
+
+// Trò túi mù: nút bấm và bảng xếp hạng ai ôm được nhiều kẹo nhất trong một lượt
+export const TUI_MU = { xe: 'Xé túi', bo: 'Bỏ qua (còn {số})', dung: 'Dừng, lấy {số} kẹo', kyLuc: '🏆 Kỷ lục: {tên}, {số} kẹo' };
+export const XEP_HANG = {
+  tieuDe: '🏆 Ai may mắn nhất?', tai: 'Đang tải bảng xếp hạng…', trong: 'Chưa có ai lên bảng. Bạn mở hàng nha!', loi: 'Mạng yếu, chưa tải được bảng xếp hạng.',
+  hang: 'Lượt này đứng hạng {hạng}! Ghi tên lên bảng nha.', o: 'Tên hiện trên bảng', nut: 'Ghi tên lên bảng', dangGhi: 'Đang ghi…', loiGhi: 'Chưa ghi được vì mạng yếu, bạn bấm lại nhé.',
+  xong: 'Bạn đang đứng hạng {hạng}!', moi: 'Kỷ lục mới! Bạn lên hạng {hạng}.', cu: 'Kỷ lục của bạn vẫn là {số} kẹo.', keo: '{số} kẹo'
+};
+
+// Trò "Đừng bấm nút đỏ": bong bóng báo người khác trúng quà rơi xuống quanh nút để người chơi tò mò. Tên và quà đều bịa, thêm bớt thoải mái
+export const TRUNG_QUA = {
+  chuc: 'Chúc mừng {tên}!', bia: 'Mấy người trúng quà nãy giờ là tụi mình bịa đó 😝',
+  ten: ['Minh Thư', 'Gia Bảo', 'Ngọc Hân', 'Tuấn Kiệt', 'Khánh Linh', 'Đức Anh', 'Phương Thảo', 'Hoàng Long', 'Bảo Trâm', 'Quốc Huy', 'Thanh Trúc', 'Nhật Minh', 'Mỹ Duyên', 'Anh Khoa', 'Thùy Dương', 'Hải Đăng', 'Yến Nhi', 'Trung Hiếu', 'Kim Ngân', 'Thành Đạt'],
+  // [hình, câu báo, màu]
+  qua: [
+    ['📱', 'vừa nhận được iPhone 18', '#5b6cff'], ['🍬', 'vừa nhận được 1 bịch kẹo', '#ff5f8f'], ['🧧', 'vừa mở được lì xì 500.000đ', '#e2343f'], ['🎁', 'vừa mở được quà bí mật', '#9a4fe0'],
+    ['🧋', 'trúng trà sữa miễn phí cả năm', '#b5692f'], ['🎧', 'vừa nhận được tai nghe chống ồn', '#2f8f83'], ['🧸', 'vừa ôm về gấu bông cao 1m8', '#d9730d'], ['✈️', 'trúng vé khứ hồi đi Đà Lạt', '#1b8fd6'],
+    ['🛵', 'vừa trúng xe máy điện mới toanh', '#1f9a5c'], ['💻', 'vừa nhận được laptop xịn', '#3d4a7a'], ['🎟️', 'trúng 2 vé xem phim với crush', '#c2185b']
+  ]
 };
 
 // Trò "Bạn có thông minh hơn AI?": mỗi người gặp một cặp ngẫu nhiên. [họ thật, tên, họ giả đọc kèm]
@@ -187,8 +207,13 @@ export const CAY_TOI = {
 // Mã cây thư ngay ở màn nhập tên
 export const MA_TEN = {
   dangTao: 'Đang tạo cây thư…',
-  nhan: 'Mã cây thư của bạn', goi: 'Bạn bè gõ mã này để gửi thư cho bạn.', trong: '✓ Mã này còn trống, dùng được nè!',
+  nhan: 'Mã cây thư của bạn', goi: '<b>Bạn hãy nhớ mã này nha!</b> Bạn bè dùng mã này để gửi thư cho bạn 💌', trong: '✓ Mã này còn trống, dùng được nè!',
   cuaBan: 'Cây thư của bạn: {mã}', loi: 'Chưa tạo được cây thư vì mạng yếu. Cuối hành trình bạn tạo lại nhé.'
+};
+// Rủ bạn bè vào chơi: ô ở màn nhập tên và nút ở cảnh kết
+export const CHIA_WEB = {
+  o: '💖 Hãy chia sẻ niềm vui nha', nut: 'Chia sẻ', ket: '💖 Rủ bạn bè chơi',
+  loi: 'Bạn đang tham gia một hành trình đặc biệt. Mở thử nhé!'
 };
 // Hộp thư dưới lời chúc ở cảnh kết
 export const HOP_THU = {
@@ -221,7 +246,7 @@ export const MUA_ANH = {
 // Hóa trang rồi lên sóng (livestream giả), nằm giữa ngôi nhà và dây ảnh. Thêm bớt câu thoải mái, {tên} là tên người chơi
 export const LEN_SONG = {
   ten: 'Lên sóng', chonDo: 'Hóa trang thật xinh rồi lên sóng nha', the: ['Mũ', 'Phụ kiện', 'Nền'], boMu: 'Không mũ', de: 'Để sau', len: 'Lên sóng',
-  nen: { khong: 'Không nền', sao: 'Sao rơi', tim: 'Tim rơi', anh: 'Ảnh rơi', tuyet: 'Tuyết lớn', men: 'Người tuyết', keo: 'Kẹo ngọt', kim: 'Kim tuyến', cuc: 'Cực quang', den: 'Đèn ấm' },
+  nen: { khong: 'Không nền', sao: 'Sao rơi', tim: 'Tim rơi', tuyet: 'Tuyết lớn', men: 'Người tuyết', keo: 'Kẹo ngọt', kim: 'Kim tuyến', cuc: 'Cực quang', den: 'Đèn ấm' },
   bao: 'Live này để xem web đánh giá độ hot của bạn, không phải livestream thật đâu nha!', batDau: 'Lên sóng!', go: 'Cả xóm Noel đang gõ…', doHot: 'Độ hot', nguoiXem: 'người xem',
   moi: 'Bạn muốn lưu lại kỉ niệm bằng một tấm ảnh không?', chup: 'Chụp ảnh', tim: 'Thả tim', nhanAnh: 'Lên sóng xóm Noel', lai: 'Chụp lại', doiDo: 'Đổi đồ', tiep: 'Tiếp',
   moc: [[1000, '1.000 người xem!'], [5000, '5.000 rồi, tăng vọt luôn!'], [10000, '10.000 người xem!!'], [20000, 'Top 1 xóm Noel!!!']],
@@ -229,7 +254,7 @@ export const LEN_SONG = {
   nguoi: ['Bé Nón Đỏ', 'Quý Ông Mũ Cao', 'Tím Mộng Mơ', 'Hồng Chụp Tai', 'Tuần Lộc Vàng', 'Xanh Len Ấm', 'Đỏ Chụp Tai', 'Nón Ngọc', 'Tím Mũ Cao', 'Hồng Sừng Nhỏ', 'Cam Nón Noel', 'Xanh Huyền Thoại', 'Ông Già Noel', 'Bà Già Noel', 'Cô Tiên Tuyết', 'Hoàng Tử Băng', 'Công Chúa Kẹo', 'Bông Tuyết Nhỏ', 'Yêu Tinh Gói Quà', 'Thiên Thần Ngủ Quên', 'Chú Lùn Thứ Tám', 'Cây Thông Già'],
   khen: ['siêu dễ thương', 'đẹp quáaa', 'đỉnh của chóp', 'nhan sắc tuyệt trần', 'xinh xỉu', 'cute hết nấc', 'mê chữ ê kéo dài', 'visual gì đây trời', 'cười là tan tuyết', '10 điểm không có nhưng', 'sáng nhất đêm nay', 'yêu luôn á'],
   binhLuan: ['iu quáaa', 'Trời ơi ai mà xinh dữ vậy', 'Bạn có người yêu chưa dạ?', '{tên} ơi nhìn qua đây nè', 'Cho xin info đi mà', 'Đẹp vậy ai chịu nổi', 'Thả tim mỏi tay rồi nè', 'Đang ăn cơm phải bỏ đũa vô coi', 'Mẹ ơi con tìm thấy dâu rể rồi', 'Hát một bài đi {tên}', 'Góc nào cũng đẹp, tức ghê', 'Bạn xài filter gì dạ? À không xài hả', 'Chụp màn hình làm hình nền rồi', 'Tui đứng ngoài tuyết coi mà thấy ấm', 'Giáng sinh an lành nha {tên}', 'Chúc năm mới có người nắm tay', 'Năm sau nhớ live nữa nghen', 'Xinh như quà chưa mở', 'Ai cho dễ thương vậy, xin phép chưa', 'Quà năm nay của tui là được coi live này', 'Follow liền, khỏi suy nghĩ', 'Ủa sao tim tui đập lẹ vậy ta', 'Nhớ mặc ấm nha, bệnh là tụi tui buồn', 'Chưa ngủ là vì {tên} đó', 'Người gì đâu mà sáng hơn đèn cây thông', 'Cười thêm cái nữa đi, năn nỉ', 'Chúc {tên} ăn hoài không mập', 'Có ny chưa để tui báo ông già Noel', 'Mới vô, ai vậy? Mê luôn', 'Coi từ Bắc Cực, sóng hơi yếu mà vẫn thấy đẹp', 'Ước gì được đứng kế bên', 'Bớt đẹp lại cho người khác sống với', 'Tặng {tên} một xe kẹo', 'Hai mươi bốn giờ đẹp luôn hả', 'Tuyết tan là tại {tên} đó'],
-  phanUng: { cuoi: 'Trời ơi cười vậy ai chịu nổi!!', rau: 'Ủa ông già Noel, quà con đâu?', nhom: 'Nhóm này nhìn là biết quậy', dung: 'Đứng hình rồi hả? Nhúc nhích coi', mui: 'Mũi đỏ kìa, họ hàng tui đó', kinh: 'Đeo kính vô ngầu xỉu luôn', canh: 'Thiên thần đi lạc xuống đây hả', tho: 'Tai thỏ cưng xỉu, cho sờ miếng', anh: 'Ủa ảnh rơi đầy trời, lượm một tấm nha' }
+  phanUng: { cuoi: 'Trời ơi cười vậy ai chịu nổi!!', rau: 'Ủa ông già Noel, quà con đâu?', nhom: 'Nhóm này nhìn là biết quậy', dung: 'Đứng hình rồi hả? Nhúc nhích coi', mui: 'Mũi đỏ kìa, họ hàng tui đó', kinh: 'Đeo kính vô ngầu xỉu luôn', canh: 'Thiên thần đi lạc xuống đây hả' }
 };
 
 // Sau dây ảnh: mọi tấm ảnh bay lên treo thành cây thông

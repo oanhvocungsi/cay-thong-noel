@@ -158,12 +158,14 @@ addEventListener('click', function (e) {
       <input id="name3" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Người 3" aria-label="Tên người 3" aria-describedby="note" hidden>
     </div>
     <label for="ma" class="ma">Mã cây thư của bạn</label>
-    <input id="ma" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="16" enterkeyhint="go" placeholder="vd: anthy" aria-describedby="ma-note">
-    <p id="ma-note" aria-live="polite">Bạn bè gõ mã này để gửi thư cho bạn.</p>
+    <p id="ma-bong"></p>
+    <input id="ma" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="16" enterkeyhint="go" placeholder="vd: anthy" aria-describedby="ma-bong ma-note">
+    <p id="ma-note" aria-live="polite"></p>
     <div id="nhac"><span id="nhac-t"></span><div class="nhac-row" role="radiogroup" aria-labelledby="nhac-t"></div></div>
     <button id="go" type="submit"><span>Chơi với camera</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6l6 6-6 6"/></svg></button>
     <button id="doi-nhom" type="button" class="text"></button>
     <p id="note" aria-live="polite"></p>
+    <div id="chia-web"><span></span><b></b><button type="button"></button></div>
     <div id="inapp" hidden>
       <p id="help">Nếu đang xem trong Zalo, Messenger hay TikTok, bạn mở link bằng Safari hoặc Chrome để bật được camera.</p>
       <button id="copy" type="button" class="quiet">Sao chép link</button>

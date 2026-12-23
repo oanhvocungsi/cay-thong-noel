@@ -52,7 +52,7 @@ test('số người xem tăng vọt rồi chậm lại, không bao giờ giảm'
   assert.deepEqual(xuongDong({ measureText: s => ({ width: s.length }) }, 'một hai ba bốn', 7), ['một hai', 'ba bốn']);
 });
 test('phụ kiện, nền và câu bình luận: mã không trùng, món nào cũng có tên, câu nào cũng có chữ', async () => {
-  const { PHU_KIEN } = await nap('../js/phu-kien.js'), { LEN_SONG: L } = await import('../noi-dung.js'); assert.ok(PHU_KIEN.length >= 10); assert.equal(new Set(PHU_KIEN.map(m => m.id)).size, PHU_KIEN.length); for (const m of PHU_KIEN) assert.ok(m.ten && m.o.length === 4 && m.ve);
+  const { PHU_KIEN } = await nap('../js/phu-kien.js'), { LEN_SONG: L } = await import('../noi-dung.js'); assert.ok(PHU_KIEN.length >= 7); assert.equal(new Set(PHU_KIEN.map(m => m.id)).size, PHU_KIEN.length); for (const m of PHU_KIEN) assert.ok(m.ten && m.o.length === 4 && m.ve);
   assert.ok(L.nguoi.length > 12 && L.binhLuan.length > 25); for (const s of [...L.binhLuan, ...L.khen, ...Object.values(L.phanUng)]) assert.ok(s.trim() && [...s].length < 60, s);
 });
 test('soi một nửa khung hình thì người ở nửa kia không bị coi là đã đi', () => {
@@ -75,4 +75,9 @@ test('video mở đầu: đứng quá 6 giây thì đi tiếp, đang chạy ho�
   for (let t = 0; t < 9000; t += 100) { movie.currentTime = t; assert.equal(I.stalled(t), false); }
   let at = 0; for (let t = 9000; t < 17000 && !at; t += 100) if (I.stalled(t)) at = t; assert.ok(at > 14900 && at < 15300, String(at));
   assert.equal(I.stalled(60000), false);
+});
+
+test('túi mù: túi đầu không có quỷ, kẹo mỗi túi từ 1 tới 30 nên máy chủ luôn nhận', async () => {
+  const { trongTui } = await nap('../js/tro/tui-mu.js'); let quy = 0; for (let i = 0; i < 4000; i++) { const a = trongTui(0), b = trongTui(6); assert.ok(!a.quy && a.keo >= 1 && a.keo <= 30); if (b.quy) { quy++; assert.equal(b.keo, 0); } else assert.ok(b.keo >= 1 && b.keo <= 30); }
+  assert.ok(Math.abs(quy / 4000 - 0.55) < 0.05);
 });

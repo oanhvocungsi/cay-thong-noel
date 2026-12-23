@@ -6,7 +6,7 @@ import { stamp } from './stamps.js';
 import { score } from './people.js';
 import { LEN_SONG as C } from '../noi-dung.js';
 
-const NEN = [['', C.nen.khong], ['star', C.nen.sao], ['flow', C.nen.tim], ['anh', C.nen.anh], ['tuyet', C.nen.tuyet], ['men', C.nen.men], ['keo', C.nen.keo], ['kim', C.nen.kim], ['cuc', C.nen.cuc], ['den', C.nen.den]];
+const NEN = [['', C.nen.khong], ['star', C.nen.sao], ['flow', C.nen.tim], ['tuyet', C.nen.tuyet], ['men', C.nen.men], ['keo', C.nen.keo], ['kim', C.nen.kim], ['cuc', C.nen.cuc], ['den', C.nen.den]];
 const chuNho = (x, z, dam = 700) => { x.font = `${dam} ${z}px "Baloo 2", system-ui, sans-serif`; };
 const hat = (id, n = 900) => { const c = document.createElement('canvas'), x = c.getContext('2d'), deer = id === 'deer', v = { scarf: [28, -54, 20], beard: [28, 18, 21] }[id] || [28, deer ? 26 : id === 'santa' ? 35 : 33, deer ? 12 : id === 'santa' ? 16 : 19], phang = id === 'beard' || id === 'scarf'; c.width = c.height = 112; x.scale(2, 2); cloud(x, make(id, n, 3), { x: v[0], y: v[1], scale: v[2], ry: phang ? 0 : 0.25, rx: phang ? 0 : -0.25, t: 1 }, 1.5, 1); return c; };
 export const soGon = n => n < 1000 ? String(Math.round(n)) : n.toLocaleString('vi-VN', { maximumFractionDigits: 0 });
@@ -21,7 +21,7 @@ class Live {
   lay(k, goc) { if (!this[k].length) this[k] = this.tron(goc); return this[k].pop(); }
   // Câu hợp với việc người chơi đang làm, mỗi loại chỉ nói một lần
   phanUng() {
-    const b = this.g.booth, bo = Array.from({ length: b.nhom }, (_, i) => b.bo(i)), co = id => bo.some(d => d.mon.get(id)?.on), biet = { cuoi: b.smile() > 0.55, rau: bo.some(d => d.beard), nhom: b.dem() > 1, dung: this.im > 5, mui: co('mui'), kinh: co('kinh-sao') || co('kinh-tim'), canh: co('canh'), tho: co('tai-tho'), anh: b.state.back === 'anh' };
+    const b = this.g.booth, bo = Array.from({ length: b.nhom }, (_, i) => b.bo(i)), co = id => bo.some(d => d.mon.get(id)?.on), biet = { cuoi: b.smile() > 0.55, rau: bo.some(d => d.beard), nhom: b.dem() > 1, dung: this.im > 5, mui: co('mui'), kinh: co('kinh-sao') || co('kinh-tim'), canh: co('canh') };
     const k = Object.keys(biet).find(k => biet[k] && !this.dung.includes(k)); if (!k) return ''; this.dung.push(k); return C.phanUng[k];
   }
   them() {
@@ -78,7 +78,7 @@ export default {
     const TRANG = [
       box => { mon(box, C.boMu, null, () => b.mac(ai(), { hat: -1 }), () => b.bo(ai()).hat < 0); HATS.forEach((h, i) => mon(box, h.name, hat(h.id), () => b.mac(ai(), { hat: b.bo(ai()).hat === i ? -1 : i }), () => b.bo(ai()).hat === i)); },
       box => { mon(box, 'Râu ông già Noel', hat('beard', 1600), () => b.mac(ai(), { beard: !b.bo(ai()).beard }), () => b.bo(ai()).beard); mon(box, 'Khăn quàng cổ', hat('scarf', 1300), () => b.mac(ai(), { scarf: !b.bo(ai()).scarf }), () => b.bo(ai()).scarf); for (const m of PHU_KIEN) mon(box, m.ten, bieuTuong(m.id), () => b.mac(ai(), { mon: m.id, bo: m.nhom ? PHU_KIEN.filter(k => k.nhom === m.nhom && k !== m).map(k => k.id) : [] }), () => !!b.bo(ai()).mon.get(m.id)?.on); },
-      box => { for (const [k, n] of NEN) mon(box, n, null, () => b.nen(k), () => b.state.back === k); box.classList.add('chu'); }
+      box => { for (const [k, n] of NEN) mon(box, n, null, () => b.nen(k), () => k ? b.state.nen.has(k) : !b.state.nen.size); box.classList.add('chu'); }
     ];
     const mo = i => { the = i; marks.length = many ? b.nhom : 0; const box = q('.do'); box.className = 'do'; box.replaceChildren(); TRANG[i](box); [...q('.the').children].forEach((k, j) => k.setAttribute('aria-selected', j === i)); mark(); box.scrollLeft = 0; };
     C.the.forEach((n, i) => { const k = nut(n, () => { g.sound.tap(); mo(i); }); k.setAttribute('role', 'tab'); q('.the').append(k); }); mo(1);
