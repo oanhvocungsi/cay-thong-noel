@@ -19,24 +19,29 @@ async function nen(src) {
 
 export class MuaAnh {
   constructor(box, { calm = false, toast = () => {} } = {}) {
-    Object.assign(this, { box, calm, toast, items: [], k: 0, seen: new Set(), dang: 0 });
+    Object.assign(this, { box, calm, toast, items: [], tui: [], cot: [], seen: new Set(), dang: 0 });
     this.layer = el('div', 'mua'); this.layer.setAttribute('aria-label', 'Mưa ảnh của những người chơi trước'); box.append(this.layer);
-    this.max = innerWidth < 700 ? 4 : 6;
+    this.max = innerWidth < 700 ? 7 : 12; // số tấm cùng lúc trên màn hình
   }
-  start(items) { // vài tấm rơi lệch nhịp nhau, hết danh sách thì quay vòng
+  start(items) { // rơi mãi, tấm này cách tấm kia một nhịp ngẫu nhiên. Ít ảnh thì ảnh cũ rơi lại
     this.items = items.slice(); if (!this.items.length) return;
-    for (let i = 0; i < Math.min(this.max, this.items.length); i++) setTimeout(() => this.roi(), this.calm ? i * 400 : i * 1700);
+    if (this.calm) for (let i = 0; i < Math.min(4, this.items.length); i++) setTimeout(() => this.roi(), i * 400);
+    else { const nhip = () => { if (!this.box.isConnected) return; if (!document.hidden) this.roi(); setTimeout(nhip, r(0.5, 1.5) * 14000 / this.max); }; nhip(); }
     setTimeout(() => { const ids = [...this.seen].slice(0, 12); if (ids.length) anhXem(ids).catch(() => {}); }, 10000);
   }
-  them(it) { this.items.unshift(it); this.k = 1; this.roi(it, true); } // ảnh vừa gửi rơi xuống ngay
+  them(it) { this.items.unshift(it); this.roi(it, true); } // ảnh vừa gửi rơi xuống ngay
+  // Xáo danh sách rồi rút dần, hết thì xáo lại, tránh một tấm rơi hai lần liền
+  rut() { if (!this.tui.length) { this.tui = this.items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); if (this.tui.length > 1 && this.tui.at(-1) === this.vua) this.tui.unshift(this.tui.pop()); } return (this.vua = this.tui.pop()); }
+  // Chỗ rơi: thử 8 chỗ ngẫu nhiên, lấy chỗ xa các tấm vừa rơi nhất để ảnh không xếp thành một hàng
+  cho() { const xa = x => Math.min(100, ...this.cot.map(c => Math.abs(c - x))), x = Array.from({ length: 8 }, () => r(1, 84)).sort((a, b) => xa(b) - xa(a))[0]; this.cot = [...this.cot, x].slice(-3); return x; }
   roi(it, force) {
     if (!this.box.isConnected || !this.items.length) return;
-    it ||= this.items[this.k++ % this.items.length]; if (!force && this.dang >= this.max) return;
+    if (!force && this.dang >= this.max) return; it ||= this.rut();
     const p = nut('', () => this.xem(it), 'pola' + (it.team ? ' team' : '') + (it.mine ? ' mine' : '')), img = new Image();
     img.decoding = 'async'; img.alt = ''; img.onload = () => { if (img.naturalWidth > img.naturalHeight) p.classList.add('ngang'); }; img.src = it.src || anhUrl(it.path); p.append(img, el('span', 'cap', it.loi || it.ten));
     p.setAttribute('aria-label', `Ảnh của ${it.ten}${it.loi ? ': ' + it.loi : ''}`);
-    p.style.cssText = `--x:${r(2, 82).toFixed(1)}%;--dur:${r(12, 17).toFixed(1)}s;--r:${r(-12, 12).toFixed(1)}deg;--w:${r(-16, 16).toFixed(0)}px`;
-    p.addEventListener('animationend', e => { if (e.target !== p) return; p.remove(); this.dang--; this.roi(); });
+    p.style.cssText = `--x:${this.cho().toFixed(1)}%;--dur:${r(10, 17).toFixed(1)}s;--r:${r(-12, 12).toFixed(1)}deg;--w:${r(-16, 16).toFixed(0)}px`;
+    p.addEventListener('animationend', e => { if (e.target !== p) return; p.remove(); this.dang--; if (this.calm) this.roi(); });
     this.layer.append(p); this.dang++; if (it.id && !it.mine) this.seen.add(it.id);
   }
   xem(it) { // khung xem to: ảnh, lời, tên, thả tim; ảnh của mình thì xóa được
@@ -50,7 +55,7 @@ export class MuaAnh {
     }, 'tim'); tim.setAttribute('aria-label', 'Thả tim');
     row.append(tim);
     const mine = anhCuaMinh.list().find(x => x.id === it.id);
-    if (mine) row.append(nut(M.xoa, async () => { try { await anhXoa(mine.chu); anhCuaMinh.drop(it.id); this.items = this.items.filter(x => x.id !== it.id); this.layer.querySelectorAll('.pola.mine').forEach(p => p.remove()); close(); this.toast(M.daXoa); } catch { this.toast(M.loiMang); } }, 'quiet'));
+    if (mine) row.append(nut(M.xoa, async () => { try { await anhXoa(mine.chu); anhCuaMinh.drop(it.id); this.items = this.items.filter(x => x.id !== it.id); this.tui = []; this.layer.querySelectorAll('.pola.mine').forEach(p => p.remove()); close(); this.toast(M.daXoa); } catch { this.toast(M.loiMang); } }, 'quiet'));
     row.append(nut(M.dong, close, 'mua-dong'));
     card.append(img, cap); back.append(card, row); back.onclick = e => { if (e.target === back) close(); };
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });

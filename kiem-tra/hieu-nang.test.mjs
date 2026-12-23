@@ -82,12 +82,21 @@ test('Không nhận diện hai lần trên một khung video, vẫn nhận luồ
   const video = { readyState: 2, videoWidth: 640, srcObject: {}, getVideoPlaybackQuality: () => ({ totalVideoFrames: frame }) };
   q.onFace = () => count++;
   assert.equal(await q.send('face', video), true);
-  q.sentAt -= 100;
+  q.sentAt.face -= 100;
   assert.equal(await q.send('face', video), false);
   frame++;
   assert.equal(await q.send('face', video), true);
-  q.sentAt -= 100;
+  q.sentAt.face -= 100;
   video.srcObject = {};
   assert.equal(await q.send('face', video), true);
   assert.equal(count, 3);
+});
+
+test('mặt đang bận thì tay vẫn được gửi, vì hai luồng riêng', () => {
+  const q = new Tracker(), video = { readyState: 2, videoWidth: 640, srcObject: {}, currentTime: 1 };
+  q.w = {}; q.ready = { face: true, hand: true }; q.busy.face = true;
+  assert.equal(q.canSend('face', video), false);
+  assert.equal(q.canSend('hand', video), true);
+  q.done({ what: 'face', faces: [], ms: 1 });
+  assert.equal(q.canSend('face', video), true);
 });

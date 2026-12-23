@@ -102,7 +102,6 @@ main, #intro { height: 100%; }
 #disc { position: absolute; left: 50%; top: 50%; width: min(92vw, 80vh, 680px); aspect-ratio: 1; translate: -50% -50%; opacity: 0; transition: opacity .4s var(--ease), scale .4s var(--ease); }
 #disc svg { display: block; width: 100%; }
 :is([data-step="dark"], [data-step="disc"], [data-step="spin"], [data-step="still"]) #disc, [data-step="spin"] #disc svg { will-change: transform; }
-.ring { font-family: var(--big); }
 :is([data-step="disc"], [data-step="spin"], [data-step="still"]) #disc { opacity: 1; } [data-step="disc"] #disc { animation: disc-in .34s cubic-bezier(.23, 1, .32, 1); } @keyframes disc-in { from { opacity: 0; scale: 1.1; } }
 [data-step="spin"] #disc svg { animation: whirl 1.4s cubic-bezier(.6, 0, .2, 1); } @keyframes whirl { to { transform: rotate(1440deg); } }
 [data-step="text"] #disc { scale: 1.1; }

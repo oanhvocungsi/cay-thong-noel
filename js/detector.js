@@ -2,7 +2,8 @@
 // Khóa bản 0.10.35: từ bản 1.0 thư viện gửi số liệu sử dụng về Google.
 const HERE = new URL('../vendor/mediapipe/', import.meta.url).href, LIB = HERE.slice(0, -1); // đặt sẵn trong trang, xem vendor/mediapipe/NGUON.txt
 
-export async function createDetector(inWorker, onReady) {
+// only: 'face' hoặc 'hand' thì chỉ nạp bộ đó, bỏ trống thì nạp cả hai
+export async function createDetector(inWorker, onReady, only) {
   const { FilesetResolver, GestureRecognizer, FaceLandmarker } = await import(HERE + 'vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(LIB, inWorker);
   const load = async (Task, modelAssetPath, opts) => {
     // Khởi động GPU cho hai mô hình cùng lúc với WebGL dễ làm đứng khung hình đầu tiên.
@@ -24,8 +25,8 @@ export async function createDetector(inWorker, onReady) {
   const blank = inWorker ? new OffscreenCanvas(64, 64) : Object.assign(document.createElement('canvas'), { width: 64, height: 64 }); blank.getContext('2d').fillRect(0, 0, 64, 64);
   const prep = async (what, ...a) => { tools[what] = await load(...a); run(what, blank); onReady(what, tools[what].kind); }; // chạy nháp một lần vì lần đầu luôn chậm
   const all = (async () => {
-  await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
-  await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
+  if (only !== 'hand') await prep('face', FaceLandmarker, HERE + 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
+  if (only !== 'face') await prep('hand', GestureRecognizer, HERE + 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
   })();
   return { run, all, most: (what, n) => tools[what]?.setOptions(what === 'face' ? { numFaces: n } : { numHands: n }) };
 }

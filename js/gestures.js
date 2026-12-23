@@ -54,9 +54,10 @@ export const pointer = (hands, aspect) => hands.find(h => { const { f } = read(h
 
 // Vuốt ngang: đi đủ xa, đủ nhanh, và ngang nhiều hơn dọc. Trả về 1 (sang phải), -1 hoặc 0
 export class Swipe {
-  constructor(far = 0.16) { this.far = far; this.p = []; this.rest = 0; }
+  // win: chỉ tính quãng đi trong chừng này giây. Máy nhận tay chậm thì nới ra, xem js/main.js
+  constructor(far = 0.16) { this.far = far; this.win = 0.6; this.p = []; this.rest = 0; }
   add(x, y, t) {
-    if (t < this.rest) return 0; this.p.push([x, y, t]); while (this.p.length && t - this.p[0][2] > 0.6) this.p.shift();
+    if (t < this.rest) return 0; this.p.push([x, y, t]); while (this.p.length && t - this.p[0][2] > this.win) this.p.shift();
     for (const [a, b] of this.p) if (Math.abs(x - a) > this.far && Math.abs(x - a) > Math.abs(y - b) * 1.5) { this.p = []; this.rest = t + 0.65; return Math.sign(x - a); } // nghỉ một chút để lúc đưa tay về không bị tính là vuốt ngược
     return 0;
   }

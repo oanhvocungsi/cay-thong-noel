@@ -19,11 +19,11 @@ export const NHOM = {
 // Chỉ dùng file bạn được phép sử dụng, vì trang này công khai.
 // Chọn ở màn nhập tên. ngan là chữ trên nút chọn. tu-choi: trang tự chơi bằng code, còn lại là file mp3
 export const NHAC = [
-  { ten: 'Chỉ có thể là giai điệu này', ngan: 'Giai điệu này', tep: 'media/nhac/giai-dieu-nay.mp3' },
-  { ten: 'Giáng sinh rộn ràng', ngan: 'Rộn ràng', tep: 'media/nhac/giang-sinh.mp3' },
   { ten: 'Jingle Bells', tep: 'media/nhac/jingle-bells.mp3' },
+  { ten: 'Giáng sinh rộn ràng', ngan: 'Rộn ràng', tep: 'media/nhac/giang-sinh.mp3' },
   { ten: 'Jingle Bells (hộp nhạc)', ngan: 'Hộp nhạc', tep: 'tu-choi:jingle' },
-  { ten: 'Đêm thánh vô cùng', ngan: 'Đêm thánh', tep: 'tu-choi:silent' }
+  { ten: 'Đêm thánh vô cùng', ngan: 'Đêm thánh', tep: 'tu-choi:silent' },
+  { ten: 'Chỉ có thể là giai điệu này', ngan: 'Giai điệu này', tep: 'media/nhac/giai-dieu-nay.mp3' }
 ];
 export const CHON_NHAC = { nhan: '🎵 Nhạc nền', tat: 'Tắt nhạc' };
 

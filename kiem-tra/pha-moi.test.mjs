@@ -4,6 +4,7 @@ import { Swipe, Shake, nearChin } from '../js/gestures.js';
 import { SONGS, beats } from '../js/music.js';
 const run = (s, f, n = 10, dt = 0.1, t0 = 0) => Array.from({ length: n }, (_, i) => s.add(...f(i / (n - 1)), t0 + i * dt)).filter(Boolean);
 test('vuốt ngang nhận đúng chiều, một lần vuốt chỉ tính một', () => { assert.deepEqual(run(new Swipe(), u => [0.2 + u * 0.4, 0.5], 6), [1]); assert.deepEqual(run(new Swipe(), u => [0.6 - u * 0.4, 0.5], 6), [-1]); });
+test('máy chậm: hai lần thấy tay cách nhau nửa giây vẫn nhận ra vuốt', () => { const s = new Swipe(0.11); s.win = 1.1; assert.equal(s.add(0.2, 0.5, 0), 0); assert.equal(s.add(0.6, 0.5, 0.7), 1); });
 test('đưa tay về ngay sau khi vuốt không bị tính là vuốt ngược', () => { const s = new Swipe(); assert.deepEqual(run(s, u => [0.2 + u * 0.4, 0.5], 5), [1]); assert.deepEqual(run(s, u => [0.6 - u * 0.4, 0.5], 5, 0.1, 0.5), []); });
 test('vuốt dọc, nhích chậm hoặc rung nhẹ không tính', () => { assert.deepEqual(run(new Swipe(), u => [0.5, 0.2 + u * 0.6], 6), []); assert.deepEqual(run(new Swipe(), u => [0.2 + u * 0.4, 0.5], 40), []); assert.deepEqual(run(new Swipe(), u => [0.5 + Math.sin(u * 40) * 0.02, 0.5], 30), []); });
 test('lắc qua lại thì nhận, đưa tay một chiều hoặc rung nhẹ thì không', () => {
