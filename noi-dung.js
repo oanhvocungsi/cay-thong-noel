@@ -38,22 +38,23 @@ export const CHUC_TRO = {
 };
 
 // Trò túi mù: nút bấm và bảng xếp hạng ai ôm được nhiều kẹo nhất trong một lượt
-export const TUI_MU = { xe: 'Xé túi', bo: 'Bỏ qua (còn {số})', dung: 'Dừng, lấy {số} kẹo', kyLuc: '🏆 Kỷ lục: {tên}, {số} kẹo' };
+export const TUI_MU = { xe: 'Xé túi', bo: 'Bỏ qua (còn {số})', dung: 'Dừng, lấy {số} kẹo' };
 export const XEP_HANG = {
+  ban: 'Bạn', // tên hiện trên dòng của người đang chơi khi mở trò từ link lẻ
   tieuDe: '🏆 Ai may mắn nhất?', tai: 'Đang tải bảng xếp hạng…', trong: 'Chưa có ai lên bảng. Bạn mở hàng nha!', loi: 'Mạng yếu, chưa tải được bảng xếp hạng.',
   hang: 'Lượt này đứng hạng {hạng}! Ghi tên lên bảng nha.', o: 'Tên hiện trên bảng', nut: 'Ghi tên lên bảng', dangGhi: 'Đang ghi…', loiGhi: 'Chưa ghi được vì mạng yếu, bạn bấm lại nhé.',
   xong: 'Bạn đang đứng hạng {hạng}!', moi: 'Kỷ lục mới! Bạn lên hạng {hạng}.', cu: 'Kỷ lục của bạn vẫn là {số} kẹo.', keo: '{số} kẹo'
 };
 
-// Trò "Đừng bấm nút đỏ": bong bóng báo người khác trúng quà rơi xuống quanh nút để người chơi tò mò. Tên và quà đều bịa, thêm bớt thoải mái
+// Trò "Đừng bấm nút đỏ": ba thông báo người khác trúng quà rơi xuống phía trên nút, từng cái một. Tên và quà đều bịa, thêm bớt thoải mái
 export const TRUNG_QUA = {
-  chuc: 'Chúc mừng {tên}!', bia: 'Mấy người trúng quà nãy giờ là tụi mình bịa đó 😝',
+  chuc: 'Chúc mừng {tên}', trung: 'TRÚNG', bia: 'Mấy người trúng quà nãy giờ là tụi mình bịa đó 😝',
   ten: ['Minh Thư', 'Gia Bảo', 'Ngọc Hân', 'Tuấn Kiệt', 'Khánh Linh', 'Đức Anh', 'Phương Thảo', 'Hoàng Long', 'Bảo Trâm', 'Quốc Huy', 'Thanh Trúc', 'Nhật Minh', 'Mỹ Duyên', 'Anh Khoa', 'Thùy Dương', 'Hải Đăng', 'Yến Nhi', 'Trung Hiếu', 'Kim Ngân', 'Thành Đạt'],
-  // [hình, câu báo, màu]
+  // [hình, quà, màu]. Quà đầu danh sách luôn hiện trước tiên, hai cái sau lấy ngẫu nhiên. Tên quà ngắn thì đọc mới kịp
   qua: [
-    ['📱', 'vừa nhận được iPhone 18', '#5b6cff'], ['🍬', 'vừa nhận được 1 bịch kẹo', '#ff5f8f'], ['🧧', 'vừa mở được lì xì 500.000đ', '#e2343f'], ['🎁', 'vừa mở được quà bí mật', '#9a4fe0'],
-    ['🧋', 'trúng trà sữa miễn phí cả năm', '#b5692f'], ['🎧', 'vừa nhận được tai nghe chống ồn', '#2f8f83'], ['🧸', 'vừa ôm về gấu bông cao 1m8', '#d9730d'], ['✈️', 'trúng vé khứ hồi đi Đà Lạt', '#1b8fd6'],
-    ['🛵', 'vừa trúng xe máy điện mới toanh', '#1f9a5c'], ['💻', 'vừa nhận được laptop xịn', '#3d4a7a'], ['🎟️', 'trúng 2 vé xem phim với crush', '#c2185b']
+    ['📱', 'iPhone 18', '#e2343f'], ['🍬', '1 bịch kẹo', '#f0588f'], ['🧧', '500.000đ', '#d3202f'], ['🎁', 'Quà bí mật', '#9a4fe0'],
+    ['🧋', 'Trà sữa cả năm', '#b5692f'], ['🎧', 'Tai nghe xịn', '#1f8f80'], ['🧸', 'Gấu bông 1m8', '#d9730d'], ['✈️', 'Vé đi Đà Lạt', '#1b7fd0'],
+    ['🛵', 'Xe máy điện', '#1f9a5c'], ['💻', 'Laptop mới', '#4356c0'], ['🎟️', '2 vé xem phim', '#c2185b']
   ]
 };
 
@@ -210,6 +211,8 @@ export const MA_TEN = {
   nhan: 'Mã cây thư của bạn', goi: '<b>Bạn hãy nhớ mã này nha!</b> Bạn bè dùng mã này để gửi thư cho bạn 💌', trong: '✓ Mã này còn trống, dùng được nè!',
   cuaBan: 'Cây thư của bạn: {mã}', loi: 'Chưa tạo được cây thư vì mạng yếu. Cuối hành trình bạn tạo lại nhé.'
 };
+// Cảnh kết: các nút quay về từng phần. tab là chữ ngắn trên thanh ở góc trên khi đang xem lại
+export const VE_LAI = { anh: '🎞️ Dây ảnh', ten: '🎄 Cây thông tên', treo: '📸 Cây thông ảnh', thu: '💌 Lá thư', tabTreo: 'Cây ảnh', tabKet: 'Trang kết' };
 // Rủ bạn bè vào chơi: ô ở màn nhập tên và nút ở cảnh kết
 export const CHIA_WEB = {
   o: '💖 Hãy chia sẻ niềm vui nha', nut: 'Chia sẻ', ket: '💖 Rủ bạn bè chơi',
@@ -242,6 +245,11 @@ export const MUA_ANH = {
   loiMang: 'Chưa gửi được vì mạng yếu, bạn thử lại nhé.', nhieu: 'Mưa ảnh đang đông quá, bạn thử lại sau ít phút nhé.',
   team: 'Từ team làm web 🎄', cuaBan: 'Ảnh của bạn', dong: 'Đóng', xoa: 'Xóa ảnh của tôi', daXoa: 'Đã xóa ảnh của bạn.',
   daXem: '📸 Ảnh của bạn đã rơi xuống cho {xem} người, nhận {tim} tim 💖'
+};
+// Trò rủ người chụp chung: tìm đủ người thì vào phòng chụp, chọn đồ và nền rồi chụp
+export const CHUP_CHUNG = {
+  moi: 'Chọn phụ kiện với nền rồi chụp chung nha', them: 'Ảnh đã vào túi rồi! Đổi đồ chụp thêm không?',
+  chup: '📸 Chụp chung', chupMot: '📸 Chụp', chupThem: '📸 Chụp thêm', xong: 'Xong rồi'
 };
 // Hóa trang rồi lên sóng (livestream giả), nằm giữa ngôi nhà và dây ảnh. Thêm bớt câu thoải mái, {tên} là tên người chơi
 export const LEN_SONG = {

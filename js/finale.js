@@ -3,6 +3,7 @@ import { drawFolk } from './snowfolk.js';
 import { Village } from './village.js';
 import { notesFor } from './notes.js';
 import { Journey } from './after.js';
+import { moSan } from './loc-xoay.js';
 import { basket } from './basket.js';
 import { score } from './people.js';
 import { inDai } from './dai-anh.js';
@@ -59,7 +60,7 @@ export class Finale {
     scroll.onscroll = this.checkHint;
     const foot = box.querySelector('footer'), b = (text, f, cls = '') => { const k = document.createElement('button'); k.type = 'button'; k.textContent = text; k.className = cls; k.onclick = f; foot.append(k); return k; };
     const save = b('Lưu ảnh kỷ niệm', async () => { save.disabled = true; try { await w.save(await this.poster(), w.name); } catch (e) { console.warn(e); w.toast('Chưa tạo được ảnh. Bạn chụp màn hình giúp mình nhé.'); } save.disabled = false; }); if (shots.length > 1) b(DAY_ANH.dai, () => inDai({ box, shots: shots.slice(0, 4), name: w.name, sound: w.sound, calm: w.calm, luu: blob => w.save(blob, w.name, 'dai-anh') }), 'hong'); b('Chia sẻ', () => document.querySelector('#share').click(), 'quiet'); b('Chơi lại', () => w.again(), 'quiet');
-    this.story = new Journey(this);
+    this.story = new Journey(this); if (shots.length && !w.calm) setTimeout(() => { if (this.box === box) moSan(); }, 1200);
     this.layout();
     try {
       const bitmap = await createImageBitmap(await w.card());

@@ -70,9 +70,9 @@ export default {
       await this.gioiThieu(g); const live = new Live(g, ten); b.ve = (...a) => live.draw(...a); const r = await this.dangLive(g, nut, live); b.ve = null; if (r === 'tiep') return; // 'do': đổi đồ rồi live lại
     }
   },
-  // Trả về true khi bấm Lên sóng, false khi để sau
-  async hoaTrang(g, nut, many, ai, doi) {
-    const b = g.booth, tray = g.el(`<p>${C.chonDo}</p><div class="ai"></div><div class="the" role="tablist"></div><div class="do"></div><div class="len"></div>`, 'tray hoa'), q = s => tray.querySelector(s), marks = []; let the = 0; const mark = () => marks.forEach(([k, on]) => k.setAttribute('aria-pressed', on()));
+  // Bảng chọn đồ và nền, trò chụp chung cũng dùng (js/tro/chup-chung.js). Trả về true khi bấm nút chính, false khi để sau. de bỏ trống thì không có nút để sau
+  async hoaTrang(g, nut, many, ai, doi, { loi = C.chonDo, de = C.de, len = C.len, cls = 'do-live' } = {}) {
+    const b = g.booth, tray = g.el(`<p>${loi}</p><div class="ai"></div><div class="the" role="tablist"></div><div class="do"></div><div class="len"></div>`, 'tray hoa'), q = s => tray.querySelector(s), marks = []; let the = 0; const mark = () => marks.forEach(([k, on]) => k.setAttribute('aria-pressed', on()));
     const mon = (box, ten, hinh, f, on) => { const k = nut('', () => { f(); mark(); }, 'item'); k.setAttribute('aria-label', ten); k.title = ten; if (hinh) k.append(hinh); else k.textContent = ten; marks.push([k, on]); box.append(k); };
     if (many) b.ten.forEach((n, i) => { const k = nut(n, () => { doi(i); mark(); }); marks.push([k, () => ai() === i]); q('.ai').append(k); }); else q('.ai').remove();
     const TRANG = [
@@ -82,7 +82,7 @@ export default {
     ];
     const mo = i => { the = i; marks.length = many ? b.nhom : 0; const box = q('.do'); box.className = 'do'; box.replaceChildren(); TRANG[i](box); [...q('.the').children].forEach((k, j) => k.setAttribute('aria-selected', j === i)); mark(); box.scrollLeft = 0; };
     C.the.forEach((n, i) => { const k = nut(n, () => { g.sound.tap(); mo(i); }); k.setAttribute('role', 'tab'); q('.the').append(k); }); mo(1);
-    g.box.append(tray); const ok = await g.till(done => q('.len').append(nut(C.de, () => done(false), 'quiet'), nut(C.len, () => done(true), 'do-live'))); tray.classList.add('hide'); await g.wait(0.35); tray.remove(); return ok;
+    g.box.append(tray); const ok = await g.till(done => q('.len').append(...(de ? [nut(de, () => done(false), 'quiet')] : []), nut(len, () => done(true), cls))); tray.classList.add('hide'); await g.wait(0.35); tray.remove(); return ok;
   },
   async gioiThieu(g) {
     const d = g.el(`<i>LIVE</i><p>${C.bao}</p>`, 'bao-live'); g.box.append(d); await g.wait(3.4); d.remove();

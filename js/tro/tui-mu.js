@@ -1,8 +1,7 @@
 // Xé tiếp hay dừng: mỗi túi thêm kẹo, gặp quỷ là về 0. Túi to nhỏ dài ngắn chỉ để đánh lừa, bên trong không liên quan gì tới dáng túi
 import { drawFolk } from '../snowfolk.js';
 import { GRIN } from '../opening.js';
-import { bangKeo } from '../xep-hang.js';
-import { keoBang } from '../cloud.js';
+import { bangKeo, bangDangChoi } from '../xep-hang.js';
 import { NGUOI_TUYET, TUI_MU as C } from '../../noi-dung.js';
 const RISK = [0, 0.14, 0.22, 0.3, 0.38, 0.46, 0.55], GOLD = 11; // túi đầu luôn an toàn, càng về sau càng dễ gặp quỷ
 const DANG = [[180, 250], [232, 304], [84, 100], [92, 304], [236, 112], [136, 172], [64, 190], [234, 204]]; // rộng, cao
@@ -12,9 +11,8 @@ export function trongTui(n, r = Math.random) { if (r() < (RISK[n] ?? 0.6)) retur
 export default {
   id: 'tui-mu', ten: 'Túi mù: xé tiếp hay dừng?', moi: 'Xé túi mù lấy kẹo, gặp quỷ là mất sạch. Bạn dừng được ở túi thứ mấy?',
   async run(g) {
-    const vao = g.intro('Xé tiếp hay dừng?', 'Mỗi túi mù có <b>người tuyết và kẹo</b>. Nhưng có túi giấu <b>con quỷ</b>, gặp nó là <b>về 0 kẹo</b>. Nghi túi nào thì bỏ qua, được <b>3 lần</b>. Dừng lúc nào cũng được.<em class="ky-luc"></em>', 'Chơi luôn');
-    keoBang().then(({ top: [dau] }) => { const e = g.box.querySelector('.ky-luc'); if (dau && e) e.textContent = C.kyLuc.replace('{tên}', dau.ten).replace('{số}', dau.keo); }).catch(() => {}); await vao;
-    let keo = 0, n = 0, boQua = 3, got = null, dang = 0; const left = [...NGUOI_TUYET.keys()].filter(i => i !== GOLD), top = g.el('', 'score'), bag = g.el('', 'bagbox'), score = (add = '') => { top.innerHTML = `Đã xé <b>${n}</b> túi &nbsp; Kẹo: <b>${keo}</b> ${add}`; }; g.box.append(top, bag);
+    await g.intro('Xé tiếp hay dừng?', 'Mỗi túi mù có <b>người tuyết và kẹo</b>. Nhưng có túi giấu <b>con quỷ</b>, gặp nó là <b>về 0 kẹo</b>. Nghi túi nào thì bỏ qua, được <b>3 lần</b>. Dừng lúc nào cũng được.', 'Chơi luôn');
+    let keo = 0, n = 0, boQua = 3, got = null, dang = 0; const left = [...NGUOI_TUYET.keys()].filter(i => i !== GOLD), top = g.el('', 'score'), bag = g.el('', 'bagbox'), score = (add = '') => { top.innerHTML = `Đã xé <b>${n}</b> túi &nbsp; Kẹo: <b>${keo}</b> ${add}`; hang.cap(keo); }, hang = bangDangChoi(g.name); g.box.append(hang.box, top, bag);
     for (;;) {
       dang = (dang + 1 + ngau(DANG.length - 1)) % DANG.length; const [w, h] = DANG[dang]; // khác dáng túi trước
       score(); bag.className = 'bagbox shut'; bag.innerHTML = `<div class="sachet b${ngau(4)}" style="--w:${w}px;--h:${h}px"><i></i><b>?</b></div><div class="inside"></div>`; g.sound.tick(); await g.wait(0.4);

@@ -61,7 +61,7 @@ export function ending(name, actions, { hat = 'santa', calm = false, date = new 
 
   const frame = now => {
     if (!box.isConnected) { removeEventListener('resize', onResize); return; }
-    requestAnimationFrame(frame); /* hẹn khung sau trước, lỡ một khung vẽ lỗi thì cảnh vẫn chạy tiếp */
+    requestAnimationFrame(frame); /* hẹn khung sau trước, lỡ một khung vẽ lỗi thì cảnh vẫn chạy tiếp */ if (box.checkVisibility?.({ visibilityProperty: true }) === false) return; /* đang xem phần khác thì khỏi vẽ */
     const t = age(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (skip && !box.classList.contains('fast')) box.classList.add('fast');
     x.clearRect(0, 0, W, H);

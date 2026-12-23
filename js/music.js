@@ -108,7 +108,13 @@ export class Music {
   tap() { if (this.ctx?.state !== 'running') return; const t = this.ctx.currentTime; this.tone(64, t, 0.11, 0.13, 'sine', 900, this.master); this.tone(52, t, 0.07, 0.10, 'triangle', 500, this.master); }
   whoosh() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.34, 900, 0.16, this.master); this.tone(60, t + 0.03, 0.3, 0.05, 'sine', 900, this.master); }
   thud() { if (!this.ctx) return; const t = this.ctx.currentTime; this.kick(t, this.master); this.tone(31, t, 0.5, 0.34, 'triangle', 0, this.master); this.noise(t, 0.14, 300, 0.4, this.master); }
-  whirl(d) { if (!this.ctx) return; const t = this.ctx.currentTime, n = 30; for (let i = 0; i < n; i++) { const u = i / n, k = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, at = t + d * (0.5 + (u - k) * 0.6 + (u - 0.5) * 0.9); this.noise(at, 0.05, 1500 + 900 * Math.sin(Math.PI * u), 0.2, this.master); } this.noise(t, d, 480, 0.3, this.master); } // tiếng bánh xe lạch cạch
+  // Lỗ đen: tiếng trầm xuống dần, gió hút rít lên, tới giây d thì sập lại một tiếng nổ trầm kèm chuông
+  hole(d) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, m = this.master, g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34, t + d * 0.92); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.06); g.connect(m);
+    s.buffer = this.noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(3200, t + d); s.connect(f); f.connect(g); s.start(t); s.stop(t + d + 0.1);
+    for (const h of [98, 147.5]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(h, t); o.frequency.exponentialRampToValueAtTime(h / 3.4, t + d); o.connect(g); o.start(t); o.stop(t + d + 0.1); }
+    this.kick(t + d + 0.05, m); this.tone(26, t + d + 0.05, 1.4, 0.5, 'triangle', 0, m); this.noise(t + d + 0.05, 0.7, 420, 0.7, m); [76, 83, 88, 95].forEach((n, i) => this.bell(n, t + d + 0.12 + i * 0.07, 1.3, 0.07, m));
+  }
   growl(k) { // tiếng gầm: răng cưa trầm rung nhanh, có phần trung cho loa điện thoại
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, d = k ? 1.1 : 1.6, g = c.createGain(), f = c.createBiquadFilter(), am = c.createGain(), l = c.createOscillator(), depth = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + (k ? 0.12 : 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     f.frequency.setValueAtTime(350, t); f.frequency.linearRampToValueAtTime(1100, t + d * 0.4); f.frequency.linearRampToValueAtTime(260, t + d); am.gain.value = 0.6; l.frequency.value = 27; depth.gain.value = 0.4; l.connect(depth); depth.connect(am.gain); l.start(t); l.stop(t + d); f.connect(am); am.connect(g); g.connect(this.master);

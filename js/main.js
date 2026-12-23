@@ -50,7 +50,7 @@ const tracker = new Tracker(), hold = new Hold(0.35), filter = new PoseFilter(),
 const intro = new Intro($('#movie'), $('#night'), $('#village'), showForm, (i, n) => music.lamp(i, n));
 const people = new People(), photos = new Photos(music, calm); let piles = []; let snapAt = null, snapped = false, snapThen = null, snapName = '', diveT = 0, hot = null;
 const khung = new Khung($('#khung'));
-const booth = { on: false, nen: new Map(), ve: null, tuoi: 0 }; // nen: các nền đang bật, theo thứ tự bật
+const booth = { on: false, chung: 0, nen: new Map(), ve: null, tuoi: 0 }; // nen: các nền đang bật, theo thứ tự bật
 // Đồ từng người đang mặc, xếp theo chỗ đứng. Chơi một mình thì ai trong hình cũng mặc theo bộ đầu. hm, bM, sM: mũ, râu, khăn đã tụ lại tới đâu (0..1)
 const moiBo = (hat = 0) => ({ hat, hm: 0, beard: false, bM: 0, scarf: false, sM: 0, mon: new Map(), chot: false });
 let bo = [moiBo(), moiBo(), moiBo()], cayMu = [HATS[0]], dangChon = 0, tay = [], khoaLuc = 0;
@@ -262,7 +262,7 @@ for (const o of oTen) o.addEventListener('input', () => { if ($('#note').classNa
 // Dò thừa một tay hay một mặt là máy phải tìm lại cả khung hình mỗi lần, chậm gấp đôi. Nên chơi một mình thì chỉ dò một mặt, một tay;
 // thấy tay mà 1,5 giây chưa ra cử chỉ (đang bám nhầm tay kia) thì mới dò cả hai
 let roiTay = 0;
-const soMat = () => nhom > 1 ? MOST : 1, soTay = () => { roiTay = 0; tracker.hands(nhom > 1 ? nhom + 1 : 1); };
+const soMat = () => nhom > 1 || booth.chung ? MOST : 1, soTay = () => { roiTay = 0; tracker.hands(nhom > 1 ? nhom + 1 : 1); };
 
 // ---- Mạch cảnh
 async function play() {
@@ -680,9 +680,10 @@ function veTenMu() {
   }
 }
 // ---- Phòng hóa trang và màn lên sóng: camera tràn màn hình, mỗi người một bộ đồ, nền động. Nút bấm và lớp livestream nằm trong js/len-song.js
-async function boothStart() {
+// chung: phòng chụp của trò rủ người chụp chung, là số người cần có trong khung. Bỏ trống là phòng hóa trang của Lên sóng
+async function boothStart(chung = 0) {
   await prepareStage(); stage ||= loaded; if (!stage || !stream) return false;
-  $('#experience').hidden = false; Object.assign(booth, { on: true, nen: new Map(), ve: null, tuoi: 0 }); bo = bo.map(d => moiBo(Math.max(0, d.hat))); fitLayers(); fx.clear(); fx.resize(W, H, unit()); fx.setName(name); filter.p = beardFilter.p = null; phase = ''; people.clear(nhom); tracker.faces(soMat());
+  $('#experience').hidden = false; Object.assign(booth, { on: true, chung, nen: new Map(), ve: null, tuoi: 0 }); bo = bo.map(d => moiBo(Math.max(0, d.hat))); fitLayers(); fx.clear(); fx.resize(W, H, unit()); fx.setName(name); filter.p = beardFilter.p = null; phase = ''; people.clear(Math.max(nhom, chung)); tracker.faces(soMat());
   for (const c of [0, 1, 2]) { const M = may(c); M.crown.shape('A', 'dust'); M.crown.shape('B', HATS[boCua(c).hat].id); M.beard.shape('A', 'dust'); M.beard.shape('B', 'beard'); M.main.shape('A', 'dust'); M.main.shape('B', 'scarf'); for (const k of ['crown', 'beard', 'main']) M[k].set({ m: 0, alpha: 0 }); }
   stage.snow.visible = stage.gold.visible = false; document.body.classList.add('live', 'booth'); $('#gl').style.opacity = 1; return true;
 }
@@ -699,7 +700,7 @@ function boothNen(k) {
   if (B.size >= (quality.level ? 3 : 2)) tat(B.keys().next().value);
   NEN_FX[k]?.forEach(f => fx.start(f)); B.set(k, NEN_FX[k] ? null : new NenDong(k, W, H, quality.level === 0));
 }
-function boothStop() { if (!booth.on) return; booth.on = false; booth.ve = null; booth.nen.clear(); phase = ''; photos.end(); fx.clear(); hx.clearRect(0, 0, W, H); $('#gl').style.opacity = 0; document.body.classList.remove('booth', 'live'); for (const c of stage?.clouds || []) c.set({ alpha: 0 }); tracker.faces(1); }
+function boothStop() { if (!booth.on) return; booth.on = false; booth.chung = 0; booth.ve = null; booth.nen.clear(); phase = ''; photos.end(); fx.clear(); hx.clearRect(0, 0, W, H); $('#gl').style.opacity = 0; document.body.classList.remove('booth', 'live'); for (const c of stage?.clouds || []) c.set({ alpha: 0 }); tracker.faces(1); }
 function updateBooth(dt) {
   booth.tuoi += dt; if (stream) tracker.send('face', cam); const { pose } = headPose(dt), len = (v, on) => on ? Math.min(1, v + dt / 0.9) : Math.max(0, v - dt / 0.3);
   for (const d of bo) { d.hm = Math.min(1, d.hm + dt / MORPH); d.bM = len(d.bM, d.beard); d.sM = len(d.sM, d.scarf); for (const q of d.mon.values()) q.a = len(q.a, q.on); }

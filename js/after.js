@@ -8,7 +8,7 @@ import { cayAnh } from './cay-anh.js';
 import { locXoay } from './loc-xoay.js';
 import { khungTuyet } from './khung-tuyet.js';
 import { goiNhom } from './loi.js';
-import { MUA_ANH, CHIA_WEB } from '../noi-dung.js';
+import { MUA_ANH, CHIA_WEB, VE_LAI } from '../noi-dung.js';
 import { getLocal, setLocal, limits } from './keepsakes.js';
 
 export class Journey extends Story {
@@ -28,9 +28,10 @@ export class Journey extends Story {
     this.tabs.append(
       button(C.anh, () => this.switchTo('photos')),
       button(C.cay, () => this.tree()),
-      button(C.laThu, () => { this.switchTo('story'); this.showLetter(true); })
+      this.tabThu = button(C.laThu, () => this.moThu()),
+      ...(this.tabCuoi = [button(VE_LAI.tabTreo, () => this.moCayTreo()), button(VE_LAI.tabKet, () => this.ketThuc())])
     );
-    this.tabs.lastChild.hidden = true;
+    this.tabThu.hidden = true; this.tabCuoi.forEach(b => { b.hidden = true; }); // hai nút cuối chỉ hiện khi đã tới cảnh kết
     album.box.append(this.treeView, this.tabs);
     this.mark(0);
   }
@@ -46,8 +47,18 @@ export class Journey extends Story {
     this.xoay = true; this.scroll.inert = true; this.hint.hidden = this.tabs.hidden = true; this.w.sound.rest(true);
     const den = await locXoay(cards.filter(f => !f.classList.contains('surprise')), box, this.w); if (!box.isConnected) return; this.dust.hidden = this.scroll.hidden = true; // cảnh dưới bị che kín, khỏi vẽ
     const tiep = () => { this.w.sound.rest(false); cards.forEach(f => { f.style.visibility = ''; }); this.start(); setTimeout(() => den.remove(), 1700); /* lò sưởi tối dần trong 1,5 giây, lúc đó mới gỡ lớp đen */ };
-    let show = null; try { show = cayAnh({ shots, name: this.w.name, sound: this.w.sound, calm: this.w.calm, xong: () => { show.remove(); tiep(); } }); } catch (e) { console.warn('Bỏ qua cảnh treo ảnh lên cây:', e); }
-    if (!show) return tiep(); box.append(show); show.querySelector('h2').focus({ preventScroll: true });
+    if (!this.treoAnh(tiep)) tiep();
+  }
+  // Mở cảnh ảnh treo thành cây thông, bấm Tiếp tục thì gọi xong. Trả về false khi máy không vẽ được
+  treoAnh(xong) {
+    let show = null; try { show = cayAnh({ shots: this.w.photos.shots, name: this.w.name, sound: this.w.sound, calm: this.w.calm, xong: () => { show.remove(); xong(); } }); } catch (e) { console.warn('Bỏ qua cảnh treo ảnh lên cây:', e); }
+    if (!show) return false; this.album.box.append(show); show.querySelector('h2').focus({ preventScroll: true }); return true;
+  }
+  // Các nút quay về từng phần ở cảnh kết. Cây ảnh mở đè lên rồi về đúng chỗ đang xem
+  moThu() { this.switchTo('story'); this.showLetter(true); }
+  moCayTreo() {
+    const z = this.root.style, ve = () => { z.visibility = ''; if (this.view === 'end') this.w.sound.rest(false); }; z.visibility = 'hidden'; // cảnh phía dưới bị che kín, khỏi vẽ
+    if (!this.treoAnh(ve)) { ve(); this.w.toast('Máy này chưa vẽ được cây ảnh.', 3); }
   }
 
   start() {
@@ -91,7 +102,7 @@ export class Journey extends Story {
 
   read() {
     setLocal('read', '1');
-    this.tabs.lastChild.hidden = false;
+    this.tabThu.hidden = false;
     this.mark(2);
   }
 
@@ -146,15 +157,16 @@ export class Journey extends Story {
     this.present('mail', sendMail(() => this.ketThuc()));
   }
   ketThuc() { // cảnh kết, nhạc vẫn chạy. Dưới lời chúc là hộp thư người khác gửi cho bạn
-    this.w.sound.rest(false); this.tabs.hidden = true;
     const shots = this.w.photos.shots, list = taiDs(); let share = { mo: () => {} };
-    const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), [CHIA_WEB.ket, () => this.w.chiaSe(), 'khoe'], ['Xem lại ảnh', () => this.switchTo('photos'), 'later'], ['Chơi lại', () => this.w.again?.(), 'later']],
+    const lai = this.daKet; this.daKet = true; this.root.hidden = false; this.switchTo('story'); this.w.sound.rest(false); this.tabs.hidden = true; this.tabCuoi.forEach((b, i) => { b.hidden = !i && !shots.length; });
+    const end = ending(this.w.name, [...(shots.length ? [[MUA_ANH.nut, () => share.mo(), 'khoe']] : []), [CHIA_WEB.ket, () => this.w.chiaSe(), 'khoe'], ['🔄 Chơi lại', () => this.w.again?.(), 'khoe'],
+      [VE_LAI.anh, () => { this.switchTo('photos'); this.scroll.scrollTop = 0; }, 've'], [VE_LAI.ten, () => this.tree(), 've'], ...(shots.length ? [[VE_LAI.treo, () => this.moCayTreo(), 've']] : []), ...(this.letter ? [[VE_LAI.thu, () => this.moThu(), 've']] : [])],
       { hat: (this.w.hat || 'santa').split(',')[0], calm: this.w.calm, mail: { load: allLetters, onReply: who => popMail({ to: who }), ma: myTree()?.ma } });
     // Mưa ảnh: ảnh người chơi trước rơi xuống lúc lời chúc hiện; nút Chia sẻ ảnh mở khung chọn ảnh của mình
     const rain = new MuaAnh(end, { calm: this.w.calm, toast: (t, s) => this.w.toast(t, s) });
     setTimeout(() => list.then(items => rain.start(items)), this.w.calm ? 0 : 5600);
     share = moiChiaSe(end, { shots, name: this.w.name, rain, toast: (t, s) => this.w.toast(t, s) });
-    this.present('end', end);
+    this.present('end', end); if (lai) end.dispatchEvent(new Event('pointerdown')); // quay lại từ phần khác thì chữ hiện luôn, khỏi chờ rơi lại
   }
 
   tree(arriving = false) {
