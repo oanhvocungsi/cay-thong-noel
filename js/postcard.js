@@ -4,6 +4,7 @@ import { slug, maHopLe } from './loi.js';
 const fill = (s, name) => s.replaceAll('{tên}', name);
 import { el, button } from './story.js';
 import { limits, decodeMail } from './keepsakes.js';
+import { ngheGiong, nhuongGiong } from './music.js';
 
 export function field(label, max, long = false) {
   const group = el('label', 'post-field', label);
@@ -38,7 +39,7 @@ function recorder() {
   const box = el('div', 'voice'), rec = window.MediaRecorder && navigator.mediaDevices?.getUserMedia;
   const api = { box, blob: null, stop() {} };
   if (!rec) { box.hidden = true; return api; }
-  const go = button('🎙️ ' + G.thuAm, () => (busy ? finish() : start()), 'warm'), clock = el('small'), play = el('audio'), redo = button(G.thuLai, () => start(), 'later'), drop = button(G.xoaAm, () => reset(), 'later');
+  const go = button('🎙️ ' + G.thuAm, () => (busy ? finish() : start()), 'warm'), clock = el('small'), play = ngheGiong(el('audio')), redo = button(G.thuLai, () => start(), 'later'), drop = button(G.xoaAm, () => reset(), 'later');
   play.controls = true;
   let busy = false, stream = null, media = null, parts = [], timer = 0, t0 = 0;
   const reset = () => { api.blob = null; if (play.src) URL.revokeObjectURL(play.src); play.removeAttribute('src'); play.hidden = redo.hidden = drop.hidden = true; go.hidden = false; go.textContent = '🎙️ ' + G.thuAm; clock.textContent = ''; };
@@ -46,16 +47,16 @@ function recorder() {
   async function start() {
     reset();
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { clock.textContent = 'Chưa mở được micro.'; return; }
-    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
+    const type = ['audio/mp4;codecs=mp4a.40.2', /* mọi máy đều nghe được, iPhone cũ không mở được webm */ 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
     media = new MediaRecorder(stream, { ...(type && { mimeType: type }), audioBitsPerSecond: 32000 }); parts = [];
     media.ondataavailable = e => e.data.size && parts.push(e.data);
     media.onstop = () => {
-      busy = false; clearInterval(timer); stream.getTracks().forEach(k => k.stop());
+      busy = false; nhuongGiong(false); clearInterval(timer); stream.getTracks().forEach(k => k.stop());
       const blob = new Blob(parts, { type: (media.mimeType || type || 'audio/webm').split(';')[0] });
       if (blob.size > 500000 || blob.size < 1200) { reset(); clock.textContent = blob.size > 500000 ? 'Đoạn thu nặng quá, bạn thu ngắn hơn nhé.' : ''; return; }
       api.blob = blob; if (play.src) URL.revokeObjectURL(play.src); play.src = URL.createObjectURL(blob); play.hidden = redo.hidden = drop.hidden = false; go.hidden = true; clock.textContent = '';
     };
-    media.start(); busy = true; t0 = performance.now(); go.textContent = '⏹ ' + G.dungThu;
+    media.start(); busy = true; nhuongGiong(true); t0 = performance.now(); go.textContent = '⏹ ' + G.dungThu;
     timer = setInterval(() => { const s = (performance.now() - t0) / 1000; clock.textContent = Math.ceil(20 - s) + ' giây'; if (s >= 20) finish(); }, 250);
   }
   api.stop = () => { finish(); };

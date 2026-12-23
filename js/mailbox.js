@@ -3,6 +3,7 @@
 import { CAY_THU as C, NGUOI_TUYET, CAY_TOI, GUI_THU } from '../noi-dung.js';
 import { el, button } from './story.js';
 import { nghe, inbox } from './cloud.js';
+import { ngheGiong } from './music.js';
 import { snowLetters } from './loi.js';
 import { drawFolk } from './snowfolk.js';
 
@@ -81,7 +82,7 @@ export class Mailbox {
     const heading = el('h2', '', l.snow != null ? l.from + ' gửi bạn' : l.from); heading.tabIndex = -1;
     page.append(heading, el('p', 'mt-msg', l.message));
     const row = el('div', 'mt-row');
-    if (l.audio) { let player; row.append(button('🎙️ ' + C.nghe, () => { player ||= new Audio(nghe(l.audio)); player.currentTime = 0; player.play().catch(() => this.toast(C.mang)); }, 'warm')); this.stopAudio = () => player?.pause(); }
+    if (l.audio) { let player; row.append(button('🎙️ ' + C.nghe, () => { player ||= ngheGiong(new Audio(nghe(l.audio))); player.currentTime = 0; player.play().catch(() => this.toast(C.mang)); }, 'warm')); this.stopAudio = () => player?.pause(); }
     const next = this.list.findIndex((x, k) => k > i && !x.locked);
     if (next > 0) row.append(button(C.tiep + ' ›', () => this.read(next)));
     if (l.snow == null && this.onReply) row.append(button(fill(C.vietLai, { tên: l.from }), () => { this.shut(); this.onReply(l.from); }, 'later'));

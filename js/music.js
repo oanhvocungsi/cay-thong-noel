@@ -21,8 +21,12 @@ export const SONGS = {
 export const beats = song => song.tune.reduce((s, [, l]) => s + l, 0);
 const CHORD = { C: [48, 60, 64, 67], F: [41, 60, 65, 69], G: [43, 59, 62, 67], D: [50, 60, 62, 66] };
 
+// Đang nghe hay đang thu giọng nói trong thư thì nhạc nhỏ hẳn, xong thì to lại
+let may = null;
+export const nhuongGiong = on => may?.nhuong(on);
+export function ngheGiong(audio) { audio.onplay = () => nhuongGiong(true); audio.onpause = audio.onended = audio.onerror = () => nhuongGiong(false); return audio; }
 export class Music {
-  constructor(list) { this.list = list; this.i = 0; this.muted = false; this.playing = false; this.audio = {}; }
+  constructor(list) { this.list = list; this.i = 0; this.muted = false; this.playing = false; this.audio = {}; may = this; }
   get name() { return this.list[this.i]?.ten || ''; }
   unlock() { // phải gọi trong lúc người xem chạm
     if (!this.ctx) {
@@ -122,6 +126,11 @@ export class Music {
   }
   shutter() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.05, 5200, 0.5, this.master); this.noise(t + 0.09, 0.07, 3000, 0.4, this.master); this.bell(96, t + 0.02, 0.5, 0.05, this.master); }
   quiet(on) { this.fade(on ? 0 : 0.8); for (const a of Object.values(this.audio)) a.volume = on ? 0 : 0.6; } // trò có nhạc riêng thì nhạc nền lặng đi
+  nhuong(on) {
+    if (!!this.nho === on) return; this.nho = on; const a = this.audio[this.list[this.i]?.tep]; if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : on ? 0.12 : 1, this.ctx.currentTime, 0.12);
+    if (!a) return; if (!on) { a.volume = this.truoc; if (this.playing && !this.resting) a.play().catch(() => {}); return; }
+    this.truoc = a.volume; a.volume = Math.min(a.volume, 0.07); if (a.volume > 0.1) a.pause(); // iPhone không cho vặn nhỏ file nhạc nên tạm dừng
+  }
   // Nhường hẳn cho cảnh có nhạc riêng. iPhone không cho chỉnh âm lượng file nhạc nên phải tạm dừng, không chỉ vặn nhỏ
   rest(on) { this.resting = on; this.quiet(on); const a = this.audio[this.list[this.i]?.tep]; if (on) a?.pause(); else if (this.playing) a?.play().catch(() => {}); }
   // Nhịp tim "thịch... thụp", nhanh dần. Có thêm phần trung 90 tới 170 Hz vì loa điện thoại gần như không phát được tiếng quá trầm

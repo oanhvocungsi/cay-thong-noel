@@ -4,7 +4,7 @@ import { splitNames } from './names.js';
 import { unlocked } from './keepsakes.js';
 
 // Chơi nhóm thì thư, lời chúc gọi "mấy bạn" thay cho "bạn"
-export const goiNhom = (s, name) => splitNames(name).length < 2 ? s : s.replace(/(?<!\p{L})(b)ạn(?!\p{L})/giu, (_, b) => b === 'B' ? NHOM.xung[0].toUpperCase() + NHOM.xung.slice(1) : NHOM.xung);
+export const goiNhom = (s, name) => splitNames(name).length < 2 ? s : s.replace(/(^|[^\p{L}])(b)ạn(?!\p{L})/giu, (_, truoc, b) => truoc + (b === 'B' ? NHOM.xung[0].toUpperCase() + NHOM.xung.slice(1) : NHOM.xung)); // không dùng (?<!...): iPhone dưới iOS 16.4 không hiểu, cả trang không chạy
 // Bầu trời luôn theo giờ. Đúng ngày 25/12 thì đổi sang lời chúc Giáng sinh, có thêm dòng đầu riêng
 export function greet(hour, name, date) {
   const h = ((hour % 24) + 24) % 24, row = h < 5 ? CHAO_GIO.at(-1) : [...CHAO_GIO].reverse().find(([from]) => h >= from);

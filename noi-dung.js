@@ -134,6 +134,9 @@ export const THU = [
 
 export const HEN = {
   hoiUoc: 'Bạn muốn ước điều gì?', uoc: 'Điều ước', gap: 'Gấp điều ước', xem: 'Đọc lại điều ước',
+  // Chơi nhóm: lần lượt từng người ước
+  uocNhom: '{tên} ơi, bạn ước điều gì?', uocChuyen: 'Viết xong thì chuyền máy cho {tên} nha. Lời ước được giấu kín trong ngôi sao.', uocCuoi: 'Người cuối rồi! Gấp xong là cả nhóm cùng thả sao lên cây.',
+  uocNhuong: 'Bỏ qua, tới {tên}', uocCua: 'Điều ước của {tên}', uocCham: 'Chạm từng ngôi sao để đọc điều ước nha ✨',
   hoiOm: 'Bạn muốn ôm ai một cái?', nhan: 'Tên người nhận', gui: 'Tên người gửi', thu: 'Lời nhắn',
   rieng: 'Ai có link cũng đọc được nhé', tao: 'Tạo link riêng', chep: 'Sao chép link',
   chia: 'Chia sẻ', daChep: 'Đã sao chép link', thuChep: 'Chọn và sao chép đường dẫn bên dưới nhé.',

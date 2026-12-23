@@ -2,15 +2,17 @@
 // Khóa bản 0.10.35: từ bản 1.0 thư viện gửi số liệu sử dụng về Google.
 const HERE = new URL('../vendor/mediapipe/', import.meta.url).href, LIB = HERE.slice(0, -1); // đặt sẵn trong trang, xem vendor/mediapipe/NGUON.txt
 
+const SAFARI = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium/.test(navigator.userAgent); // gồm mọi trình duyệt trên iPhone, iPad
+
 // only: 'face' hoặc 'hand' thì chỉ nạp bộ đó, bỏ trống thì nạp cả hai
 export async function createDetector(inWorker, onReady, only) {
   const { FilesetResolver, GestureRecognizer, FaceLandmarker } = await import(HERE + 'vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(LIB, inWorker);
   const load = async (Task, modelAssetPath, opts) => {
-    // Khởi động GPU cho hai mô hình cùng lúc với WebGL dễ làm đứng khung hình đầu tiên.
-    const order = inWorker && navigator.hardwareConcurrency >= 6 ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
+    // Khởi động GPU cho hai mô hình cùng lúc với WebGL dễ làm đứng khung hình đầu tiên. Safari thì luôn thử CPU trước vì bản GPU trên iPhone hay trả kết quả sai.
+    const order = SAFARI || inWorker && navigator.hardwareConcurrency >= 6 ? ['CPU', 'GPU'] : ['GPU', 'CPU'];
     for (const delegate of order) try {
       if (inWorker) self.ModuleFactory = (await import(files.wasmLoaderPath)).default; // thư viện xóa biến này sau mỗi lần nạp, không đặt lại thì bộ thứ hai báo lỗi
-      const task = await Task.createFromOptions(files, { baseOptions: { modelAssetPath, delegate }, runningMode: 'VIDEO', ...opts }); task.kind = delegate; return task;
+      const task = await Task.createFromOptions(files, { baseOptions: { modelAssetPath, delegate }, runningMode: 'VIDEO', ...inWorker && { canvas: new OffscreenCanvas(1, 1) } /* Chrome trên iPhone: thư viện tưởng không có OffscreenCanvas rồi báo lỗi */, ...opts }); task.kind = delegate; return task;
     } catch (e) {
       if (delegate === order[order.length - 1]) throw e;
     }

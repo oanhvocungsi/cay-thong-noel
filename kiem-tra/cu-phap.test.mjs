@@ -19,3 +19,8 @@ test('import đúng file, đúng tên', () => {
   }
   assert.deepEqual(bad, []);
 });
+test('không dùng kiểu viết mà iPhone, Safari cũ không hiểu', () => {
+  const cam = [[/\(\?<[!=]/, '(?<! hoặc (?<= : iOS dưới 16.4 đứng cả trang'], [/\.(toSorted|toReversed|toSpliced|with)\(|Object\.groupBy|Promise\.withResolvers/, 'hàm quá mới'], [/(?<!\? )requestIdleCallback\(/, 'requestIdleCallback: Safari không có']], bad = [];
+  for (const f of files) read(f).split('\n').forEach((l, i) => { for (const [r, vi] of cam) if (r.test(l.replace(/\/\/ không dùng.*/, '')) && !/window\.requestIdleCallback \?/.test(l)) bad.push(`${f}:${i + 1} ${vi}`); }); for (const f of readdirSync(join(root, 'vendor/three')).filter(f => f.endsWith('.js'))) if (/static ?\{|\(\?<[!=]/.test(read('vendor/three/' + f))) bad.push(`${f}: khối static{} hoặc (?<!`);
+  assert.deepEqual(bad, []);
+});

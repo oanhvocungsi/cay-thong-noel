@@ -3,6 +3,8 @@
 // Máy bỏ sót mặt nhỏ (người đứng xa, đứng sau): thấy chưa đủ người thì xen kẽ soi phóng to nửa trái, nửa phải quanh tầm mặt cy (0..1).
 // vis: bề ngang phần camera thấy được trên màn hình (điện thoại dọc chỉ hiện khúc giữa)
 export const tiles = (enough, cy, vis = 1) => { const w = Math.max(0.4, vis * 0.55), y = Math.max(0, Math.min(1 - w, cy - w * 0.45)), x = (1 - vis) / 2; return [{ x: 0, y: 0, w: 1, h: 1 }, ...enough ? [] : [{ x, y, w, h: w }, { x: 1 - x - w, y, w, h: w }]]; };
+// Số khung camera đã qua, để không nhận diện lại đúng khung cũ. Safari có khi đứng im một trong hai số nên ghép cả hai
+const khung = v => `${v.getVideoPlaybackQuality?.().totalVideoFrames}/${v.currentTime}`;
 export class Tracker {
   constructor() { this.views = tiles(true, 0); this.turn = 0; this.max = { face: 1, hand: 2 }; this.ready = {}; this.kind = {}; this.failed = ''; this.busy = {}; this.frame = {}; this.source = {}; this.sentAt = {}; this.times = { face: [], hand: [] }; this.where = 'luồng phụ'; this.onFace = this.onHands = () => {}; }
   start() {
@@ -38,7 +40,7 @@ export class Tracker {
   ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
   canSend(what, video) {
     if (!this.ready[what] || this.busy[what] || video.readyState < 2 || !video.videoWidth) return false;
-    const frame = video.getVideoPlaybackQuality?.().totalVideoFrames || video.currentTime;
+    const frame = khung(video);
     if (video.srcObject === this.source[what] && frame === this.frame[what]) return false;
     // Mặt chỉ cần 15 lần mỗi giây, chừa sức máy cho tay. Trên luồng chính thì giãn ra để còn thời gian vẽ giữa hai lần nhận diện.
     return performance.now() - (this.w ? this.sentAt[what] ?? -100 : Math.max(-100, ...Object.values(this.sentAt))) >= (!this.w ? 65 : what === 'face' ? 62 : 28);
@@ -56,7 +58,7 @@ export class Tracker {
   async send(what, video) {
     if (!this.canSend(what, video)) return false;
     this.source[what] = video.srcObject;
-    this.frame[what] = video.getVideoPlaybackQuality?.().totalVideoFrames || video.currentTime;
+    this.frame[what] = khung(video);
     this.sentAt[what] = performance.now();
     this.busy[what] = true; const view = what === 'face' ? this.views[this.turn++ % this.views.length] : this.views[0];
     if (!this.w) { if (!this.run) { this.busy[what] = false; return false; } try { const part = view.w < 1 && await this.small(video, view); this.done({ what, view, ...this.run(what, part || video) }); part?.close?.(); } catch (e) { this.done({ what, error: String(e) }); } return true; }
