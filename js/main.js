@@ -74,9 +74,11 @@ async function createStage() {
     const { Stage } = await import('./particles.js');
     // Tách lúc nạp Three.js khỏi lượt cấp phát bộ đệm hạt.
     if (mode === 'intro') await new Promise(calmly);
+    if (loaded) return; // chờ lâu quá nên play() đã chuyển sang bản vẽ 2D
     loaded = new Stage(canvas, context);
     canvas.addEventListener('webglcontextlost', () => switchToCanvas(canvas), { once: true });
   } catch (error) {
+    if (loaded) return;
     console.warn('Chuyển sang Canvas 2D:', error);
     switchToCanvas(canvas);
   }
@@ -270,7 +272,9 @@ async function play() {
   document.activeElement?.blur();
   mode = 'wait';
   $('#go').disabled = true;
-  await Promise.all([Promise.race([prepareStage(), new Promise(r => setTimeout(r, 8000))]), document.fonts.load('40px "Cherry Bomb One"', name.toLocaleUpperCase('vi')).catch(() => {})]);
+  if (!loaded) $('#go span').textContent = 'Đang tải hình, chờ xíu nha…';
+  await Promise.all([Promise.race([prepareStage(), new Promise(r => setTimeout(r, 30000))]), document.fonts.load('40px "Cherry Bomb One"', name.toLocaleUpperCase('vi')).catch(() => {})]);
+  if (!loaded) switchToCanvas($('#gl')); // mạng quá chậm, bộ vẽ 3D chưa về: chơi bằng bản vẽ 2D chứ không bỏ qua hành trình
   stage = loaded;
   quality.reset();
   // Đo cửa sổ trước khi hiện các lớp camera để tránh ép tính lại bố cục.
@@ -281,7 +285,6 @@ async function play() {
   photos.reset(); people.clear(nhom); tracker.faces(soMat()); soTay(); chus = []; step = 0; phase = 'hat'; clock = 0; log = []; filter.p = beardFilter.p = null; tree = null; from = null; hold.reset(); document.activeElement?.blur();
   bo = [moiBo(), moiBo(), moiBo()]; tay = bo.map(() => ({ swipe: new Swipe(W < H ? 0.11 : 0.16), ok: new Hold(0.5), raw: null, tip: null, veo: null, so: 0, thay: -9 })); dangChon = khoaLuc = 0; swiped = 0; shown = ''; spot = want = null; mainM = 1; beardM = 0; shaken = false; drag = null; fx.clear(); lane(0);
   $('#intro').inert = true; $('#intro').classList.add('off'); setTimeout(() => { if (mode !== 'intro') { $('#intro').hidden = true; intro.release(); } }, 900); tc.hidden = true; hx.clearRect(0, 0, W, H);
-  if (!stage) { stopCamera(); return startTree(); }
   mode = 'play';
   document.body.classList.add('playing');
   $('#gl').style.opacity = 1;
@@ -682,7 +685,7 @@ function veTenMu() {
 // ---- Phòng chụp chung: camera tràn màn hình, chọn đồ và nền động. Nút bấm nằm trong js/hoa-trang.js
 // chung: số người cần có trong khung
 async function boothStart(chung) {
-  await prepareStage(); stage ||= loaded; if (!stage || !stream) return false;
+  if (!loaded) await prepareStage(); stage ||= loaded; if (!stage || !stream) return false;
   $('#experience').hidden = false; Object.assign(booth, { on: true, chung, nen: new Map(), tuoi: 0 }); bo = bo.map(d => moiBo(Math.max(0, d.hat))); fitLayers(); fx.clear(); fx.resize(W, H, unit()); fx.setName(name); filter.p = beardFilter.p = null; phase = ''; people.clear(Math.max(nhom, chung)); tracker.faces(soMat());
   for (const c of [0, 1, 2]) { const M = may(c); M.crown.shape('A', 'dust'); M.crown.shape('B', HATS[boCua(c).hat].id); M.beard.shape('A', 'dust'); M.beard.shape('B', 'beard'); M.main.shape('A', 'dust'); M.main.shape('B', 'scarf'); for (const k of ['crown', 'beard', 'main']) M[k].set({ m: 0, alpha: 0 }); }
   stage.snow.visible = stage.gold.visible = false; document.body.classList.add('live', 'booth'); $('#gl').style.opacity = 1; return true;
