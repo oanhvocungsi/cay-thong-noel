@@ -176,7 +176,8 @@ const opening = new Opening($('#opening'), music, () => intro.play(), calm);
 // màn chào đứng yên (lớp khoi). Xong việc và nhịp khung hình đều lại (hoặc quá 4 giây) thì đèn còi, radar, khói mới chạy
 let warmed; const allWarm = new Promise(ok => (warmed = ok)); opening.awake = new Promise(ok => {
   const wake = () => { $('#opening').classList.remove('khoi'); ok(); }, settle = (n, last) => requestAnimationFrame(t => t - last > 40 ? settle(0, t) : n > 7 ? wake() : settle(n + 1, t));
-  addEventListener('load', () => { setTimeout(wake, 4000); setTimeout(() => { if (mode !== 'intro') return; calmly(prepareStage); Promise.all([allWarm, new Promise(done => intro.warm(calmly, done))]).then(() => settle(0, performance.now())); }, 120); }, { once: true });
+  const khoiDong = () => { setTimeout(wake, 4000); setTimeout(() => { if (mode !== 'intro') return; calmly(prepareStage); Promise.all([allWarm, new Promise(done => intro.warm(calmly, done))]).then(() => settle(0, performance.now())); }, 120); };
+  if (document.readyState === 'complete') Promise.resolve(window.__xong).then(khoiDong); else addEventListener('load', khoiDong, { once: true }); // vào qua màn đếm ngược thì trang đã tải xong từ trước: chờ màn đó tan hẳn rồi mới dựng hình nặng
 });
 $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà cả tiếng mở đầu lẫn video phát được, kể cả khi video tự chạy ở nhánh chịu phạt
   tracker.fetchAhead(); // tải bộ nhận diện (khoảng 23 MB) ngay từ giờ để tới bước chọn mũ là dùng được, nhưng chưa khởi động kẻo giật màn dọa

@@ -23,11 +23,15 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="story.css">
+<script>/* màn đếm ngược: 12 giờ trưa 25/12/2026 giờ Việt Nam. Chưa tới giờ và chưa nhập mã thì khóa ngay từ nét vẽ đầu */
+window.__mo = Date.UTC(2026, 11, 25, 5);
+(function () { var som = 0; try { som = localStorage.getItem('mo-som') === '1'; } catch (_) {} if (!som && Date.now() < window.__mo) document.documentElement.className = 'khoa'; })();
+</script>
 <script>/* máy cũ: iPhone dưới iOS 16 chưa có roundRect. Trang không khởi động được thì nói rõ, không để người xem bấm mãi không thấy gì */
 (function () {
   var P = CanvasRenderingContext2D.prototype; if (!P.roundRect) P.roundRect = function (x, y, w, h, r) { r = Math.min(+r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
   addEventListener('error', function (e) { if (e.message) setTimeout(function () {
-    if (window.__san || document.getElementById('may-cu')) return; var p = document.createElement('p'); p.id = 'may-cu'; p.textContent = 'Trình duyệt này chưa mở được trang. Bạn cập nhật iOS hoặc trình duyệt lên bản mới rồi thử lại nhé.'; document.body.appendChild(p);
+    if (window.__san || window.__cong || document.getElementById('may-cu')) return; var p = document.createElement('p'); p.id = 'may-cu'; p.textContent = 'Trình duyệt này chưa mở được trang. Bạn cập nhật iOS hoặc trình duyệt lên bản mới rồi thử lại nhé.'; document.body.appendChild(p);
   }, 3000); });
 })();
 </script>
@@ -38,8 +42,9 @@ addEventListener('click', function (e) {
   var m = document.getElementById('movie'); if (m) { var p = m.play(); if (p) p.catch(function () {}); m.pause(); }
 }, true);
 </script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/cong.js"></script>
 <!-- tải song song mọi module ngay từ đầu, khỏi chờ từng tầng import -->
+<link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/postcard.js">
 <link rel="modulepreload" href="noi-dung.js">
 <link rel="modulepreload" href="js/cloud.js">
@@ -96,6 +101,27 @@ addEventListener('click', function (e) {
 <link rel="modulepreload" href="js/mua-anh.js">
 </head>
 <body>
+<section id="cong" aria-labelledby="cong-t">
+  <video class="nen" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+  <div class="lo-do" aria-hidden="true"></div>
+  <div class="goc" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+  <div class="thanh tr"><span><i></i>Hồ sơ đang niêm phong</span><button class="tieng" type="button" aria-pressed="true">Âm thanh: Bật</button></div>
+  <div class="goi">
+    <p class="canh-bao"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a44" stroke-width="2" aria-hidden="true"><path d="M12 3L2 20h20zM12 9v6M12 17v1"/></svg>Cảnh báo cấp độ đỏ. Không rời khỏi màn hình</p>
+    <h1 id="cong-t" data-t="ĐIỀU BÍ MẬT SẮP ĐƯỢC HÉ LỘ"><span>ĐIỀU BÍ MẬT SẮP ĐƯỢC HÉ LỘ</span><i class="vet" aria-hidden="true"></i></h1>
+    <div class="so" role="timer" aria-label="Thời gian còn lại"><div class="cum"><b data-o="ngay"></b><small>ngày</small></div><div class="hai n" aria-hidden="true"><u></u><u></u></div><div class="cum"><b data-o="gio"></b><small>giờ</small></div><div class="hai" aria-hidden="true"><u></u><u></u></div><div class="cum"><b data-o="phut"></b><small>phút</small></div><div class="hai" aria-hidden="true"><u></u><u></u></div><div class="cum c-giay"><div class="tia"></div><b data-o="giay"></b><small>giây</small></div></div>
+    <div class="ms" aria-hidden="true">.0</div>
+    <div class="ngoi"><p><span>Mốc giải mật: 12:00 ngày 25/12/2026</span><span class="pt"></span></p><div class="ray" aria-hidden="true"><i></i><div class="dom"></div></div></div>
+    <button class="co-ma" type="button">Tôi có mã truy cập</button>
+    <form novalidate hidden><label for="cong-ma">Nhập mã 6 số</label><input id="cong-ma" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" aria-describedby="cong-bao"></form>
+    <p class="bao" id="cong-bao" role="status"></p>
+  </div>
+  <div class="lon" aria-hidden="true"><div class="tia"></div><div class="cum c-giay"><b></b></div></div>
+  <div class="thanh du" aria-hidden="true"><span>Mã hồ sơ: TỐI MẬT</span><div class="soc"></div><span class="gio-may"></span></div>
+  <div class="trang" aria-hidden="true"></div>
+  <canvas class="nut-kinh" aria-hidden="true"></canvas>
+  <div class="manh" aria-hidden="true"></div>
+</section>
 <main>
 <section id="experience" aria-label="Thử mũ và mở quà" hidden>
 <video id="cam" playsinline muted aria-hidden="true"></video>
