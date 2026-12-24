@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="story.css">
 <script>/* màn đếm ngược: 12 giờ trưa 25/12/2026 giờ Việt Nam. Chưa tới giờ và chưa nhập mã thì khóa ngay từ nét vẽ đầu */
 window.__mo = Date.UTC(2026, 11, 25, 5);
+/* Quên người chơi cũ: mỗi máy xóa đúng một lần. Muốn mọi máy lại như mới thì tăng số LAN. Chỉ xóa khóa của web này vì github.io dùng chung kho với trang khác */
+(function () { var LAN = '2'; try { var L = localStorage; if (L.getItem('lan-choi') === LAN) return; Object.keys(L).forEach(function (k) { if (k === 'mo-som' || k.indexOf('hanh-trinh:') === 0) L.removeItem(k); }); if (window.indexedDB) indexedDB.deleteDatabase('hanh-trinh'); L.setItem('lan-choi', LAN); } catch (_) {} })();
 (function () { var som = 0; try { som = localStorage.getItem('mo-som') === '1'; } catch (_) {} if (!som && Date.now() < window.__mo) document.documentElement.className = 'khoa'; })();
 </script>
 <script>/* máy cũ: iPhone dưới iOS 16 chưa có roundRect. Trang không khởi động được thì nói rõ, không để người xem bấm mãi không thấy gì */

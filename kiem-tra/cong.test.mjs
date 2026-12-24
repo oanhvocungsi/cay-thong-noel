@@ -18,3 +18,10 @@ test('chỉ cổng được gọi main.js, và chỉ giữ dấu băm của mã'
   assert.match(js, /const BAM = '[0-9a-f]{64}'/);
   assert.doesNotMatch(js.replace(/'[0-9a-f]{64}'/, ''), /\b\d{6}\b(?<!250000)/);
 });
+test('quên người chơi cũ đúng một lần, không đụng dữ liệu trang khác', () => {
+  const doan = /\(function \(\) \{ var LAN[\s\S]*?\}\)\(\);/.exec(html)[0], kho = { 'mo-som': '1', 'hanh-trinh:ten': 'An', 'trang-khac': 'x' }, xoa = [];
+  const L = Object.defineProperties(kho, { getItem: { value: k => kho[k] ?? null }, setItem: { value: (k, v) => { kho[k] = v; } }, removeItem: { value: k => { delete kho[k]; } } });
+  const chay = () => new Function('localStorage', 'window', 'indexedDB', doan)(L, { indexedDB: 1 }, { deleteDatabase: n => xoa.push(n) });
+  chay(); assert.deepEqual({ ...kho }, { 'trang-khac': 'x', 'lan-choi': '2' });
+  kho['hanh-trinh:ten'] = 'Bình'; chay(); assert.equal(kho['hanh-trinh:ten'], 'Bình'); assert.deepEqual(xoa, ['hanh-trinh']);
+});
