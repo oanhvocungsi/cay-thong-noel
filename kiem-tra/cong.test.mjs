@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const read = f => readFileSync(join(import.meta.dirname, '..', f), 'utf8'), html = read('index.html'), js = read('js/cong.js');
-test('mốc mở là 12 giờ trưa 25/12/2026 giờ Việt Nam', () => {
+test('mốc mở là 0 giờ 25/12/2026 giờ Việt Nam', () => {
   const moc = /window\.__mo = Date\.UTC\(([\d, ]+)\)/.exec(html)[1].split(',').map(Number);
-  assert.equal(Date.UTC(...moc), Date.parse('2026-12-25T12:00:00+07:00'));
+  assert.equal(Date.UTC(...moc), Date.parse('2026-12-25T00:00:00+07:00'));
 });
 test('tách ngày giờ phút giây', () => {
   const tach = new Function(`return ${/export const tach = ([^;]+);/.exec(js)[1]}`)();

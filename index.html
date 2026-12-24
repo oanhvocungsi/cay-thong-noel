@@ -23,8 +23,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="world.css">
 <link rel="stylesheet" href="story.css">
-<script>/* màn đếm ngược: 12 giờ trưa 25/12/2026 giờ Việt Nam. Chưa tới giờ và chưa nhập mã thì khóa ngay từ nét vẽ đầu */
-window.__mo = Date.UTC(2026, 11, 25, 5);
+<script>/* màn đếm ngược: 0 giờ 25/12/2026 giờ Việt Nam (17 giờ 24/12 UTC). Chưa tới giờ và chưa nhập mã thì khóa ngay từ nét vẽ đầu */
+window.__mo = Date.UTC(2026, 11, 24, 17);
 /* Quên người chơi cũ: mỗi máy xóa đúng một lần. Muốn mọi máy lại như mới thì tăng số LAN. Chỉ xóa khóa của web này vì github.io dùng chung kho với trang khác */
 (function () { var LAN = '2'; try { var L = localStorage; if (L.getItem('lan-choi') === LAN) return; Object.keys(L).forEach(function (k) { if (k === 'mo-som' || k.indexOf('hanh-trinh:') === 0) L.removeItem(k); }); if (window.indexedDB) indexedDB.deleteDatabase('hanh-trinh'); L.setItem('lan-choi', LAN); } catch (_) {} })();
 (function () { var som = 0; try { som = localStorage.getItem('mo-som') === '1'; } catch (_) {} if (!som && Date.now() < window.__mo) document.documentElement.className = 'khoa'; })();
@@ -113,7 +113,7 @@ addEventListener('click', function (e) {
     <h1 id="cong-t" data-t="ĐIỀU BÍ MẬT SẮP ĐƯỢC HÉ LỘ"><span>ĐIỀU BÍ MẬT SẮP ĐƯỢC HÉ LỘ</span><i class="vet" aria-hidden="true"></i></h1>
     <div class="so" role="timer" aria-label="Thời gian còn lại"><div class="cum"><b data-o="ngay"></b><small>ngày</small></div><div class="hai n" aria-hidden="true"><u></u><u></u></div><div class="cum"><b data-o="gio"></b><small>giờ</small></div><div class="hai" aria-hidden="true"><u></u><u></u></div><div class="cum"><b data-o="phut"></b><small>phút</small></div><div class="hai" aria-hidden="true"><u></u><u></u></div><div class="cum c-giay"><div class="tia"></div><b data-o="giay"></b><small>giây</small></div></div>
     <div class="ms" aria-hidden="true">.0</div>
-    <div class="ngoi"><p><span>Mốc giải mật: 12:00 ngày 25/12/2026</span><span class="pt"></span></p><div class="ray" aria-hidden="true"><i></i><div class="dom"></div></div></div>
+    <div class="ngoi"><p><span>Mốc giải mật: 00:00 ngày 25/12/2026</span><span class="pt"></span></p><div class="ray" aria-hidden="true"><i></i><div class="dom"></div></div></div>
     <button class="co-ma" type="button">Tôi có mã truy cập</button>
     <form novalidate hidden><label for="cong-ma">Nhập mã 6 số</label><input id="cong-ma" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" aria-describedby="cong-bao"></form>
     <p class="bao" id="cong-bao" role="status"></p>
