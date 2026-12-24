@@ -1,3 +1,4 @@
+import { NHE } from './nhe.js';
 // Gửi từng khung camera đi nhận diện. Mặt và tay chạy trên hai luồng phụ riêng nên không phải chờ nhau, mỗi luồng mỗi lúc một khung.
 // Máy không chạy được luồng phụ thì cả hai chạy lần lượt trên luồng chính.
 // Máy bỏ sót mặt nhỏ (người đứng xa, đứng sau): thấy chưa đủ người thì xen kẽ soi phóng to nửa trái, nửa phải quanh tầm mặt cy (0..1).
@@ -20,6 +21,7 @@ export class Tracker {
   close() { for (const w of Object.values(this.w || {})) w.terminate(); this.w = null; this.ready = {}; this.busy = {}; }
   // Tải trước các file vào bộ nhớ đệm mà chưa khởi động. Trình duyệt không hỗ trợ (Safari) thì khởi động luôn như cũ
   fetchAhead() {
+    if (NHE) { this.taiTruoc ||= ['vision_wasm_module_internal.wasm', 'face_landmarker.task', 'gesture_recognizer.task'].map(f => fetch(new URL('../vendor/mediapipe/' + f, import.meta.url).href).then(r => r.blob()).catch(() => {})); return; } // chỉ tải sẵn, để tới màn nhập tên mới khởi động kẻo đứng màn dọa
     if (this.on) return; const link = () => document.createElement('link'); if (!link().relList?.supports?.('prefetch')) return this.start();
     for (const f of ['vision_bundle.mjs', 'vision_wasm_module_internal.js', 'vision_wasm_module_internal.wasm', 'face_landmarker.task', 'gesture_recognizer.task']) document.head.append(Object.assign(link(), { rel: 'prefetch', href: new URL('../vendor/mediapipe/' + f, import.meta.url).href }));
   }
@@ -40,14 +42,15 @@ export class Tracker {
   ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
   canSend(what, video) {
     if (!this.ready[what] || this.busy[what] || video.readyState < 2 || !video.videoWidth) return false;
+    if (NHE && what === 'hand' && this.times.hand.length >= 5 && this.ms('hand') > 400) { this.chamTay = true; return false; } // siêu yếu: thôi nhận tay, chuyển sang chạm
     const frame = khung(video);
     if (video.srcObject === this.source[what] && frame === this.frame[what]) return false;
     // Mặt chỉ cần 15 lần mỗi giây, chừa sức máy cho tay. Trên luồng chính thì giãn ra để còn thời gian vẽ giữa hai lần nhận diện.
-    return performance.now() - (this.w ? this.sentAt[what] ?? -100 : Math.max(-100, ...Object.values(this.sentAt))) >= (!this.w ? 65 : what === 'face' ? 62 : 28);
+    return performance.now() - (this.w ? this.sentAt[what] ?? -100 : Math.max(-100, ...Object.values(this.sentAt))) >= (NHE ? Math.min(900, Math.max(260, 3.5 * (this.times[what].at(-1) || 0))) /* máy yếu: mỗi lần nhận diện là hình đứng lại, nên chừa khoảng 70% thời gian để vẽ */ : !this.w ? 65 : what === 'face' ? 62 : 28);
   }
   // Camera quay nét để chụp ảnh đẹp, còn nhận diện chỉ cần bản thu nhỏ (cạnh dài 640) nên không chậm đi
   small(video, v = this.views[0]) {
-    const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 640 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k);
+    const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, (NHE ? 400 : 640) / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k);
     if (k < 1 || v.w < 1) try {
       const c = this.mini ||= new OffscreenCanvas(w, h), x = this.miniX ||= c.getContext('2d', { alpha: false });
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -55,13 +58,19 @@ export class Tracker {
     } catch { /* máy cũ thì gửi nguyên cỡ */ }
     return createImageBitmap(video, v.x * W, v.y * H, v.w * W, v.h * H);
   }
+  // Máy yếu chạy nhận diện trên luồng chính: đưa ảnh 400 điểm thay cho cả khung camera
+  nho(video, v) {
+    const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 400 / Math.max(W, H)), c = this.be ||= document.createElement('canvas'), x = this.beX ||= c.getContext('2d', { alpha: false }), w = Math.round(W * k), h = Math.round(H * k);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    x.drawImage(video, v.x * W, v.y * H, v.w * W, v.h * H, 0, 0, w, h); return c;
+  }
   async send(what, video) {
     if (!this.canSend(what, video)) return false;
     this.source[what] = video.srcObject;
     this.frame[what] = khung(video);
     this.sentAt[what] = performance.now();
     this.busy[what] = true; const view = what === 'face' ? this.views[this.turn++ % this.views.length] : this.views[0];
-    if (!this.w) { if (!this.run) { this.busy[what] = false; return false; } try { const part = view.w < 1 && await this.small(video, view); this.done({ what, view, ...this.run(what, part || video) }); part?.close?.(); } catch (e) { this.done({ what, error: String(e) }); } return true; }
+    if (!this.w) { if (!this.run) { this.busy[what] = false; return false; } try { const part = NHE ? this.nho(video, view) : view.w < 1 && await this.small(video, view); this.done({ what, view, ...this.run(what, part || video) }); part?.close?.(); } catch (e) { this.done({ what, error: String(e) }); } return true; }
     try { const image = await this.small(video, view); if (this.w?.[what]) this.w[what].postMessage({ what, image, view }, [image]); else { image.close(); this.busy[what] = false; } } catch { this.busy[what] = false; }
     return true;
   }

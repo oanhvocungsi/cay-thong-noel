@@ -347,3 +347,7 @@ html:not(.khoa) #cong:not(.mo) { display: none; }
 @media (max-width: 640px) and (max-height: 600px) { #cong .ms, #cong .goc { display: none; } #cong .canh-bao { font-size: 12.5px; } #cong .ngoi p { font-size: 13px; } #cong h1 { font-size: min(14vw, 9.6vh); } }
 @media (max-height: 480px) { #cong { --so: min(15vw, 28vh); } #cong .canh-bao, #cong .ngoi p, #cong .ms, #cong .goc, #cong .du { display: none; } #cong .goi { gap: 6px; inset: 48px 0 env(safe-area-inset-bottom); } #cong .tr { height: 48px; } #cong h1 { font-size: min(8vw, 14vh); } }
 @media (prefers-reduced-motion: reduce) { #cong .vet, #cong .dom { animation: none; } #cong .vet { display: none; } }
+/* Máy yếu (js/nhe.js): bỏ bóng mờ và nền mờ vì phải tính lại mỗi khung hình, dừng vài chuyển động trang trí */
+html.nhe *, html.nhe *::before, html.nhe *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.nhe :is(.nen .bangcb, .nen .soc, #begin .bao, #begin b, .bac, .lua, .north, .envelope, .tuyet-dong, .wish-star, .paper-star:not(:disabled), .giay canvas, #snap .view i, #snap .bag, .inside.rare canvas, .evil svg, .king, .toyhang svg) { filter: none !important; }
+html.nhe :is(#cong .vet, #cong .dom, #khung .den) { animation: none !important; } html.nhe #cong .vet { display: none; }

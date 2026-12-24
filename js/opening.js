@@ -1,3 +1,4 @@
+import { NHE } from './nhe.js';
 // Màn mở đầu bí ẩn: vòng tròn "Tôi sẽ lấy đi điều vô giá nhất của bạn" lớn, hai câu chữ vàng, rồi hỏi đã sẵn sàng chưa. Hình tự vẽ, nhạc nền lấy từ media/doa.mp3
 // Mili giây tính từ lúc chạm: vòng tròn hiện, đứng yên 2 giây, xoay, đứng yên 2 giây, ẩn. Mỗi câu ở lại khoảng 3,5 giây
 const WAITS = { disc: 250, spin: 2650, still: 4050, hide: 6050, ask: 6550, askOff: 10050, worth: 10500, worthOff: 14200, ready: 14650, pick: 15350 };
@@ -64,9 +65,9 @@ export class Opening {
     };
   }
   embers() { // tàn lửa bay lên, dừng hẳn khi màn mở đầu đóng
-    const c = this.q('#embers'), x = c.getContext('2d'), P = Array.from({ length: 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.7 + Math.random() * 2.2, p: Math.random() * 6, hot: i % 4 })); let W = 0, H = 0, last = 0;
+    const c = this.q('#embers'), x = c.getContext('2d'), P = Array.from({ length: NHE ? 14 : 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.7 + Math.random() * 2.2, p: Math.random() * 6, hot: i % 4 })); let W = 0, H = 0, last = 0;
     // Khói và tàn lửa dùng một nhịp 30 Hz. Cử động chữ vẫn theo màn hình.
-    this.beam(); const smoke = this.smoke();
+    this.beam(); const smoke = NHE ? () => {} : this.smoke();
     const draw = now => {
       this.frame = null;
       if (this.step === 'gone') return;

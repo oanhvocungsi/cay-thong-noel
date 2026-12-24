@@ -29,6 +29,7 @@ import { CanvasStage } from './canvas-stage.js';
 import { deoDo } from './phu-kien.js';
 import { NenDong } from './nen-dong.js';
 import { quality, pixelRatio } from './quality.js';
+import { NHE } from './nhe.js';
 import { Khung } from './khung.js';
 
 const $ = s => document.querySelector(s), cam = $('#cam'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, DEBUG = new URLSearchParams(location.search).has('thongso');
@@ -42,7 +43,7 @@ const STEPS = [
   { id: 'beard', hand: 'chin', how: 'Đưa tay vuốt cằm', look: 1.3, snap: 'Ông già Noel đời mới', pose: LOI_CHUP[3] },
   { id: 'gift', hand: 'thumb', how: 'Giơ một ngón cái', look: GIFT.look }
 ];
-const SIZE = { globe: 0.25, heart: 0.2, gift: 0.27 }, RX = { gift: -0.42, globe: -0.16 }, WAIT = 3, MORPH = 0.7;
+const SIZE = { globe: 0.25, heart: 0.2, gift: 0.27 }, RX = { gift: -0.42, globe: -0.16 }, WAIT = NHE ? 1 : 3 /* máy yếu nhận tay chậm: hiện nút chạm sớm */, MORPH = 0.7;
 const ratio = () => pixelRatio(W, H, devicePixelRatio, quality.level);
 
 
@@ -308,7 +309,7 @@ function chonMu() {
 function hatTip() {
   const label = $('#hat-tip');
   if (label.hidden) label.hidden = false;
-  const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? nhom > 1 ? 'Chọn xong thì giơ tay OK' : 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if (label.textContent !== tip) { label.textContent = tip; guideDirty = true; } if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
+  const tip = tracker.failed || tracker.chamTay ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? nhom > 1 ? 'Chọn xong thì giơ tay OK' : 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if (label.textContent !== tip) { label.textContent = tip; guideDirty = true; } if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
   const hide = clock < WAIT && !tracker.failed;
   if ($('#hat-ok').hidden !== hide) { $('#hat-ok').hidden = hide; guideDirty = true; }
   const progress = Math.min(1, Math.max(...tay.map(T => T.ok.value / T.ok.need))).toFixed(2);
@@ -390,7 +391,7 @@ $('#skip').onclick = () => phase === 'gom' ? duNguoi() : pass('chạm');
 // ---- Camera
 async function startStream() {
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: 'NoCamera' });
-  const video = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 30 } } });
+  const video = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: NHE ? 960 : 1280 }, height: { ideal: NHE ? 720 : 960 }, frameRate: { ideal: NHE ? 24 : 30 } } });
   stream = video;
   cam.srcObject = stream; await cam.play();
   tracker.start(); prepareHands(); if (mode !== 'intro') document.body.classList.add('live'); stream.getVideoTracks()[0]?.addEventListener('ended', () => { stopCamera(); if (mode === 'play' || mode === 'wait') { $('#lost').hidden = false; $('#back').focus(); } });
@@ -616,7 +617,7 @@ function updatePlay(dt) {
     $('#bar').classList.toggle('on', holding > 0.02);
     $('#bar').style.setProperty('--p', holding.toFixed(2));
   }
-  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed) && !$('#skip').classList.contains('on')) { $('#skip').classList.add('on'); if (tracker.failed) $('#skip').textContent = 'Máy chưa nhận diện được tay, chạm để tiếp tục'; } if (nhom > 1 && clock > 6 && !hold.value) pass('chạm'); /* đông người dễ kẹt, quá 6 giây thì tự hiện */ }
+  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed || tracker.chamTay) && !$('#skip').classList.contains('on')) { $('#skip').classList.add('on'); if (tracker.failed || tracker.chamTay) $('#skip').textContent = 'Máy chưa nhận diện được tay, chạm để tiếp tục'; } if (nhom > 1 && clock > 6 && !hold.value) pass('chạm'); /* đông người dễ kẹt, quá 6 giây thì tự hiện */ }
   else if (phase === 'show') { if (shown === 'globe' && !shaken) { if (clock > 0.6) ask('shake', 'Lắc quả cầu tuyết'); } else if (clock > S.look && !(shown === 'globe' && shake.power > 0.3 && clock < 4.5)) S.snap ? snap(S.snap, next) : next(); }
   drawOver(dt, U);
 }

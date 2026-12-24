@@ -3,6 +3,7 @@
 // Web tĩnh, mã nguồn công khai: màn này chặn người xem bình thường, không chặn được người rành kỹ thuật
 const MOC = window.__mo, DAU = Date.UTC(2026, 11, 1), NHO = 'mo-som', MUOI = 'noel-2512', VONG = 250000;
 const BAM = '1033ceaa92c2aa08216fe3249e5547e85be6c64e35a9649a8861cdbb7db1cd33';
+import { NHE } from './nhe.js';
 const goc = document.documentElement, cong = document.getElementById('cong'), $ = s => cong.querySelector(s), nap = ms => new Promise(ok => setTimeout(ok, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const o = Object.fromEntries([...cong.querySelectorAll('[data-o]')].map(e => [e.dataset.o, e])), nen = $('.nen'), lon = $('.lon b');
@@ -48,13 +49,13 @@ function khungNen() {
   const k = innerWidth < innerHeight ? 'doc' : 'ngang';
   if (nen.dataset.k === k) return;
   nen.dataset.k = k; nen.poster = `media/cong/nen-${k}.jpg`;
-  if (!calm) { nen.src = `media/cong/nen-${k}.mp4`; nen.play().catch(() => { /* chế độ tiết kiệm pin: giữ ảnh tĩnh */ }); }
+  if (!calm && !NHE) { nen.src = `media/cong/nen-${k}.mp4`; nen.play().catch(() => { /* chế độ tiết kiệm pin: giữ ảnh tĩnh */ }); }
 }
 
 // ---- Nứt vỡ: chia màn hình thành mảnh theo tia và vòng quanh tâm. Vết nứt chính là cạnh các mảnh, nên lúc vỡ mảnh tách đúng theo vết đã nứt
 let kinh = null;
 function chiaManh() {
-  const W = innerWidth, H = innerHeight, n = W < 700 ? 8 : 11, R = Math.hypot(W, H) / 2, tam = [W * 0.5, H * 0.5], goc0 = Math.random() * 6.283;
+  const W = innerWidth, H = innerHeight, n = NHE ? 5 : W < 700 ? 8 : 11, R = Math.hypot(W, H) / 2, tam = [W * 0.5, H * 0.5], goc0 = Math.random() * 6.283;
   const vong = [0.17, 0.42, 0.76, 1.5].map((r, k) => Array.from({ length: n }, (_, i) => { const a = goc0 + (i + (Math.random() - 0.5) * 0.55 + k * 0.12) / n * 6.283, d = R * r * (0.82 + Math.random() * 0.36); return [tam[0] + Math.cos(a) * d, tam[1] + Math.sin(a) * d]; }));
   const manh = [], canh = [[], [], []], gay = new Map();
   // cạnh gãy khúc như kính thật: chia đôi ba lần, mỗi lần lệch một chút. Hai mảnh kề nhau dùng chung một đường nên khít
@@ -100,7 +101,7 @@ let bay = null;
 function catManh() {
   if (bay || calm) return;
   bay = [];
-  const { W, H, tam, manh } = kinh, d = Math.min(1, 1100 / Math.max(W, H)), chup = document.createElement('canvas'), x = chup.getContext('2d'), hop = $('.manh');
+  const { W, H, tam, manh } = kinh, d = Math.min(1, (NHE ? 600 : 1100) / Math.max(W, H)), chup = document.createElement('canvas'), x = chup.getContext('2d'), hop = $('.manh');
   chup.width = W * d; chup.height = H * d; x.scale(d, d); x.fillStyle = '#1a0603'; x.fillRect(0, 0, W, H);
   if (nen.videoWidth && nen.readyState > 1) { const k = Math.max(W / nen.videoWidth, H / nen.videoHeight), w = nen.videoWidth * k, h = nen.videoHeight * k; x.drawImage(nen, (W - w) / 2, (H - h) / 2, w, h); }
   const thay = e => getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length;
@@ -184,7 +185,7 @@ function khoa() {
   document.addEventListener('visibilitychange', () => {
     if (dangMo) return;
     if (ra) ra.gain.value = bat && !document.hidden ? 1 : 0;
-    if (!document.hidden) { if (!calm) nen.play().catch(() => {}); hoiGio().then(dem); }
+    if (!document.hidden) { if (!calm && !NHE) nen.play().catch(() => {}); hoiGio().then(dem); }
   });
 }
 

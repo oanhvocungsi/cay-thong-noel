@@ -100,3 +100,11 @@ test('mặt đang bận thì tay vẫn được gửi, vì hai luồng riêng', 
   q.done({ what: 'face', faces: [], ms: 1 });
   assert.equal(q.canSend('face', video), true);
 });
+
+test('Chế độ nhẹ chỉ dành cho máy yếu', async () => {
+  const { mayYeu } = await import('../js/nhe.js'), ip = v => ({ userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS ${v} like Mac OS X) AppleWebKit/605.1.15`, hardwareConcurrency: 2 });
+  assert.ok(mayYeu(ip('15_8'), 667), 'iPhone 7'); assert.ok(mayYeu(ip('16_7'), 667), 'iPhone 8');
+  assert.ok(!mayYeu(ip('16_5'), 844), 'iPhone 12 chưa cập nhật'); assert.ok(!mayYeu(ip('18_1'), 667), 'iPhone SE đời mới'); assert.ok(!mayYeu(ip('26_0'), 874));
+  assert.ok(mayYeu({ deviceMemory: 2, hardwareConcurrency: 8 }), 'Android 2 GB'); assert.ok(mayYeu({ deviceMemory: 4, hardwareConcurrency: 4 }));
+  assert.ok(!mayYeu({ deviceMemory: 4, hardwareConcurrency: 8 }), 'Android tầm trung'); assert.ok(!mayYeu({ deviceMemory: 8, hardwareConcurrency: 12 }), 'laptop'); assert.ok(!mayYeu({ hardwareConcurrency: 8 }), 'Mac');
+});

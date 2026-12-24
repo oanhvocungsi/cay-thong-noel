@@ -1,3 +1,4 @@
+import { NHE } from './nhe.js';
 // Các hình hạt và cách vẽ chúng trên canvas 2D. Đơn vị khoảng -1..1, y hướng xuống, z hướng về người xem.
 const TAU = Math.PI * 2, eio = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
 function rng(seed) {
@@ -236,7 +237,7 @@ const A = {}, B = {};
 function cloud(ctx, pts, v, size, alpha) { for (const p of pts) { project(p, v, A); dot(ctx, A.x, A.y, size * p.s * A.k, p.c, alpha * A.a * (0.8 + 0.2 * Math.sin(v.t * 3 + p.ph))); } }
 // Như cloud, nhưng lưu sẵn ảnh theo góc xoay: rẻ hơn nhiều khi hình đã đứng yên.
 // Mọi ảnh xếp chung vào vài tấm lớn, vì đổi qua lại giữa nhiều ảnh nhỏ làm card đồ họa chậm đi hàng chục lần
-const compact = globalThis.navigator?.deviceMemory <= 4 || globalThis.navigator?.hardwareConcurrency <= 4;
+const compact = NHE || globalThis.navigator?.deviceMemory <= 4 || globalThis.navigator?.hardwareConcurrency <= 4;
 const SHEET = compact ? 1024 : 2048, sheets = [], stills = new Map();
 function slot(n, pts, key) { // chỗ trống n x n trên tấm hiện tại, xếp theo hàng
   let s = sheets.at(-1); if (s && s.x + n > SHEET) { s.y += s.row; s.x = s.row = 0; }

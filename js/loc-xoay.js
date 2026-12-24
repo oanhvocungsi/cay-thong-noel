@@ -1,3 +1,4 @@
+import { NHE } from './nhe.js';
 // Chạm hộp quà ở cuối dây ảnh: giữa màn hình mở ra một lỗ đen, mọi tấm ảnh bung khỏi dây, bay theo vòng xoáy, bị kéo dài như sợi mì rồi rơi vào trong.
 // Nuốt xong thì lỗ sập lại, chớp sáng, còn màn tối để cây ảnh hiện ra. Vẽ bằng WebGL2, hình ảnh chia lưới nên uốn cong được
 const TAU = Math.PI * 2, cl = v => Math.max(0, Math.min(1, v)), em = v => (v = cl(v)) * v * (3 - 2 * v);
@@ -68,13 +69,13 @@ function chupThe(card, d) {
 // Mở sẵn bộ vẽ và dịch shader lúc người chơi còn xem dây ảnh, để lúc chạm hộp quà không khựng. Chưa hỏi kết quả nên trình duyệt dịch ngầm được
 let san = null;
 export function moSan() {
-  if (san) return; const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) return;
+  if (san || NHE) return; const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) return;
   const dich = (v, f, ten) => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, ten); gl.linkProgram(p); return p; };
   san = { cv, gl, P: [dich(FULL, HOLE, 'g'), dich(CARD_V, CARD_F, 'g'), dich(DUST_V, DUST_F, 'a')] }; gl.flush();
 }
 
 export function locXoay(cards, box, { calm, sound }) {
-  const den = document.createElement('div'), toi = () => { den.replaceChildren(); den.classList.add('toi'); return den; }; den.className = 'loc-xoay'; box.append(den); if (calm) return Promise.resolve(toi());
+  const den = document.createElement('div'), toi = () => { den.replaceChildren(); den.classList.add('toi'); return den; }; den.className = 'loc-xoay'; box.append(den); if (calm || NHE) return Promise.resolve(toi()); /* máy yếu không mở thêm WebGL thứ hai */
   try { return chay(cards, box, den, sound).then(toi, toi); } catch (e) { console.warn('Bỏ qua lỗ đen:', e); return Promise.resolve(toi()); }
 }
 

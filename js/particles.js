@@ -1,6 +1,7 @@
 // Hệ hạt vẽ bằng Three.js. Mọi phép xoay, biến hình, mở nắp đều chạy trong card đồ họa.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { make, rng } from './shapes.js';
+import { NHE } from './nhe.js';
 
 const FRAG = /* glsl */ `
   varying vec4 vColor;
@@ -109,8 +110,8 @@ export class Stage {
   constructor(canvas, context) {
     this.r = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: false, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0);
     this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); this.res = { res: { value: new THREE.Vector2(1, 1) }, dpr: { value: 1 } };
-    const small = Math.min(screen.width, screen.height) < 600;
-    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(small ? 5000 : 6600, 9, this.res, this.scene); this.beard = new Cloud(small ? 7600 : 9600, 5, this.res, this.scene); this.crown = new Cloud(small ? 4600 : 5600, 3, this.res, this.scene);
+    const small = Math.min(screen.width, screen.height) < 600, it = n => Math.round(n * (NHE ? 0.6 : 1)); // it: máy yếu bớt hạt
+    this.gold = this.field(GOLD, 320, { since: { value: 0 }, fade: { value: 1 } }); this.main = new Cloud(it(small ? 5000 : 6600), 9, this.res, this.scene); this.beard = new Cloud(it(small ? 7600 : 9600), 5, this.res, this.scene); this.crown = new Cloud(it(small ? 4600 : 5600), 3, this.res, this.scene);
     this.snow = this.field(SNOW, 520, { t: { value: 0 }, amount: { value: 0 }, pull: { value: 0 } });
     this.extra = [0, 1].map(() => ({ crown: new Cloud(this.crown.n, 3, this.res, this.scene), beard: this.beard.twin(this.scene), main: this.main.twin(this.scene) }));
     this.gold.visible = this.snow.visible = false;

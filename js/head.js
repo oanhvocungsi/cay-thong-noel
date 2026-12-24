@@ -1,3 +1,4 @@
+import { NHE } from './nhe.js';
 // Từ 4 điểm trên mặt ra vị trí, cỡ và hướng của vương miện. Tọa độ màn hình: y hướng xuống, z hướng về người xem.
 export function coverMap(vw, vh, w, h) { // ảnh camera soi gương, phóng kín màn hình
   const s = Math.max(w / vw, h / vh);
@@ -33,7 +34,7 @@ export class PoseFilter {
   constructor() { this.p = null; }
   push(q, dt) {
     if (!this.p) return (this.p = q);
-    const p = this.p, move = Math.hypot(q.x - p.x, q.y - p.y) / q.scale / Math.max(dt, 1e-3), k = c => 1 - Math.exp(-dt * c), kp = k(8 + move * 14), kr = k(9);
+    const p = this.p, move = Math.hypot(q.x - p.x, q.y - p.y) / q.scale / Math.max(dt, 1e-3), k = c => 1 - Math.exp(-dt * c), kp = NHE ? k(6) : k(8 + move * 14) /* máy yếu nhận mặt thưa: lướt đều thay cho nhảy từng nấc */, kr = k(9);
     return (this.p = { x: p.x + (q.x - p.x) * kp, y: p.y + (q.y - p.y) * kp, scale: p.scale + (q.scale - p.scale) * k(7), ...basis(mix(p.ex, q.ex, kr), mix(p.ey, q.ey, kr)) });
   }
 }

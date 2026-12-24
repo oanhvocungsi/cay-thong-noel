@@ -1,3 +1,4 @@
+import { NHE, batNhe } from './nhe.js';
 // Giữ nguyên bố cục và độ nét chữ. Giảm lớp hạt trước khi phải bớt chi tiết nền.
 const levels = [
   { ratio: 1, density: 0.75, pixels: 1_200_000 },
@@ -12,12 +13,12 @@ export function pixelRatio(w, h, dpr, level = 2) {
 
 export class Quality {
   constructor({ deviceMemory, hardwareConcurrency } = {}) {
-    this.level = deviceMemory <= 4 || hardwareConcurrency <= 4 ? 1 : 2;
+    this.level = NHE ? 0 : deviceMemory <= 4 || hardwareConcurrency <= 4 ? 1 : 2;
     this.reset();
   }
 
   // Chỉ bớt chi tiết trang trí, giữ nguyên thời gian và các mốc tương tác.
-  get density() { return levels[this.level].density; }
+  get density() { return NHE ? 0.45 : levels[this.level].density; }
 
   count(total) {
     return Math.ceil(total * this.density);
@@ -39,6 +40,9 @@ export class Quality {
     this.elapsed = this.frames = 0;
     this.slow = fps < 48 ? this.slow + 1 : 0;
     this.fast = fps > 56 ? this.fast + 1 : 0;
+    if (NHE) return false; // đã nhẹ hết mức, giữ yên
+    this.duoi = this.level === 0 && fps < 24 ? (this.duoi || 0) + 1 : 0;
+    if (this.duoi >= 4) { batNhe(true); return true; } // đã ở mức thấp nhất mà 4 giây liền vẫn dưới 24 hình/giây
     if (this.level > 0 && (fps < 30 || this.slow >= 2)) this.level--;
     else if (this.level < levels.length - 1 && this.fast >= 8) this.level++;
     else return false;
