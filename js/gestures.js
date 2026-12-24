@@ -52,6 +52,19 @@ export function besideFace({ x, y, scale, ...rest }, box, face) {
 // Bàn tay đang duỗi ngón trỏ, để lấy đầu ngón làm chỗ bám hạt sáng
 export const pointer = (hands, aspect) => hands.find(h => { const { f } = read(h, aspect); return f[0].out && !(f[1].out && f[2].out && f[3].out); });
 
+// Đốm sáng đi theo ngón tay. Điện thoại chỉ nhận ra tay 8 tới 12 lần mỗi giây, nên giữa hai lần phải đoán ngón tay đang đi đâu, kẻo đốm sáng chạy rồi đứng, chạy rồi đứng
+export class Muot {
+  add(x, y, t) {
+    if (!this.p || t - this.t > 0.5) { this.p = [x, y]; this.q = [x, y]; this.v = [0, 0]; this.u = [0, 0]; this.d = 0.05; this.t = t; return; }
+    const d = Math.max(0.015, t - this.t); this.d += (d - this.d) * 0.4; // d: nhịp nhận diện của máy này
+    [x, y].forEach((n, i) => { this.v[i] += ((n - this.p[i]) / d - this.v[i]) * 0.7; this.p[i] = n; }); this.t = t;
+  }
+  step(dt, t) { // lò xo tắt dần kéo về chỗ đoán trước, nhịp nhận diện càng thưa thì lò xo càng mềm
+    const tuoi = Math.min(t - this.t, this.d * 1.3) * 0.8, w = Math.max(12, Math.min(30, 2.2 / this.d)), h = dt / 3;
+    for (const i of [0, 1]) for (let k = 0; k < 3; k++) { this.u[i] += ((this.p[i] + this.v[i] * tuoi - this.q[i]) * w * w - 2 * w * this.u[i]) * h; this.q[i] += this.u[i] * h; }
+    return [...this.q];
+  }
+}
 // Vuốt ngang: đi đủ xa, đủ nhanh, và ngang nhiều hơn dọc. Trả về 1 (sang phải), -1 hoặc 0
 export class Swipe {
   // win: chỉ tính quãng đi trong chừng này giây. Máy nhận tay chậm thì nới ra, xem js/main.js

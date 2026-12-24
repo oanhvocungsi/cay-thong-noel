@@ -90,3 +90,10 @@ test('mặt lệch và nghiêng thì vương miện theo, đã soi gương', () 
   const p = crownPose(face(0, 0.4), m); assert.ok(p.x < 310, 'nghiêng về bên nào thì đỉnh lệch bên đó'); assert.ok(Math.abs(Math.atan2(p.ex[1], p.ex[0]) + 0.4) < 0.01);
 });
 test('một ngón cái là đủ', () => { assert.equal(match('thumb', [hand(THUMB)], 1), 1); assert.equal(match('thumb', [hand(FIST)], 1), 0); assert.equal(match('thumb', [hand(OPEN)], 1), 0); });
+test('đốm sáng ngón tay đi đều dù máy nhận tay thưa', async () => {
+  const { Muot } = await import('../js/gestures.js'), m = new Muot(), o = [];
+  for (let f = 0, sau = 0; f < 180; f++) { const t = f / 60; if (t >= sau) { m.add(t < 2 ? t * 200 : 400, 100, t); sau += 0.1; } o.push(m.step(1 / 60, t)[0]); }
+  const buoc = o.slice(31, 110).map((x, i) => x - o[30 + i]); // ngón tay đi đều 200 px mỗi giây, nhận 10 lần mỗi giây
+  assert.ok(Math.max(...buoc) < 5 && Math.min(...buoc) > 2, `bước từ ${Math.min(...buoc)} tới ${Math.max(...buoc)}`);
+  assert.ok(Math.abs(o[179] - 400) < 2);
+});

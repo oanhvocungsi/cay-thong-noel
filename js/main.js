@@ -15,7 +15,7 @@ import { Letter, GIFT } from './letter.js';
 import { Tracker, tiles } from './tracker.js';
 import { drawGuide, warmGuide } from './guide.js';
 import { coverMap, PoseFilter, basis } from './head.js';
-import { match, nearChin, nearCheek, besideFace, pointer, Hold, Swipe, Shake } from './gestures.js';
+import { match, nearChin, nearCheek, besideFace, pointer, Hold, Swipe, Shake, Muot } from './gestures.js';
 import { make, cloud, dot, cl, eio, TAU, HATS } from './shapes.js';
 import { checkName, cleanName, joinNames, splitNames } from './names.js';
 import { plant } from './tree.js';
@@ -284,7 +284,7 @@ async function play() {
   $('#experience').hidden = false;
   document.body.classList.add('live');
   photos.reset(); people.clear(nhom); tracker.faces(soMat()); soTay(); chus = []; step = 0; phase = 'hat'; clock = 0; log = []; filter.p = beardFilter.p = null; tree = null; from = null; hold.reset(); document.activeElement?.blur();
-  bo = [moiBo(), moiBo(), moiBo()]; tay = bo.map(() => ({ swipe: new Swipe(W < H ? 0.11 : 0.16), ok: new Hold(0.5), raw: null, tip: null, veo: null, so: 0, thay: -9 })); dangChon = khoaLuc = 0; swiped = 0; shown = ''; spot = want = null; mainM = 1; beardM = 0; shaken = false; drag = null; fx.clear(); lane(0);
+  bo = [moiBo(), moiBo(), moiBo()]; tay = bo.map(() => ({ swipe: new Swipe(W < H ? 0.11 : 0.16), ok: new Hold(0.5), raw: null, tip: null, veo: null, muot: new Muot(), so: 0, thay: -9 })); dangChon = khoaLuc = 0; swiped = 0; shown = ''; spot = want = null; mainM = 1; beardM = 0; shaken = false; drag = null; fx.clear(); lane(0);
   $('#intro').inert = true; $('#intro').classList.add('off'); setTimeout(() => { if (mode !== 'intro') { $('#intro').hidden = true; intro.release(); } }, 900); tc.hidden = true; hx.clearRect(0, 0, W, H);
   mode = 'play';
   document.body.classList.add('playing');
@@ -418,7 +418,7 @@ tracker.onHands = h => {
     for (const [k, T] of tay.entries()) {
       if (bo[k].chot) { T.tip = T.raw = null; continue; } const ng = nhom > 1 && people.at(k); if (ng) T.swipe.far = Math.max(0.05, Math.min(0.16, 1.2 * ng.pose.scale / (cam.videoHeight * Math.max(W / cam.videoWidth, H / cam.videoHeight)))); // người đứng xa thì quãng vuốt trên hình ngắn hơn
       const far = q => T.raw ? Math.hypot(q.lm[8].x - T.raw.x, q.lm[8].y - T.raw.y) : 0, p = pointer([...cua[k]].sort((a, b) => far(a) - far(b)), aspect)?.lm[8];
-      if (p) { if (T.raw && (T.so > 1 || cua[k].length > 1) && Math.hypot(p.x - T.raw.x, p.y - T.raw.y) > 0.3) T.swipe.lost(); /* hai tay mà nhảy xa là đổi sang tay kia, một tay thì là vuốt nhanh */ T.swipe.win = Math.max(0.6, Math.min(1.1, cach * 2.2)); T.so = cua[k].length; T.thay = t; T.raw = p; T.tip = map(p.x, p.y); const d = T.swipe.add((1 - p.x) * aspect, p.y, t); if (d) changeHat(d, k); } else if (t - T.thay > Math.max(0.35, cach * 1.5)) { T.swipe.lost(); T.tip = T.raw = null; } // vuốt nhanh thì máy hay mất dấu tay một nhịp, chưa bỏ đường vuốt vội
+      if (p) { if (T.raw && (T.so > 1 || cua[k].length > 1) && Math.hypot(p.x - T.raw.x, p.y - T.raw.y) > 0.3) T.swipe.lost(); /* hai tay mà nhảy xa là đổi sang tay kia, một tay thì là vuốt nhanh */ T.swipe.win = Math.max(0.6, Math.min(1.1, cach * 2.2)); T.so = cua[k].length; T.thay = t; T.raw = p; T.tip = map(p.x, p.y); T.muot.add(...T.tip, performance.now() / 1000); const d = T.swipe.add((1 - p.x) * aspect, p.y, t); if (d) changeHat(d, k); } else if (t - T.thay > Math.max(0.35, cach * 1.5)) { T.swipe.lost(); T.tip = T.raw = null; } // vuốt nhanh thì máy hay mất dấu tay một nhịp, chưa bỏ đường vuốt vội
       if (bo[k].hm >= 1 && T.ok.add(match('ok', cua[k], aspect), dt)) { T.ok.reset(); chotMu(k); if (phase !== 'hat') return; }
     }
     tipAt = tay.find(T => T.tip)?.tip || null;
@@ -655,7 +655,7 @@ function updateTree(dt) {
   tree.draw(tx, tt, stage ? from : null); if (!calm) fx.fall(hx, t, cl((treeT - 1.4) / 1.6), y => y < tree.topY ? 0 : tree.half(Math.min(y, tree.baseY))); const age = (calm ? T.end + 1 : treeT) - T.greet; if (age > 0) tree.cay.forEach((c, i) => piles[i].draw(hx, t, age, c, quaU(c), calm)); if (!ended && age > (calm ? 0 : 1.6)) finish();
 }
 function drawOver(dt, U) { // lớp trên cùng: hiệu ứng quanh màn hình, rồi bàn tay hướng dẫn
-  hx.clearRect(0, 0, W, H); if (phase === 'hat' && stream) { for (const T of tay) if (T.tip) { const l = T.veo || T.tip, k = 1 - Math.exp(-dt * 16); T.veo = [l[0] + (T.tip[0] - l[0]) * k, l[1] + (T.tip[1] - l[1]) * k]; fx.tip = l; fx.finger(...T.veo); } else T.veo = null; if (!tipAt && !drag) fx.tip = null; }
+  hx.clearRect(0, 0, W, H); if (phase === 'hat' && stream) { for (const T of tay) if (T.tip) { const l = T.veo || T.tip; T.veo = T.muot.step(dt, performance.now() / 1000); /* giờ thật: t của trò chơi chạy chậm lại khi máy tụt khung, đoán theo nó thì lố */ fx.tip = l; fx.finger(...T.veo); } else T.veo = T.muot.p = null; if (!tipAt && !drag) fx.tip = null; }
   fx.draw(hx, t, dt); chus.forEach((c, i) => c?.draw(hx, t, dt, { w: W, h: H, u: U, side: i - (chus.length - 1) / 2, heart: nhom > 1 ? tims[i] : heartAt, gift: giftAt })); if (!stream) return;
   if (phase === 'gom') return veDiemDanh();
   const z = U * 0.46, x = W * (wide() ? 0.23 : 0.5), gather = eio(cl(clock / 0.55));

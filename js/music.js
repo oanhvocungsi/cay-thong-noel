@@ -113,6 +113,7 @@ export class Music {
   whoosh() { if (!this.ctx) return; const t = this.ctx.currentTime; this.noise(t, 0.34, 900, 0.16, this.master); this.tone(60, t + 0.03, 0.3, 0.05, 'sine', 900, this.master); }
   thud() { if (!this.ctx) return; const t = this.ctx.currentTime; this.kick(t, this.master); this.tone(31, t, 0.5, 0.34, 'triangle', 0, this.master); this.noise(t, 0.14, 300, 0.4, this.master); }
   // Lỗ đen: tiếng trầm xuống dần, gió hút rít lên, tới giây d thì sập lại một tiếng nổ trầm kèm chuông
+  whirl(d) { if (!this.ctx) return; const t = this.ctx.currentTime, n = 30; for (let i = 0; i < n; i++) { const u = i / n, k = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, at = t + d * (0.5 + (u - k) * 0.6 + (u - 0.5) * 0.9); this.noise(at, 0.05, 1500 + 900 * Math.sin(Math.PI * u), 0.2, this.master); } this.noise(t, d, 480, 0.3, this.master); } // tiếng lạch cạch, dùng khi in dải ảnh
   hole(d) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, m = this.master, g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34, t + d * 0.92); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.06); g.connect(m);
     s.buffer = this.noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(3200, t + d); s.connect(f); f.connect(g); s.start(t); s.stop(t + d + 0.1);

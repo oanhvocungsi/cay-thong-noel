@@ -69,7 +69,7 @@ export function sendMail(next, preset = {}) {
   const form = panel(G.tieuDe);
   const code = field(M.maNhan, 16), msg = field(G.thu, limits.message, true), from = field(G.gui, limits.name), voice = recorder();
   const who = el('small', 'who'); code.group.append(who);
-  code.input.autocapitalize = 'none'; code.input.inputMode = 'url'; code.input.placeholder = 'vd: anthy';
+  code.input.autocapitalize = 'none'; code.input.inputMode = 'url';
   if (preset.ma) { code.input.value = preset.ma; code.input.readOnly = true; } else if (preset.to) code.input.value = slug(preset.to);
   let timer = 0;
   const check = () => { clearTimeout(timer); const m = code.input.value.trim().toLowerCase(); who.textContent = '';

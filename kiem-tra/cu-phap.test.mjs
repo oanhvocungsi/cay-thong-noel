@@ -24,3 +24,8 @@ test('không dùng kiểu viết mà iPhone, Safari cũ không hiểu', () => {
   for (const f of files) read(f).split('\n').forEach((l, i) => { for (const [r, vi] of cam) if (r.test(l.replace(/\/\/ không dùng.*/, '')) && !/window\.requestIdleCallback \?/.test(l)) bad.push(`${f}:${i + 1} ${vi}`); }); for (const f of readdirSync(join(root, 'vendor/three')).filter(f => f.endsWith('.js'))) if (/static ?\{|\(\?<[!=]/.test(read('vendor/three/' + f))) bad.push(`${f}: khối static{} hoặc (?<!`);
   assert.deepEqual(bad, []);
 });
+test('tiếng nào được gọi cũng phải có trong music.js', () => { // gọi thiếu thì hàm dừng giữa chừng: từng làm mất hiệu ứng in dải ảnh
+  const music = read('js/music.js'), co = new Set([...music.matchAll(/^ {2}(?:async |get )?(\w+)\s*\(/gm), ...music.matchAll(/this\.(\w+) = /g)].map(m => m[1])), bad = [];
+  for (const f of files) for (const [, ten] of read(f).matchAll(/\b(?:sound|music)\??\.(\w+)\(/g)) if (!co.has(ten)) bad.push(`${f}: ${ten}`);
+  assert.deepEqual(bad, []);
+});

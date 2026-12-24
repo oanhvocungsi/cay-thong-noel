@@ -160,7 +160,7 @@ function phat(ten, to, lap = false, tu = 0) {
 }
 function tat(x, s) { if (!x || !ra) return; const n = window.__ctx.currentTime; x.l.gain.setValueAtTime(x.l.gain.value, n); x.l.gain.linearRampToValueAtTime(0, n + s); x.n.stop(n + s + 0.05); }
 function nhacCuoi() { tat(dangPhat, 0.5); dangPhat = phat('nhac-10s', 1, false, Math.max(0, 10 - (MOC - gio()) / 1000)); }
-const nhanTieng = () => { const chay = window.__ctx?.state === 'running'; nutTieng.setAttribute('aria-pressed', bat); nutTieng.textContent = !bat ? 'Âm thanh: Tắt' : chay ? 'Âm thanh: Bật' : 'Chạm để bật tiếng'; };
+const nhanTieng = () => { nutTieng.setAttribute('aria-pressed', bat); nutTieng.textContent = `Âm thanh: ${bat ? 'Bật' : 'Tắt'}`; };
 function vaoNhac() {
   if (!ra) return;
   nhanTieng(); ra.gain.value = bat && !document.hidden ? 1 : 0;
@@ -179,7 +179,7 @@ function khoa() {
   goc.classList.add('khoa'); window.__cong = 1;
   khungNen(); addEventListener('resize', khungNen);
   for (let n = 0; n < 10; n++) { layAnh('t' + n); layAnh('d' + n); }
-  taiTieng(); for (const k of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, chamDau, true);
+  taiTieng(); for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, chamDau, true);
   dem(); nhip = setInterval(dem, 100);
   document.addEventListener('visibilitychange', () => {
     if (dangMo) return;
