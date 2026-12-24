@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pixelRatio, Quality } from '../js/quality.js';
@@ -107,4 +108,12 @@ test('Chế độ nhẹ chỉ dành cho máy yếu', async () => {
   assert.ok(!mayYeu(ip('16_5'), 844), 'iPhone 12 chưa cập nhật'); assert.ok(!mayYeu(ip('18_1'), 667), 'iPhone SE đời mới'); assert.ok(!mayYeu(ip('26_0'), 874));
   assert.ok(mayYeu({ deviceMemory: 2, hardwareConcurrency: 8 }), 'Android 2 GB'); assert.ok(mayYeu({ deviceMemory: 4, hardwareConcurrency: 4 }));
   assert.ok(!mayYeu({ deviceMemory: 4, hardwareConcurrency: 8 }), 'Android tầm trung'); assert.ok(!mayYeu({ deviceMemory: 8, hardwareConcurrency: 12 }), 'laptop'); assert.ok(!mayYeu({ hardwareConcurrency: 8 }), 'Mac');
+});
+
+test('Máy yếu: tay vẫn tới lượt dù nhận tay nặng hơn nhận mặt', () => {
+  const src = readFileSync(new URL('../js/tracker.js', import.meta.url), 'utf8').replace(/import \{ NHE \}.*/, 'const NHE = true;').replace('export const tiles', 'const tiles').replace('export class', 'class').replaceAll('import.meta.url', "''");
+  let gio = 0; const T = new Function('performance', src + ';return Tracker;')({ now: () => gio }), k = new T(), dem = { face: 0, hand: 0 }, ms = { face: 200, hand: 350 };
+  k.ready = { face: true, hand: true }; const video = { readyState: 4, videoWidth: 640, srcObject: 1, get currentTime() { return gio; } };
+  for (let turn = 0; gio < 20000; gio += 16) if (k.canSend('face', video)) { const what = ++turn % 4 ? 'hand' : 'face'; if (!k.canSend(what, video)) continue; k.sentAt[what] = gio; gio += ms[what]; k.done({ what, faces: [], hands: [], ms: ms[what] }); dem[what]++; }
+  assert.ok(dem.hand >= 10 && dem.face >= 3, JSON.stringify(dem));
 });

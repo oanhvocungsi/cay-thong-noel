@@ -309,7 +309,7 @@ function chonMu() {
 function hatTip() {
   const label = $('#hat-tip');
   if (label.hidden) label.hidden = false;
-  const tip = tracker.failed || tracker.chamTay ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? nhom > 1 ? 'Chọn xong thì giơ tay OK' : 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if (label.textContent !== tip) { label.textContent = tip; guideDirty = true; } if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
+  const tip = tracker.failed ? 'Máy chưa nhận diện được tay, bạn chạm vào mũ rồi bấm "Chọn mũ này" nhé' : tracker.ready.hand ? nhom > 1 ? 'Chọn xong thì giơ tay OK' : 'Giơ tay OK để chọn mũ này' : 'Đang tải nhận diện, chờ xíu nha…'; if (label.textContent !== tip) { label.textContent = tip; guideDirty = true; } if (tracker.failed && $('#hat-say').textContent !== 'Chạm vào mũ để đổi') $('#hat-say').textContent = 'Chạm vào mũ để đổi';
   const hide = clock < WAIT && !tracker.failed;
   if ($('#hat-ok').hidden !== hide) { $('#hat-ok').hidden = hide; guideDirty = true; }
   const progress = Math.min(1, Math.max(...tay.map(T => T.ok.value / T.ok.need))).toFixed(2);
@@ -617,7 +617,7 @@ function updatePlay(dt) {
     $('#bar').classList.toggle('on', holding > 0.02);
     $('#bar').style.setProperty('--p', holding.toFixed(2));
   }
-  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed || tracker.chamTay) && !$('#skip').classList.contains('on')) { $('#skip').classList.add('on'); if (tracker.failed || tracker.chamTay) $('#skip').textContent = 'Máy chưa nhận diện được tay, chạm để tiếp tục'; } if (nhom > 1 && clock > 6 && !hold.value) pass('chạm'); /* đông người dễ kẹt, quá 6 giây thì tự hiện */ }
+  if (phase === 'ask' || phase === 'shake') { if ((clock > WAIT || tracker.failed) && !$('#skip').classList.contains('on')) { $('#skip').classList.add('on'); if (tracker.failed) $('#skip').textContent = 'Máy chưa nhận diện được tay, chạm để tiếp tục'; } if (nhom > 1 && clock > 6 && !hold.value) pass('chạm'); /* đông người dễ kẹt, quá 6 giây thì tự hiện */ }
   else if (phase === 'show') { if (shown === 'globe' && !shaken) { if (clock > 0.6) ask('shake', 'Lắc quả cầu tuyết'); } else if (clock > S.look && !(shown === 'globe' && shake.power > 0.3 && clock < 4.5)) S.snap ? snap(S.snap, next) : next(); }
   drawOver(dt, U);
 }

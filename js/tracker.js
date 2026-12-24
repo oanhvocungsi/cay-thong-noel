@@ -36,17 +36,16 @@ export class Tracker {
   hands(n) { this.most('hand', n); }
   most(what, n, again) { if (n === this.max[what] && !again) return; this.max[what] = n; if (this.w) this.w[what]?.postMessage({ what, most: n }); else this.setMost?.(what, n); }
   mark(what, kind) { this.ready[what] = true; this.kind[what] = kind; this.arm(); this.most(what, this.max[what], true); }
-  done(r) { this.busy[r.what] = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(r.ms); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.faces.map(f => this.whole(f, r.view)), r.view) : this.onHands(r.hands); }
+  done(r) { this.busy[r.what] = false; if (r.error) { this.error = r.error; return; } const l = this.times[r.what]; l.push(this.vuaXong = r.ms); if (r.hands?.length) this.thayTay = performance.now(); if (l.length > 60) l.shift(); r.what === 'face' ? this.onFace(r.faces.map(f => this.whole(f, r.view)), r.view) : this.onHands(r.hands); }
   // Điểm trên phần phóng to đổi về tọa độ cả khung hình
   whole(f, v) { return !v || v.w === 1 ? f : Object.fromEntries(Object.entries(f).map(([k, p]) => [k, p?.x == null ? p : { x: v.x + p.x * v.w, y: v.y + p.y * v.h, z: p.z * v.w }])); }
   ms(what) { const l = [...this.times[what]].sort((a, b) => a - b); return l.length ? Math.round(l[l.length >> 1]) : null; }
   canSend(what, video) {
     if (!this.ready[what] || this.busy[what] || video.readyState < 2 || !video.videoWidth) return false;
-    if (NHE && what === 'hand' && this.times.hand.length >= 5 && this.ms('hand') > 400) { this.chamTay = true; return false; } // siêu yếu: thôi nhận tay, chuyển sang chạm
     const frame = khung(video);
     if (video.srcObject === this.source[what] && frame === this.frame[what]) return false;
     // Mặt chỉ cần 15 lần mỗi giây, chừa sức máy cho tay. Trên luồng chính thì giãn ra để còn thời gian vẽ giữa hai lần nhận diện.
-    return performance.now() - (this.w ? this.sentAt[what] ?? -100 : Math.max(-100, ...Object.values(this.sentAt))) >= (NHE ? Math.min(900, Math.max(260, 3.5 * (this.times[what].at(-1) || 0))) /* máy yếu: mỗi lần nhận diện là hình đứng lại, nên chừa khoảng 70% thời gian để vẽ */ : !this.w ? 65 : what === 'face' ? 62 : 28);
+    return performance.now() - (this.w ? this.sentAt[what] ?? -100 : Math.max(-100, ...Object.values(this.sentAt))) >= (NHE ? Math.min(1500, Math.max(this.w ? 100 : 150, this.w ? 1.6 * (this.times[what].at(-1) || 0) : (performance.now() - (this.thayTay ?? -1e4) < 1500 ? 1.7 /* đang có tay trước camera: quét dồn cho kịp cú vuốt */ : 3.5) * (this.vuaXong || 0))) /* máy yếu: trên luồng chính mỗi lần nhận diện là hình đứng lại, nên chừa khoảng 70% thời gian để vẽ. Nghỉ theo lần vừa xong, chung cho mặt và tay: tính riêng thì mặt nhẹ hơn cứ chen trước, tay không bao giờ tới lượt */ : !this.w ? 65 : what === 'face' ? 62 : 28);
   }
   // Camera quay nét để chụp ảnh đẹp, còn nhận diện chỉ cần bản thu nhỏ (cạnh dài 640) nên không chậm đi
   small(video, v = this.views[0]) {
