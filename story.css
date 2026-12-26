@@ -182,7 +182,7 @@
 .mt-page { max-width: 560px; text-align: left; color: #4b2a1d; font-size: clamp(20px, 4.6vw, 24px); line-height: 1.45; }
 .mt-page h2 { margin: 0 0 8px; font: 400 clamp(26px, 6vw, 34px)/1.2 "Patrick Hand", cursive; color: #8d2b20; outline: 0; }
 .mt-to { margin: 0; color: #9a6a4a; font-size: .85em; }
-.mt-folk { display: block; width: 118px; height: auto; margin: -6px auto 4px; }
+.mt-folk, #intro .mt-folk { position: static; display: block; width: 118px; height: auto; margin: -6px auto 4px; } /* #intro: cây thư mở từ màn nhập tên, ở đó mọi canvas bị kéo phủ kín màn hình */
 .mt-page .mailtree .later, .mailtree .mt-page .later { color: #8d2b20; }
 .mt-page button:not(.later) { border-color: #b86a3c; }
 .mt-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
