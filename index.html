@@ -28,6 +28,8 @@ window.__mo = Date.UTC(2026, 11, 24, 17);
 /* Quên người chơi cũ: mỗi máy xóa đúng một lần. Muốn mọi máy lại như mới thì tăng số LAN. Chỉ xóa khóa của web này vì github.io dùng chung kho với trang khác */
 (function () { var LAN = '2'; try { var L = localStorage; if (L.getItem('lan-choi') === LAN) return; Object.keys(L).forEach(function (k) { if (k === 'mo-som' || k.indexOf('hanh-trinh:') === 0) L.removeItem(k); }); if (window.indexedDB) indexedDB.deleteDatabase('hanh-trinh'); L.setItem('lan-choi', LAN); } catch (_) {} })();
 (function () { var som = 0; try { som = localStorage.getItem('mo-som') === '1'; } catch (_) {} if (!som && Date.now() < window.__mo) document.documentElement.className = 'khoa'; })();
+/* Đã chơi rồi: giấu màn dọa ngay từ nét vẽ đầu. main.js (nguoiCu) mở thẳng bảng chọn */
+(function () { try { var L = localStorage; if ((L.getItem('hanh-trinh:ten') || L.getItem('hanh-trinh:cay-toi')) && !/[?&]dau\b/.test(location.search)) document.documentElement.classList.add('cu'); } catch (_) {} })();
 </script>
 <script>/* máy cũ: iPhone dưới iOS 16 chưa có roundRect. Trang không khởi động được thì nói rõ, không để người xem bấm mãi không thấy gì */
 (function () {

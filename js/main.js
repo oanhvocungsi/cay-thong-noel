@@ -186,7 +186,7 @@ $('#begin').addEventListener('click', () => { // nhờ lần chạm này mà c�
 });
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
-  if (mode === 'intro' && !$('#go').disabled && takeName()) { tracker.start(); if (await makeTree()) openCamera(); }
+  if (mode === 'intro' && !$('#go').disabled && takeName()) { setLocal('ten', name); tracker.start(); if (await makeTree()) openCamera(); } // nhớ tên ngay: lần sau vào thẳng bảng chọn, dù chưa chơi tới cuối
 });
 NHOM.chon.forEach((text, i) => { // mỗi nút có đúng ngần ấy người tuyết
   const b = document.createElement('button'), c = document.createElement('canvas'), x = c.getContext('2d'); b.type = 'button'; c.width = 260; c.height = 200; b.append(c, text); b.onclick = () => { music.tick(); chonNhom(i + 1); }; $('.nhom-row').append(b);
@@ -246,7 +246,7 @@ function menu() {
   const mailBtn = b(LAN_SAU.cayThu, async () => { const r = await got; box.remove(); const ma = myTree()?.ma; mailbox.open({ name, letters: r.letters, failed: r.failed, onStart: menu, start: CAY_THU.dong, onReply: reply, ...(ma && { empty: HOP_THU.chuaCo.replace('{mã}', ma), share: () => shareCode(ma, toast), shareLabel: HOP_THU.chiaSe }) }); });
   got.then(r => { const seen = inbox.seen(), n = r.letters.filter(l => !seen.has(l.id)).length; if (n) { const k = document.createElement('b'); k.textContent = n + ' mới'; mailBtn.append(k); } });
   box.append(h, mailBtn, b(LAN_SAU.cayThong, () => keepsake('tree')), b(LAN_SAU.dayAnh, () => keepsake('photos')), b(LAN_SAU.viet, () => popMail({}, () => box.querySelector('h2').focus())),
-    b(LAN_SAU.choiLai, () => { location.href = location.pathname + '?dau'; }, 'later'));
+    b(LAN_SAU.choiLai, () => { box.remove(); hoiNhom(); }, 'later'));
   $('#intro').append(box); h.focus({ preventScroll: true });
   const anh = anhCuaMinh.list(); // ảnh mình gửi vào mưa ảnh đã được bao nhiêu người thấy
   if (anh.length) anhCuaToi(anh.map(x => x.chu)).then(rs => { const v = (rs || []).filter(x => !x.hidden), xem = v.reduce((a, x) => a + x.xem, 0), tim = v.reduce((a, x) => a + x.tim, 0); if (!xem && !tim) return; const p = document.createElement('p'); p.className = 'mua-bao'; p.textContent = MUA_ANH.daXem.replace('{xem}', xem).replace('{tim}', tim); h.after(p); }, () => {});
@@ -749,11 +749,15 @@ if (only && world.has(only)) {
   $('#intro').hidden = true;
   enter(only);
 } else {
-  incoming(opening);
-  // Đã chơi xong trên máy này thì lần sau hỏi muốn đi đâu. Thêm ?dau vào link để xem lại màn mở đầu
-  if (getLocal('xong') === '1' && getLocal('ten') && !new URLSearchParams(location.search).has('dau') && !$('.direct-post')) {
-    intro.jump(); const cu = splitNames(getLocal('ten')); chonNhom(Math.min(MOST, cu.length)); oTen.forEach((o, i) => { o.value = cu[i] || ''; }); if (takeName()) menu();
-  }
+  incoming(opening, nguoiCu);
+  if (!$('.direct-post')) nguoiCu();
+}
+// Máy này đã chơi rồi (kể cả chơi dở) thì tự bỏ qua màn dọa, hỏi luôn muốn đi đâu. Thêm ?dau vào link để xem lại màn dọa
+function nguoiCu() {
+  const u = new URL(location.href), nho = getLocal('ten') || myTree()?.ten;
+  if (!nho || u.searchParams.has('dau')) { u.searchParams.delete('dau'); history.replaceState(null, '', u); document.documentElement.classList.remove('cu'); return false; } // bỏ ?dau khỏi link để lần tải lại sau không bị dọa nữa
+  intro.jump(); const cu = splitNames(nho); chonNhom(Math.min(MOST, cu.length)); oTen.forEach((o, i) => { o.value = cu[i] || ''; }); if (takeName()) menu();
+  return true;
 }
 function moTrinhDuyet() { // đang ở trong Zalo, Messenger, TikTok: mời mở bằng trình duyệt ngay từ đầu, khỏi xem hết màn dọa rồi mới biết không bật được camera
   const ua = navigator.userAgent, M = TRINH_DUYET, android = /Android/i.test(ua), app = /Zalo/i.test(ua) ? 'Zalo' : /Instagram/i.test(ua) ? 'Instagram' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok' : /Messenger|FB_IAB|FBAN|FBAV/i.test(ua) ? 'Facebook' : 'ứng dụng này';

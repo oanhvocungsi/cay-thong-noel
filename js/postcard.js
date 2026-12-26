@@ -110,7 +110,7 @@ export function popMail(preset = {}, then = () => {}) {
 
 // Đọc link lúc mở trang: #cay= lưu cây được tặng, #thu= lưu thư kiểu cũ, #viet= mở ô viết thư chung.
 // Thư chỉ hiện ở cảnh kết hoặc khi mở web lần sau, không hiện lúc mới vào
-export function incoming(opening) {
+export function incoming(opening, nguoiCu) {
   addEventListener('hashchange', () => { if (decodeMail(location.hash) || readHash(location.hash)) location.reload(); }); // dán link thư vào tab đang mở
   const hash = location.hash, clean = () => history.replaceState(null, '', location.pathname + location.search);
   const old = decodeMail(hash); if (old) { inbox.addOld(old); clean(); }
@@ -120,7 +120,7 @@ export function incoming(opening) {
   if (got.kind === 'chu') { xemCay(got.key).then(r => r && setMyTree({ ma: r.ma, chu: got.key, ten: r.to })).catch(() => {}); return; }
   if (got.kind !== 'gui') return; // link viết chung kiểu cũ không dùng nữa
   const intro = document.querySelector('#intro'), overlay = el('section', 'direct-post');
-  const close = () => { overlay.remove(); intro.hidden = false; opening.step = 'idle'; opening.embers(); document.querySelector('#begin').focus({ preventScroll: true }); };
+  const close = () => { overlay.remove(); intro.hidden = false; if (nguoiCu()) return; opening.step = 'idle'; opening.embers(); document.querySelector('#begin').focus({ preventScroll: true }); };
   intro.hidden = true; opening.stop(); document.querySelector('main').append(overlay);
   overlay.append(sendMail(close, { ma: got.key }));
   overlay.querySelector('textarea')?.focus({ preventScroll: true });

@@ -18,7 +18,7 @@ export class Journey extends Story {
     super(album);
     // Mỗi người một điều ước, nhớ theo tên từng người. Hai người trùng tên thì người sau thêm số
     this.uoc = splitNames(this.w.name).map((ten, i, all) => { const k = all.slice(0, i).filter(v => v === ten).length, key = 'wish:' + ten.normalize('NFC').toLocaleLowerCase('vi') + (k ? '#' + (k + 1) : ''); return { ten, key, loi: getLocal(key) }; });
-    setLocal('xong', '1'); setLocal('ten', this.w.name); /* lần sau mở web vào thẳng cây thư */
+    setLocal('ten', this.w.name); /* lần sau mở web vào thẳng bảng chọn */
     this.scroll = album.box.querySelector('.scroll');
     this.hint = album.box.querySelector('.more-below');
     this.dust = this.w.root.querySelector('.dust');

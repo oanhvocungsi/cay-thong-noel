@@ -25,3 +25,8 @@ test('quên người chơi cũ đúng một lần, không đụng dữ liệu tr
   chay(); assert.deepEqual({ ...kho }, { 'trang-khac': 'x', 'lan-choi': '2' });
   kho['hanh-trinh:ten'] = 'Bình'; chay(); assert.equal(kho['hanh-trinh:ten'], 'Bình'); assert.deepEqual(xoa, ['hanh-trinh']);
 });
+test('đã chơi rồi thì giấu màn dọa ngay, người mới và ?dau thì không', () => {
+  const doan = /\(function \(\) \{ try \{ var L = localStorage; if \(\(L[\s\S]*?\}\)\(\);/.exec(html)[0];
+  const cu = (kho, search = '') => { let c = ''; new Function('localStorage', 'location', 'document', doan)({ getItem: k => kho[k] ?? null }, { search }, { documentElement: { classList: { add: x => { c = x; } } } }); return c; };
+  assert.equal(cu({}), ''); assert.equal(cu({ 'hanh-trinh:ten': 'An' }), 'cu'); assert.equal(cu({ 'hanh-trinh:cay-toi': '{}' }), 'cu'); assert.equal(cu({ 'hanh-trinh:ten': 'An' }, '?dau'), '');
+});

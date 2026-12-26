@@ -307,6 +307,7 @@ main, #intro { height: 100%; }
 }
 
 /* ---- Màn đếm ngược: lửa là video, số là ảnh (media/cong). Chỉ chuyển động bằng transform và opacity, tránh bóng đổ lớn trên thứ đang chạy vì rất nặng */
+html.cu #opening { visibility: hidden; }
 html.khoa main { display: none; } html.khoa, html.khoa body { background: #030203; }
 #cong { position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #efe7e2; font: 600 17px/1.4 "Chakra Petch", sans-serif; --so: min(17.5vw, 25vh, 240px); }
 html:not(.khoa) #cong:not(.mo) { display: none; }
