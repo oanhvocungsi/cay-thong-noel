@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeMail, decodeMail, unlocked } from '../js/keepsakes.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { encodeMail, decodeMail, unlocked, limits } from '../js/keepsakes.js';
 import { Music, SONGS } from '../js/music.js';
 import { THU, SAO_GIAY, NHAC } from '../noi-dung.js';
 
@@ -72,4 +73,10 @@ test('Đang phát bài mp3 người xem chọn thì lò sưởi giữ bài đó,
   music.byFire({ restart: true });
   assert.equal(a.volume, 0.6);
   assert.equal(music.list[music.i].tep.startsWith('tu-choi:'), false);
+});
+
+test('ô viết thư và máy chủ cùng cho phép lời chúc 1000 ký tự', () => {
+  const d = new URL('../supabase/migrations/', import.meta.url), sql = readdirSync(d).sort().map(f => readFileSync(new URL(f, d), 'utf8')).join('\n');
+  assert.equal(limits.message, 1000);
+  assert.equal(+[...sql.matchAll(/char_length\(message\) between 1 and (\d+)/g)].at(-1)[1], limits.message);
 });

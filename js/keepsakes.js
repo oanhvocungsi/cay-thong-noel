@@ -1,10 +1,10 @@
 // Chỉ mã hóa để truyền trong URL. Bất cứ ai có liên kết đều đọc được.
-export const limits = { name: 80, message: 300, wish: 120 };
+export const limits = { name: 80, message: 1000, wish: 120 };
 const PREFIX = '#thu=', MAX = 4096;
 const fits = (s, n) => typeof s === 'string' && s.trim().length && [...s].length <= n;
 function valid(a) {
   return Array.isArray(a) && a.length === 3 && fits(a[0], limits.name)
-    && fits(a[1], limits.message) && fits(a[2], limits.name);
+    && fits(a[1], 300) && fits(a[2], limits.name); // link #thu= kiểu cũ giữ mức 300, thư mới nằm trên máy chủ
 }
 
 export function encodeMail(to, message, from) {
